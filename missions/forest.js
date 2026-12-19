@@ -1,9 +1,9 @@
-import {northernLights} from '../shared/aurora.js?v=20261219-5';
+import {northernLights} from '../shared/aurora.js?v=20261219-6';
 import * as T from '../vendor/three.module.min.js';
-import {followFriend,separate} from '../shared/companions.js?v=20261219-5';
-import {ball,box,cylinder,group,glow,light,batch,line} from '../shared/art.js?v=20261219-5';
-import {task} from './core.js?v=20261219-5';
-import {animal} from './toys.js?v=20261219-5';
+import {followFriend,separate} from '../shared/companions.js?v=20261219-6';
+import {ball,box,cylinder,group,glow,light,batch,line} from '../shared/art.js?v=20261219-6';
+import {task} from './core.js?v=20261219-6';
+import {animal} from './toys.js?v=20261219-6';
 
 function firefly(parent,x,z,index){
   const g=group(parent,x,1.43,z);

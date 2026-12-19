@@ -1,7 +1,7 @@
-import {separate} from '../shared/companions.js?v=20261219-5';
-import {wildlife} from '../shared/animals.js?v=20261219-5';
-import {fir} from '../levels/winter.js?v=20261219-5';
-import {winter,walk,distance,trail} from './world.js?v=20261219-5';
+import {separate} from '../shared/companions.js?v=20261219-6';
+import {wildlife} from '../shared/animals.js?v=20261219-6';
+import {fir} from '../levels/winter.js?v=20261219-6';
+import {winter,walk,distance,trail} from './world.js?v=20261219-6';
 
 export const title='Fotograful pădurii';
 export function create(c){

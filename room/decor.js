@@ -1,4 +1,4 @@
-import {ball,box,cylinder,gold,group,glow,light,line,shadow,star} from '../shared/art.js?v=20261219-5';
+import {ball,box,cylinder,gold,group,glow,light,line,shadow,star} from '../shared/art.js?v=20261219-6';
 
 export function fairyLights(parent,width){
   const lights=group(parent,0,9.7,.64);

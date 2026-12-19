@@ -1,6 +1,6 @@
-import {group,box,ball,cylinder,star,light,shadow,mat} from '../shared/art.js?v=20261219-5';
-import {blue,red,cream,hoop} from '../missions/toys.js?v=20261219-5';
-import {winter,sign,clamp,distance} from './world.js?v=20261219-5';
+import {group,box,ball,cylinder,star,light,shadow,mat} from '../shared/art.js?v=20261219-6';
+import {blue,red,cream,hoop} from '../missions/toys.js?v=20261219-6';
+import {winter,sign,clamp,distance} from './world.js?v=20261219-6';
 
 export const title='Patinoarul fermecat';
 export function create(c){

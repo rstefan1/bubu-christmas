@@ -1,6 +1,6 @@
-import {group,box,star,shadow,batch} from '../shared/art.js?v=20261219-5';
-import {animal,blue,red,green,cream,wood,hoop} from '../missions/toys.js?v=20261219-5';
-import {interior,walk,trail} from './world.js?v=20261219-5';
+import {group,box,star,shadow,batch} from '../shared/art.js?v=20261219-6';
+import {animal,blue,red,green,cream,wood,hoop} from '../missions/toys.js?v=20261219-6';
+import {interior,walk,trail} from './world.js?v=20261219-6';
 
 export const title='Salvează ursulețul';
 export function create(c){

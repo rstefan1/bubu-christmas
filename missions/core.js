@@ -1,6 +1,6 @@
 import * as T from '../vendor/three.module.min.js';
-import {group,ball,glow,light,star,detail,paint} from '../shared/art.js?v=20261219-5';
-import {write,prizes,stars,finals} from '../shared/journal.js?v=20261219-5';
+import {group,ball,glow,light,star,detail,paint} from '../shared/art.js?v=20261219-6';
+import {write,prizes,stars,finals} from '../shared/journal.js?v=20261219-6';
 
 const $=s=>document.querySelector(s);
 const distance=(pos,[x,z])=>Math.hypot(pos.x-x,pos.z-z);

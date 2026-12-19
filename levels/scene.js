@@ -1,7 +1,7 @@
-import {visibility} from '../shared/visibility.js?v=20261219-5';
+import {visibility} from '../shared/visibility.js?v=20261219-6';
 import * as T from '../vendor/three.module.min.js';
-import {box,group,mat,mesh,paint,random,shadow,detail,batch,batchGlows} from '../shared/art.js?v=20261219-5';
-import {tree} from '../room/christmas.js?v=20261219-5';
+import {box,group,mat,mesh,paint,random,shadow,detail,batch,batchGlows} from '../shared/art.js?v=20261219-6';
+import {tree} from '../room/christmas.js?v=20261219-6';
 
 export function print(p,map,x,y,z,w,h){
   return mesh(p,new T.MeshBasicMaterial({map}),new T.PlaneGeometry(w,h),x,y,z);

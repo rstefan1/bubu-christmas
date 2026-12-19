@@ -1,5 +1,5 @@
-import {box,group,light,star,glow} from '../shared/art.js?v=20261219-5';
-import {sign,clamp} from './world.js?v=20261219-5';
+import {box,group,light,star,glow} from '../shared/art.js?v=20261219-6';
+import {sign,clamp} from './world.js?v=20261219-6';
 
 export const title='În calculator';
 export function create(c){

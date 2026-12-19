@@ -1,4 +1,4 @@
-import {read,write,record,stars,finals,canEnter} from './shared/journal.js?v=20261219-5';
+import {read,write,record,stars,finals,canEnter} from './shared/journal.js?v=20261219-6';
 const release=new URL(import.meta.url).search;
 const {levels,playUrl}=await import('./levels/catalog.js'+release);
 const $=s=>document.querySelector(s);

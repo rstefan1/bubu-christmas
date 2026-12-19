@@ -1,4 +1,4 @@
-import {music} from './carols.js?v=20261219-5';
+import {music} from './carols.js?v=20261219-6';
 // One short noise buffer supplies the wind, fire, wheels and applause.
 // All scheduling follows the game clock so paused scenes stay quiet.
 export function soundscape(id){
