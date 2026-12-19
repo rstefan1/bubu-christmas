@@ -1,3 +1,4 @@
+import {pony} from '../shared/animals.js?v=20261219-4';
 import * as T from '../vendor/three.module.min.js';
 import {ball,batch,box,cylinder,group,glow,gold,light,line,mat,mesh,shadow,star} from '../shared/art.js';
 import {platform} from './scene.js';
@@ -86,16 +87,7 @@ function carousel(scene,p,solid){
     axis.rotation.y=i*Math.PI/3;
     const horse=group(axis,0,3.77+(i%2)*.82,4.56);
     cylinder(axis,gold,0,5.23,4.56,.096,.096,7.59,8);
-    ball(horse,cream,0,0,0,1.49,.72,.56);
-    ball(horse,cream,1.13,.87,0,.54,1.06,.46).rotation.z=-.42;
-    ball(horse,cream,1.69,1.53,0,.82,.42,.43).rotation.z=-.33;
-    cylinder(horse,cream,1.21,2.09,0,0,.23,.69,6);
-    ball(horse,i%2?green:red,-.12,.53,0,.78,.34,.62);
-    for(const s of [-1,1]){
-      ball(horse,bark,1.61,1.7,.41*s,.097);
-      for(const t of [-1,1])box(horse,cream,t*1.07,-.82,s*.31,.31,1.43,.34).rotation.z=t*.49;
-    }
-    line(horse,bark,[[-1,0,0],[-1.72,.05,0],[-2.12,-.79,0]],.22);
+    pony(horse,i%2?green:red);
   }
   batch(ride);
   return ride;

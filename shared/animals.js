@@ -201,3 +201,40 @@ export function wildlife(parent,type,x,z,scale=1){
   g.scale.setScalar(scale);
   return g;
 }
+
+// Carousel carvings face the tangent of the rotating deck.
+export function pony(parent,saddle){
+  const g=group(parent),fur=coat(ivory),mane=coat(0x653a2a);
+  g.rotation.y=Math.PI/2;
+  soft(g,fur,0,0,0,.532,.638,1.389);
+  soft(g,fur,0,.042,-.907,.502,.622,.621);
+  soft(g,fur,0,.081,.838,.514,.603,.553);
+  shape(g,fur,0,0,0,[[1.83,.1,.141,1.24],[1.54,.331,.463,1.162],
+    [1.01,.385,.516,1.056],[.401,.452,.618,.838],[-.14,.381,.46,.88]]);
+  for(let i=0;i<7;i++){
+    soft(g,mane,0,.58+i*.179,.326+i*.08,.232,.287,.172).rotation.x=.46;
+  }
+  const head=group(g,0,1.51,1.29);
+  head.rotation.x=.58;
+  soft(head,fur,0,0,.016,.372,.43,.474);
+  soft(head,fur,0,.019,.471,.314,.311,.528);
+  soft(head,coat(0xc1896c),0,-.038,.929,.283,.24,.254);
+  soft(head,saddle,0,0,.728,.302,.287,.063);
+  soft(g,saddle,0,.526,-.129,.615,.259,.747);
+  for(const s of [-1,1]){
+    eye(head,s*.275,.096,.244,.082,0x854124);
+    ear(head,s,.214,.242,-.082,fur,.438,.116,.22,mane);
+    soft(head,dark,.209*s,.023,1.051,.045,.055,.076);
+    line(g,saddle,[[.294*s,1.13,1.894],[.418*s,.831,1.244],[.457*s,1.01,.5]],.031);
+    soft(g,saddle,s*.505,.183,-.09,.081,.375,.561);
+    for(const dir of [-1,1]){
+      const leg=group(g,s*.317,0,dir*.922);
+      leg.rotation.x=dir*(-.33+.18*s);
+      shape(leg,fur,0,0,0,[[.245,.114,.163],[0,.205,.328],[-.387,.18,.264],
+        [-.86,.119,.149,.12*dir],[-1.28,.092,.126,-.076],[-1.44,.115,.129,-.09]]);
+      soft(leg,dark,0,-1.47,-.035,.13,.149,.197);
+    }
+    line(g,mane,[[0,.326,-1.31],[s*.079,.08,-1.74],[s*.09,-.684,-1.891],
+      [s*.059,-1.01,-2.14]],.123);
+  }
+}

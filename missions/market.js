@@ -62,9 +62,9 @@ export function create(c){
       act(i){
         riding=true;
         c.animate(7,t=>{
-          angle=t*2*Math.PI;
+          angle=t*2*Math.PI-i*Math.PI/3;
           const a=angle+i*Math.PI/3;
-          c.pos.set(-10.6+3.89*Math.sin(a)-.45*Math.cos(a),3.85+.7*i,-9.5+3.89*Math.cos(a)+.45*Math.sin(a));
+          c.pos.set(-10.6+3.89*Math.sin(a)-.45*Math.cos(a),3.91+.7*i,-9.5+3.89*Math.cos(a)+.45*Math.sin(a));
           c.player.rotation.y=a+Math.PI/2;
         },()=>{riding=false;c.place(-10.6,-2)});
       }
