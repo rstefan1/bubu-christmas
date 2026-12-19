@@ -436,7 +436,7 @@ function follow(dt=1/90){
   const portrait=camera.aspect<.86;
   const radius=portrait?6.25:5.25;
   const base=pos.y+.67;
-  const minPitch=Math.asin(Math.max(-.95,(.22-base)/radius));
+  const minPitch=Math.asin(-.45/radius);
   const pitch=T.MathUtils.clamp((portrait?.38:.22)+tilt,minPitch,1.52);
   const length=radius*Math.cos(pitch);
   camera.position.set(pos.x+Math.sin(yaw)*length,base+radius*Math.sin(pitch),pos.z+Math.cos(yaw)*length);
@@ -446,6 +446,7 @@ function follow(dt=1/90){
 }
 
 function updateUI(){
+  document.body.classList.toggle('celebrating',quest.atFinale&&quest.locked);
   const prompt=quest.ui();
   const text=quest.choosing?'':time<expiry?notice:prompt;
   if(message.textContent!==text)message.textContent=text;

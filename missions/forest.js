@@ -1,7 +1,71 @@
+import {northernLights} from '../shared/aurora.js?v=20261219-5';
+import * as T from '../vendor/three.module.min.js';
 import {followFriend,separate} from '../shared/companions.js?v=20261219-5';
-import {ball,box,cylinder,group,glow,light,batch} from '../shared/art.js?v=20261219-5';
+import {ball,box,cylinder,group,glow,light,batch,line} from '../shared/art.js?v=20261219-5';
 import {task} from './core.js?v=20261219-5';
-import {animal,northernLights} from './toys.js?v=20261219-5';
+import {animal} from './toys.js?v=20261219-5';
+
+function firefly(parent,x,z,index){
+  const g=group(parent,x,1.43,z);
+  const dark=0x241925,amber=0xda6220;
+  const lamp=light(0xe4ff6b);
+  const membrane=new T.MeshPhongMaterial({
+    color:0xd9f8ff,transparent:true,opacity:.58,depthWrite:false,shininess:62
+  });
+  const thorax=group(g);
+  ball(thorax,dark,0,0,-.076,.125,.11,.289);
+  ball(thorax,amber,0,.014,.134,.143,.117,.127);
+  ball(thorax,dark,0,.014,.255,.111,.092,.096);
+  ball(thorax,lamp,0,-.018,-.302,.122,.115,.165);
+  for(const s of [-1,1]){
+    ball(thorax,dark,s*.083,.051,.292,.049);
+    ball(thorax,0xf5ebca,s*.094,.071,.326,.012);
+    line(thorax,dark,[[s*.048,.077,.276],[s*.079,.164,.391],[s*.159,.186,.48]],.012,8);
+    ball(thorax,amber,s*.159,.186,.48,.019);
+    for(let i=0;i<3;i++){
+      const dz=.132-i*.133;
+      line(thorax,dark,[[s*.074,-.05,dz],[s*.178,-.096,dz],[s*.228,-.21,dz*1.83]],.014,6);
+    }
+    const cover=group(thorax,s*.082,.089,.092);
+    cover.rotation.set(.43,-s*.54,0);
+    ball(cover,dark,0,0,-.179,.081,.033,.23);
+    ball(cover,amber,s*.056,.013,-.179,.012,.014,.157);
+  }
+  batch(thorax);
+  const wings=[-1,1].map(s=>{
+    const hinge=group(g,s*.081,.064,.034);
+    const wing=ball(hinge,membrane,s*.286,0,-.092,.349,.017,.127);
+    wing.rotation.y=s*.34;
+    line(hinge,0xace2ce,[[0,0,0],[s*.289,.011,.033],[s*.605,0,-.146]],.009,8);
+    return hinge;
+  });
+  const halo=glow(g,0,-.018,-.35,2.4,0xcaff44,.73);
+  let departed=null,origin;
+  return (time,active,found)=>{
+    g.visible=active||found;
+    if(!g.visible)return;
+    const t=time+index*1.257;
+    const pulse=.5+.5*Math.sin(3.54*t+.65*Math.sin(2*t));
+    halo.material.opacity=.34+.59*pulse;
+    halo.scale.setScalar(1.7+pulse*1.32);
+    lamp.color.setRGB(.48+.48*pulse,.63+.37*pulse,.035+.22*pulse);
+    const beat=.22+.84*Math.sin(36*t);
+    wings[0].rotation.z=-beat;wings[1].rotation.z=beat;
+    g.rotation.x=-.38+.14*Math.sin(3*t);
+    g.rotation.z=.21*Math.sin(2.4*t);
+    if(active){
+      g.position.set(x+.46*Math.sin(t*1.46),1.46+.33*Math.sin(t*2.94),z+.34*Math.cos(t*2));
+      g.rotation.y=1.19+.57*Math.sin(t*1.72);
+    }else{
+      if(departed===null){departed=time;origin=g.position.clone()}
+      const f=Math.min(1,(time-departed)/1.84),ease=f*f*(3-2*f);
+      g.position.set(4.05*Math.sin(t),4.4+Math.sin(2*t)*1.48,-8+4.05*Math.cos(t));
+      g.position.lerp(origin,1-ease);
+      g.position.y+=Math.sin(Math.PI*f)*2.1;
+      g.rotation.y=t+Math.PI/2;
+    }
+  };
+}
 
 export function create(c){
   const bunny=animal(c.p,[-13,14],'rabbit');
@@ -30,8 +94,9 @@ export function create(c){
   for(let i=0;i<17;i++)box(stream,0x70baed,Math.sin(i*37)*4,.091,5.4+i*.69,1.9,.012,.09);
   const rocks=[[0,15,.74],[-1,11,1.14],[.5,7,.81]];
   for(const [i,at] of rocks.entries()){
-    cylinder(stream,0x597293,at[0],at[2]/2,at[1],1.45,1.59,at[2]);
-    cylinder(stream,0xe3f4ff,at[0],at[2],at[1],1.38,1.43,.08);
+    const rock=group(c.p);
+    cylinder(rock,0x597293,at[0],at[2]/2,at[1],1.45,1.59,at[2]);
+    cylinder(rock,0xe3f4ff,at[0],at[2],at[1],1.38,1.43,.08);
     tasks.push(task(at,'Sari pe piatra '+(i+1)+' din 3','Sari pe piatră','⬆️',{
       tip:'Sari spre steluță!',auto:true,range:1.9
     }));
@@ -39,13 +104,10 @@ export function create(c){
   batch(stream);
   const wisps=[[-6,2],[-13,-5],[-10,-11],[-3,-16],[4,-13]];
   const lights=wisps.map(([x,z],i)=>{
-    const g=group(c.p,x,1.4,z);
-    ball(g,light(0x61ffd7),0,0,0,.22);
-    glow(g,0,0,.11,3.86,0x68ffcf);
     tasks.push(task([x,z],'Urmează licuriciul printre brazi','Atinge lumina','✨',{
-      auto:true,range:2.26,hideMarker:true
+      auto:true,range:1.75,hideMarker:true
     }));
-    return g;
+    return firefly(c.p,x,z,i);
   });
   tasks.push(task([0,-4],'Caută singurul brad împodobit','Cheamă prietenii','🎄',{range:3}));
   const owl=animal(c.p,[24,-8],'owl');
@@ -68,29 +130,23 @@ export function create(c){
           else{c.place(...(rocks[c.step-4]||[0,18]));c.say('Mai încearcă o săritură!')}
         }
       }
-      lights.forEach((g,i)=>{
-        const lit=c.step>6+i;
-        g.visible=lit||c.step===6+i;
-        if(lit){
-          const a=c.time+i*1.257;
-          g.position.set(Math.sin(a)*3.3,4+Math.sin(2*a)*1.5,-8+3.3*Math.cos(a));
-        }else g.position.y=1.41+.36*Math.sin(4*c.time);
-      });
+      lights.forEach((fly,i)=>fly(c.time,c.step===6+i,c.step>6+i));
       shine.visible=c.save.finalCleared||c.busy&&c.step<12;
       paw.visible=c.step<2;
       if(c.step===2){
         followFriend(c,bunny,dt,1.6,1.6,1.77);
       }else if(c.step>=3){
         const z=c.step===12?-4.6:22;
-        bunny.position.set(0,.08,z+.63);bunny.rotation.y=0;
-        parents.forEach(g=>{
-          g.position.set(Math.sign(g.position.x)*1.8,.03,z);
+        bunny.position.set(c.step===12?-1.15:0,.08,z+.63);bunny.rotation.y=0;
+        parents.forEach((g,i)=>{
+          const dx=c.step===12?(i?2.16:-2.7):(i?1.8:-1.8);
+          g.position.set(dx,.03,z);
           separate(g.position,c.pos,1.84);
         });
         separate(bunny.position,c.pos,1.57);
       }
-      sky.visible=c.step===12;sky.rotation.y=.18*Math.sin(c.time*.7);
+      sky(c.step===12,c.time);
     },
-    view:()=>c.busy&&c.step===12?[[0,3,12],[0,8,-9]]:null
+    view:()=>c.busy&&c.step===12?[[0,3.8,11.4],[0,7.36,-8],true]:null
   };
 }

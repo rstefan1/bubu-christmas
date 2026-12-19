@@ -1,6 +1,6 @@
 import {wildlife} from '../shared/animals.js?v=20261219-5';
 import * as T from '../vendor/three.module.min.js';
-import {cloth,group,ball,box,cylinder,line,mesh,shadow,star,gold,batch,light,paint,mat} from '../shared/art.js?v=20261219-5';
+import {cloth,group,ball,box,cylinder,line,mesh,shadow,star,gold,batch,light,mat} from '../shared/art.js?v=20261219-5';
 import {world} from './core.js?v=20261219-5';
 
 export const red=0xcf2433,blue=0x235794,green=0x197863,wood=0x894026,cream=0xffebc0,ink=0x241933;
@@ -113,25 +113,6 @@ export function cookie(p,at,shape,icing,topping){
 export function hoop(p,at,r,color){
   const g=prop(p,at);
   mesh(g,color,new T.TorusGeometry(r,.085,6,36)).rotation.x=Math.PI/2;
-  return g;
-}
-
-export function northernLights(p){
-  const g=group(p);
-  for(let i=0;i<3;i++){
-    const map=paint(512,128,c=>{
-      const fade=c.createLinearGradient(0,0,0,128);
-      const color=['88ffd7','859aff','d0a4ff'][i];
-      for(const [t,a] of [[0,'00'],[.68,'45'],[.83,'aa'],[1,'00']])fade.addColorStop(t,'#'+color+a);
-      c.fillStyle=fade;
-      for(let x=0;x<512;x++){
-        c.globalAlpha=.6+.4*Math.sin(x*11);
-        c.fillRect(x,-25+16*Math.sin(x*.022+i),1,128);
-      }
-    });
-    const m=new T.MeshBasicMaterial({map,transparent:true,side:T.DoubleSide,depthWrite:false,blending:T.AdditiveBlending});
-    mesh(g,m,new T.PlaneGeometry(125,29),0,25+i*4,-38-i*2).rotation.z=i*.13-.11;
-  }
   return g;
 }
 

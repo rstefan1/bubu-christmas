@@ -1,10 +1,11 @@
+import {northernLights} from '../shared/aurora.js?v=20261219-5';
 import {followFriend,separate} from '../shared/companions.js?v=20261219-5';
 import * as T from '../vendor/three.module.min.js';
 import {ball,box,cylinder,gold,group,glow,star,light,shadow} from '../shared/art.js?v=20261219-5';
 import {chimneys,chimneyHeight} from '../levels/village.js?v=20261219-5';
 import {present} from '../room/christmas.js?v=20261219-5';
 import {task,world} from './core.js?v=20261219-5';
-import {prop,red,green,blue,wood,cream,ink,arc,followBack,fireworks,northernLights} from './toys.js?v=20261219-5';
+import {prop,red,green,blue,wood,cream,ink,arc,followBack,fireworks} from './toys.js?v=20261219-5';
 import {helper,reindeer,sleigh} from './north.js?v=20261219-5';
 
 function piece(p,i,color){
@@ -192,8 +193,7 @@ export function create(c){
         houses[i].beacon.rotation.y=c.time;
         houses[i].shine.visible=c.step>12+i||airborne&&flyingTo>i;
       });
-      sky.visible=c.step===15||airborne;
-      sky.rotation.y=.19*Math.sin(c.time*.4);
+      sky(c.step===15||airborne,c.time);
       sparks(c.step===15&&c.busy?c.time:null);
     },
     view(){

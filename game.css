@@ -119,7 +119,7 @@ dialog a{display:block;color:var(--gold);padding:12px 0 0;text-underline-offset:
 }
 #guide{max-width:40%;border-radius:16px}
 #guide:active{transform:translateX(-50%) scale(.97)}
-.choosing.touch #touch{display:none!important}
+.celebrating.touch #touch,.celebrating footer,.choosing.touch #touch{display:none!important}
 #score{min-width:0}
 #score b{overflow-wrap:anywhere}
 @media(max-width:740px) and (orientation:portrait){

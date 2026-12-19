@@ -78,7 +78,7 @@ export function visibility(root){
         if(hide||!o.isMesh||o.material.transparent)return;
         if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();
         box.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);
-        hide=box.max.y>player.y+.5&&blocks(box.expandByScalar(.12));
+        hide=box.max.y>player.y+.12&&blocks(box.expandByScalar(.12));
       });
       if(hide)item.traverse(o=>{
         if(o.layers.isEnabled(0)){o.layers.disable(0);hidden.push(o)}
