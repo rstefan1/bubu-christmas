@@ -1,10 +1,10 @@
 import * as T from '../vendor/three.module.min.js';
 import {ball, cloth, group, line, mat, paint, random, batch} from './art.js';
 
-const dark = mat(0x30222b,cloth);
-const peach = mat(0xffcfad,cloth);
+const dark = mat(0x231b25,cloth);
+const peach = mat(0xffd5cd,cloth);
 const cream = mat(0xfff9df,cloth);
-const eye = mat(0x140d15,null,.6);
+const eye = mat(0x140d15,null,.17);
 
 const smoothSphere = new T.SphereGeometry(1,48,32);
 function plush(parent,material,x,y,z,w,h,d) {
@@ -40,18 +40,34 @@ export function createBubu(scene){
   plush(body,mat(0xffffff,wings),0,.57,-.28,.61,.535,.854);
   plush(body,cream,0,.62,.365,.492,.459,.19);
   plush(body,dark,0,.67,.68,.487,.475,.46);
-  const face=group(body,0,.69,.83);
-  face.rotation.x=-.26;
-  for(const s of [-1,1]){
-    plush(face,peach,.147*s,0,.117,.287,.337,.215);
-    ball(face,eye,.115*s,.105,.322,.058,.066,.044);
-    ball(face,0xffffff,.115*s-.014,.127,.363,.014);
-    line(body,dark,[[s*.18,1,.74],[s*.21,1.19,.76],[s*.26,1.29,.775]],.024);
-    plush(body,dark,s*.26,1.29,.775,.081,.093,.083);
+  const face=group(body,0,.625,.902);
+  face.rotation.x=-.28;
+  // A single oval, pinched at the forehead and along the centre seam.
+  const cheeks=smoothSphere.clone();
+  const pos=cheeks.attributes.position;
+  function surface(x,y,z){
+    const seam=Math.exp(-Math.abs(x)*8);
+    return [x*.442, y*.371-.127*seam*Math.max(0,y)**2,
+      z*.344-.026*seam+.03];
   }
-  plush(face,peach,0,-.006,.344,.111,.099,.098);
-  line(face,dark,[[-.229,-.108,.313],[-.148,-.168,.304],[0,-.19,.257],[.148,-.168,.304],[.229,-.108,.313]],.012);
-  for(const s of [-1,1]) ball(face,dark,s*.228,-.107,.313,.02);
+  for(let i=0;i<pos.count;i++){
+    pos.setXYZ(i,...surface(pos.getX(i),pos.getY(i),pos.getZ(i)));
+  }
+  cheeks.computeVertexNormals();
+  ball(face,peach,0,0,0,1,1,1,cheeks);
+  function stitch(x){
+    const y=-.923+.54*(x/.737)**2;
+    const [u,v,w]=surface(x,y,Math.sqrt(Math.max(0,1-x*x-y*y)));
+    return [u,v,w+.004];
+  }
+  line(face,dark,Array.from({length:41},(_,i)=>stitch((i-20)*.03685)),.007,44);
+  for(const s of [-1,1]){
+    ball(face,eye,.082*s,.086,.351,.056,.056,.047);
+    line(body,dark,[[s*.155,1,.75],[s*.191,1.15,.783],[s*.235,1.226,.802]],.035);
+    plush(body,dark,s*.235,1.226,.802,.109,.123,.114);
+    ball(face,dark,...stitch(s*.737),.03,.014,.017);
+  }
+  plush(face,peach,0,-.091,.378,.132,.131,.126);
   const legs=[];
   for(const s of [-1,1]){
     for(let i=0;i<3;i++){
