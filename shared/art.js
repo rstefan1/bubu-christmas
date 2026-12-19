@@ -140,3 +140,54 @@ export function batch(root) {
     mesh(root,material,geo).castShadow=objects.some(o=>o.castShadow);
   }
 }
+
+// Render the room's fixed glow sprites together as camera-facing quads.
+export function batchGlows(root){
+  root.updateWorldMatrix(true,true);
+  const inverse=root.matrixWorld.clone().invert();
+  const centers=[],corners=[],colors=[],sprites=[];
+  root.traverse(obj=>{
+    if(obj.isSprite && obj.material.map===fade)sprites.push(obj);
+  });
+  const point=new T.Vector3(),scale=new T.Vector3();
+  for(const sprite of sprites){
+    sprite.getWorldPosition(point).applyMatrix4(inverse);
+    sprite.getWorldScale(scale);
+    const {color,opacity}=sprite.material;
+    for(const [x,y] of [[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]]){
+      centers.push(point.x,point.y,point.z);
+      corners.push(x*scale.x*.5,y*scale.y*.5,x*.5+.5,y*.5+.5);
+      colors.push(color.r,color.g,color.b,opacity);
+    }
+    sprite.removeFromParent();
+  }
+  const geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(centers,3));
+  geo.setAttribute('corner',new T.Float32BufferAttribute(corners,4));
+  geo.setAttribute('tint',new T.Float32BufferAttribute(colors,4));
+  const shader=new T.ShaderMaterial({
+    uniforms:{halo:{value:fade}},
+    transparent:true,blending:T.AdditiveBlending,depthWrite:false,
+    vertexShader:`
+      attribute vec4 corner;
+      attribute vec4 tint;
+      varying vec2 coord;
+      varying vec4 shade;
+      void main(){
+        coord=corner.zw;
+        shade=tint;
+        vec4 center=modelViewMatrix*vec4(position,1.);
+        center.xy+=corner.xy;
+        gl_Position=projectionMatrix*center;
+      }`,
+    fragmentShader:`
+      uniform sampler2D halo;
+      varying vec2 coord;
+      varying vec4 shade;
+      void main(){
+        gl_FragColor=shade*texture2D(halo,coord);
+        #include <colorspace_fragment>
+      }`
+  });
+  mesh(root,shader,geo);
+}

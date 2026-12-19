@@ -38,11 +38,12 @@ let yaw=0,tilt=0,vertical=0,grounded=true,notice='',expiry=0;
 let sound=true,audio;
 const touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
 document.body.classList.toggle('touch',touch);
+let resolution=1,slowFrames=0;
 function resize(){
   camera.aspect=innerWidth/innerHeight;
   camera.fov=camera.aspect<1?68:57;
   camera.updateProjectionMatrix();
-  renderer.setPixelRatio(Math.min(devicePixelRatio,1.75,Math.sqrt(2100000/(innerWidth*innerHeight))));
+  renderer.setPixelRatio(resolution*Math.min(devicePixelRatio,1.75,Math.sqrt(2100000/(innerWidth*innerHeight))));
   renderer.setSize(innerWidth,innerHeight,false);
 }
 onresize=resize;
@@ -71,6 +72,7 @@ function score(){
   $('#count').textContent=total+' / '+gifts.length;
   $('#progress').innerHTML=gifts.map((_,i)=>i<total?'<i class="done"></i>':'<i></i>').join('');
 }
+let cameraDistance=Infinity;
 function reset(){
   pos.set(room.start[0],.022,room.start[1]);
   player.rotation.y=-.45;
@@ -78,6 +80,7 @@ function reset(){
   grounded=true;
   held=null;
   hints=won=false;
+  cameraDistance=Infinity;
   for(const g of gifts){
     scene.add(g.box);
     g.box.scale.setScalar(1);
@@ -120,7 +123,6 @@ $('#audio').onclick=()=>{
 };
 function hint(){
   hints=!hints;
-  $('#hint').setAttribute('aria-pressed',hints);
 }
 $('#hint').onclick=hint;
 function jump(){
@@ -165,6 +167,8 @@ function interact(){
     hints=false;
     if(total===gifts.length){
       won=true;
+      updateUI();
+      renderer.render(scene,camera);
       bell(523,659,784,1047,784,1047,1319);
       togglePause();
     }else{
@@ -253,7 +257,8 @@ stick.onpointermove=e=>{
   stick.firstElementChild.style.transform='translate('+stickX*radius+'px,'+stickY*radius+'px)';
 };
 stick.onlostpointercapture=stopStick;
-$('#leap').onclick=jump;
+$('#leap').onpointerdown=()=>{unlock();jump()};
+$('#leap').onclick=e=>{if(!e.detail)jump()};
 $('#action').onclick=interact;
 
 function surface(x,z,radius){
@@ -290,10 +295,10 @@ function move(dt){
   bubu.animate(time,speed,!grounded);
 }
 
-function follow(){
+function follow(dt=1/90){
   const portrait=camera.aspect<.86;
   const radius=portrait?6.25:5.25;
-  const pitch=(portrait?.38:.22)+tilt;
+  const pitch=(portrait ? .38 : .22)+tilt;
   const dx=Math.sin(yaw),dz=Math.cos(yaw);
   const base=pos.y+.67;
   let length=radius*Math.cos(pitch);
@@ -305,6 +310,11 @@ function follow(){
       break;
     }
   }
+  // Pull in immediately on obstruction, ease back out as the path clears.
+  if(length>cameraDistance){
+    length=cameraDistance+(length-cameraDistance)*(1-Math.exp(-dt*5));
+  }
+  cameraDistance=length;
   const height=Math.sqrt(radius*radius-length*length);
   camera.position.set(pos.x+dx*length,base+height,pos.z+dz*length);
   camera.rotation.order='YXZ';
@@ -322,11 +332,14 @@ function updateUI(){
   message.hidden=!text;
   $('#action').classList.toggle('active',!!ready);
   guide.hidden=!hints||ready||won;
+  const bulb=$('#hint');
+  if(bulb.getAttribute('aria-pressed')!==String(hints))bulb.setAttribute('aria-pressed',String(hints));
   if(!guide.hidden){
     const x=held?treeX:gift.x,z=held?treeZ:gift.z;
     const angle=Math.atan2(x-pos.x,pos.z-z)+yaw;
     $('#guide svg').style.transform='rotate('+angle+'rad)';
-    $('#guide span').textContent=held?'Du cadoul la brad':'Caută '+gift.clue;
+    const clue=held?'Du cadoul la brad':'Caută '+gift.clue;
+    if($('#guide span').textContent!==clue)$('#guide span').textContent=clue;
   }
 }
 let previous=performance.now();
@@ -334,9 +347,16 @@ renderer.setAnimationLoop(now=>{
   const dt=Math.min(.09,Math.max(0,(now-previous)/1000));
   previous=now;
   if(paused)return;
+  // Ignore startup costs and occasional dropped frames.
+  slowFrames=dt>.043?slowFrames+1:Math.max(0,slowFrames-2);
+  if(time>2 && slowFrames>48 && resolution>.69){
+    resolution*=.82;
+    slowFrames=0;
+    resize();
+  }
   time+=dt;
   for(let left=dt;left>0;left-=1/90)move(Math.min(left,1/90));
-  follow();
+  follow(dt);
   level.animate(time);
   for(const g of gifts)if(g.marker.visible){
     g.sparkle.rotation.y=time*2;

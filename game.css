@@ -61,3 +61,12 @@ dialog button:hover,dialog button:focus-visible{background:var(--gold)}
  .touch #message{bottom:5%;max-width:43%}
  #guide{top:12px}
 }
+#hint[aria-pressed=true]{background:#85531f}
+@media(max-height:510px) and (max-width:740px){
+ #guide{top:68px}
+}
+@media(max-width:370px){
+ #touch button{width:53px;height:53px}
+ #touch #action{width:65px;height:65px}
+ #stick{width:102px;height:102px}
+}

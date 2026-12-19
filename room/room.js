@@ -1,6 +1,7 @@
+import {fairyLights,train} from './decor.js';
 import {createFire} from './fire.js';
 import * as T from '../vendor/three.module.min.js';
-import {ball,box,cylinder,group,glow,light,line,mat,mesh,paint,random,shadow,star,gold,batch,cloth,texture} from '../shared/art.js';
+import {batchGlows,ball,box,cylinder,group,glow,light,line,mat,mesh,paint,random,shadow,star,gold,batch,cloth,texture} from '../shared/art.js';
 import {tree,garland} from './christmas.js';
 
 // World units are decimetres.
@@ -180,6 +181,8 @@ function furniture(p,solid){
   box(door,trim,0,9,0,9,18,.4);
   for(const x of [-2,2])for(const y of [4.6,13])box(door,oak,x,y,.25,3.5,7.41,.2,.08);
   ball(door,gold,3.8,8,.53,.42);
+  garland(door,0,9.83,.77,9);
+  star(door,gold,0,7.68,.5,1.25);
   for(let i=0;i<7;i++){
     const x=[-6,-4.7,-5.4,6,5,-15,14][i],z=[9,9,9,5.6,6.8,2,-3][i],y=i===2?1.26:0;
     const block=group(p,x,y,z);
@@ -194,6 +197,7 @@ function furniture(p,solid){
 export function buildRoom(scene){
   const p=group(scene), obstacles=[], flames=[];
   const solid=(x,z,w,d,h)=>obstacles.push({x,z,w:w/2,d:d/2,h});
+  box(p,ivory,0,23,0,36,.4,32);
   const floor=mat(0xffffff,texture('oak',1.8,1.6),.14);
   mesh(p,floor,new T.PlaneGeometry(36,32)).rotation.x=-Math.PI/2;
   const rug=mesh(p,mat(0xffffff,texture('rug'),.003),new T.CircleGeometry(5.3,96),0,.017,3.7);
@@ -208,6 +212,7 @@ export function buildRoom(scene){
     for(let j=-w/2;j<=w/2;j+=2)box(panel,trim,j,2,.13,.14,4,.12);
     for(const h of [.3,4.05])box(panel,trim,0,h,.18,w,.46,.37);
     box(panel,gold,0,4.36,.18,w,.08,.28);
+    if(i===1)fairyLights(panel,w);
     if(i===0||i===3)windowFrame(panel,i?-.5:9.5);
   }
   fireplace(p,flames);
@@ -215,6 +220,8 @@ export function buildRoom(scene){
   tree(p,...room.tree).scale.y=.91;
   solid(...room.tree,5,5,10);
   furniture(p,solid);
+  train(p,solid);
+  batchGlows(p);
   for(const item of p.children){
     if(item.isGroup && item.position.length()>0){
       item.traverse(o=>{if(o.isMesh&&!o.material.transparent)o.castShadow=true});
