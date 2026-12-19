@@ -7,6 +7,7 @@ export const room={
   width:78,depth:88,start:[-3,33],tree:[11,18],outside:true,maps:[],
   density:.008,fog:0x455b91
 };
+export const chimneyHeight=15.6;
 export const chimneys=[[-7,4],[7,-13],[-5,-31]];
 
 function cottage(p,solid,x,z,color,label){
@@ -23,9 +24,21 @@ function cottage(p,solid,x,z,color,label){
   box(g,0x134445,0,2.84,4.6,3.27,5.68,.41);
   ball(g,gold,.99,2.76,4.88,.18);
   star(g,light(0xffcd6c),0,4.32,4.93,.74);
-  box(g,bark,0,11.44,0,2.1,3.9,1.98);
-  box(g,snow,0,13.4,0,2.62,.45,2.57,.14);
-  box(g,0x2d2336,0,13.64,0,1.86,.06,1.85);
+  // A recessed opening, with room for a parcel to disappear below the rim.
+  const chimney=group(g,0,chimneyHeight,0);
+  box(chimney,0x221926,0,-2.14,0,2.24,.16,2.24);
+  for(let i=0;i<4;i++){
+    const wall=group(chimney);
+    wall.rotation.y=i*Math.PI/2;
+    box(wall,0x8c362a,0,-2.68,1.23,2.8,5.08,.38);
+    for(let row=0;row<8;row++){
+      const y=-.85-row*.52;
+      box(wall,0xa8785e,0,y,1.423,2.81,.035,.025);
+      box(wall,0xa8785e,row%2?.54:-.54,y+.26,1.423,.04,.5,.025);
+    }
+    box(wall,bark,0,-.52,1.39,3.32,.37,.57);
+    box(wall,snow,0,-.17,1.39,3.4,.34,.64,.105);
+  }
   if(label){
     sign(g,label,0,7.37,4.94,10.3,1.8,'#a92832');
     garland(g,0,8.48,5,12);

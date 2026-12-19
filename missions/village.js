@@ -1,7 +1,7 @@
 import {followFriend,separate} from '../shared/companions.js?v=20261219-5';
 import * as T from '../vendor/three.module.min.js';
 import {ball,box,cylinder,gold,group,glow,star,light,shadow} from '../shared/art.js?v=20261219-5';
-import {chimneys} from '../levels/village.js?v=20261219-5';
+import {chimneys,chimneyHeight} from '../levels/village.js?v=20261219-5';
 import {present} from '../room/christmas.js?v=20261219-5';
 import {task,world} from './core.js?v=20261219-5';
 import {prop,red,green,blue,wood,cream,ink,arc,followBack,fireworks,northernLights} from './toys.js?v=20261219-5';
@@ -16,6 +16,8 @@ function piece(p,i,color){
 export function create(c){
   const tasks=[],deer=[],carrots=[],parts=[],gifts=[],benches=[];
   const ride=sleigh(c.p,[0,20]);
+  ride.name='Delivery sleigh';
+  const slots=[-1.11,0,1.11].map(x=>new T.Vector3(x,1.68,1.41));
   const ground=shadow(c.p,0,0,20,7.8,9,.75);
   c.block(helper(c.p,[5,23],true),1.29).rotation.y=-.7;
   c.block(ride,2.1,3.2,()=>!airborne);
@@ -61,6 +63,7 @@ export function create(c){
     piece(cap,i,gold);
     benches.push({toy,cap});
     const gift=present(c.p,[blue,red,green][i]);
+    gift.name='Parcel '+i;
     gifts.push(gift);
   }
   for(const [j,i] of [2,0,1].entries()){
@@ -79,33 +82,43 @@ export function create(c){
             toy.rotation.y=t*6.28;
             toy.scale.setScalar(Math.max(0,1-t*2.35));
             gifts[i].visible=t>.37;
-            arc(gifts[i],start,world([i-1,21.29,1.12]),Math.max(0,(t-.4)/.6),6);
+            const end=ride.position.clone().add(slots[i]);
+            const f=Math.max(0,(t-.4)/.6);
+            const above=end.clone();above.y+=2.35;
+            if(f<.78)arc(gifts[i],start,above,f/.78,5);
+            else gifts[i].position.lerpVectors(above,end,(f-.78)/.22);
           },c.burst);
         }
       }));
   }
   const sky=northernLights(c.p),sparks=fireworks(c.p);
   const houses=chimneys.map(([x,z])=>{
-    const beacon=group(c.p,x,15,z);
+    const beacon=group(c.p,x,chimneyHeight+1.82,z);
     star(beacon,light(0xffdb64),0,0,0,.96);
-    glow(beacon,0,0,.24,7);
+    glow(beacon,0,0,.24,4.2);
+    const rim=group(c.p,x,chimneyHeight+.02,z);
+    for(const s of [-1,1]){
+      box(rim,light(0xffbf4f),1.1*s,0,0,.094,.035,2.29);
+      box(rim,light(0xffbf4f),0,0,s*1.1,2.29,.035,.094);
+    }
     const shine=group(c.p,x,4.42,z+4.91);
     for(const s of [-1,1]){
       box(shine,light(0xffca61),s*3.76,0,0,2.36,3.1,.12);
       glow(shine,s*3.76,0,.22,7);
     }
-    return {beacon,shine};
+    return {beacon,shine,rim};
   });
-  const targets=chimneys.map(([x,z])=>[x,z+4.7]);
-  let airborne=false,side=0,flyingTo=0,dropping=false;
+  const targets=chimneys.map(([x,z])=>[x+4.8,z+5.9]);
+  let airborne=false,side=0,flyingTo=0,dropping=false,approach=0;
   const cruise=(i,t,axis,dt)=>{
     airborne=true;flyingTo=i;
     const [x,z]=i?targets[i-1]:[0,20];
     const [tx,tz]=targets[i];
     side=T.MathUtils.clamp(side+axis.x*dt*6,-4,4);
     const ease=t*t*(3-2*t);
+    approach=i?1-Math.sin(Math.PI*t)**2:ease;
     ride.position.set(x+(tx-x)*ease+side*Math.sin(t*Math.PI),
-      19*(i?1:Math.min(1,t*2.3))+.36*Math.sin(10*t),z+(tz-z)*ease);
+      20.25*(i?1:Math.min(1,t*2.3))+.36*Math.sin(10*t)*Math.sin(Math.PI*t),z+(tz-z)*ease);
     c.player.rotation.y=Math.PI;
   };
   tasks.push(task([0,24],'Întoarce-te la sania Moșului','Pornește în zbor','🛷',{range:4,act(){
@@ -115,14 +128,23 @@ export function create(c){
   chimneys.forEach((at,i)=>tasks.push(task(targets[i],'Coșul luminos '+(i+1)+'/3','Lasă cadoul în coș','🎁',{
     range:5,hideMarker:true,act(){
       dropping=true;
-      const start=gifts[i].position.clone();
-      c.animate(i===2?2:8,(t,axis,dt)=>{
-        const f=t*(i===2?1:4);
-        arc(gifts[i],start,world([...at,13.43]),Math.min(1,f),2.6);
+      // Lift straight up from the cargo bay, clear the rail, then fall
+      // vertically into the chimney. Other parcels stay fixed to the sleigh.
+      const gift=gifts[i];
+      c.p.attach(gift);
+      const start=gift.position.clone(),up=start.clone();
+      up.y+=2.48;
+      const above=world([...at,chimneyHeight+3.16]);
+      const inside=world([...at,chimneyHeight-1.55]);
+      c.animate(i===2?2.5:8.5,(t,axis,dt)=>{
+        const f=t*(i===2?1:8.5/2.5);
+        if(f<.24)gift.position.lerpVectors(start,up,Math.sin(f/.24*Math.PI/2));
+        else if(f<.76)arc(gift,up,above,(f-.24)/.52,1.66);
+        else gift.position.lerpVectors(above,inside,Math.min(1,(f-.76)/.24)**1.4);
         if(f>=1){
           if(dropping){c.bell(784,1047);dropping=false}
           gifts[i].visible=false;
-          if(i<2)cruise(i+1,(f-1)/3,axis,dt);
+          if(i<2)cruise(i+1,(f-1)*2.5/6,axis,dt);
         }
       },()=>{
         if(i===2){airborne=false;c.place(0,24);ride.position.set(0,.03,20)}
@@ -135,7 +157,7 @@ export function create(c){
       ground.visible=!airborne;
       if(c.step>=12&&c.step<15&&!airborne)cruise(c.step-12,1,{x:0},0);
       if(airborne){
-        c.pos.copy(ride.position);c.pos.y+=1.09;
+        c.pos.copy(ride.position);c.pos.y+=1.09;c.pos.z-=.78;
       }
       deer.forEach((g,i)=>{
         const food=carrots[i];
@@ -160,10 +182,13 @@ export function create(c){
         if(!c.busy)cap.visible=false;
         if(!(c.step===mounted&&c.busy)&&!(c.step===12+i&&c.busy)){
           gifts[i].visible=c.step>mounted&&c.step<=12+i;
-          gifts[i].position.copy(ride.position);gifts[i].position.x+=i-1;
-          gifts[i].position.y+=1.09;gifts[i].position.z+=1.26;
+          if(gifts[i].visible&&gifts[i].parent!==ride){
+            ride.add(gifts[i]);
+            gifts[i].position.copy(slots[i]);
+          }
         }
-        houses[i].beacon.visible=airborne&&flyingTo===i;
+        houses[i].rim.visible=airborne&&flyingTo===i;
+        houses[i].beacon.visible=houses[i].rim.visible&&!dropping;
         houses[i].beacon.rotation.y=c.time;
         houses[i].shine.visible=c.step>12+i||airborne&&flyingTo>i;
       });
@@ -172,7 +197,11 @@ export function create(c){
       sparks(c.step===15&&c.busy?c.time:null);
     },
     view(){
-      if(airborne)return [[c.pos.x,26,c.pos.z+9],[c.pos.x,17,c.pos.z-4],true];
+      if(airborne){
+        const {x,y,z}=ride.position;
+        return [[x-4.3*approach,y+6.6+3*approach,z+10.2],
+          [x-2.28*approach,y+.1-1.04*approach,z-3.1]];
+      }
       if(c.busy&&c.step===15)return [[3,7,33],[0,14,-3]];
       if(c.busy&&c.step>=6)return [[20,9,36],[16,2,17]];
     },

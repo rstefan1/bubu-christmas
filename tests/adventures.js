@@ -91,6 +91,27 @@ window.testLevel=async function(){
     if(selected.id==='village'&&before===0){
       check(quest.blocked(0,20)&&quest.blocked(5,23),'sleigh or Santa collision');
     }
+    if(selected.id==='village'&&before>=12){
+      const index=before-12,sleigh=scene.getObjectByName('Delivery sleigh');
+      const gift=scene.getObjectByName('Parcel '+index);
+      check(gift.parent===sleigh&&gift.position.y>=1.66,'parcel below luggage rack');
+      const [x,z]=[[-7,4],[7,-13],[-5,-31]][index];
+      follow();camera.updateMatrixWorld();
+      const opening=new T.Vector3(x,15.6,z).project(camera);
+      const rider=pos.clone().project(camera);
+      check(Math.abs(opening.x)<.84&&Math.abs(opening.y)<.64&&
+        Math.abs(opening.x-rider.x)>.23,'chimney not in view');
+      interact();
+      for(let j=0;j<41;j++){
+        tick();
+        const p=gift.position;
+        if(Math.abs(p.x-sleigh.position.x)<2.57&&Math.abs(p.z-sleigh.position.z)<3.54){
+          check(p.y>=sleigh.position.y+1.66,'parcel crossed the sleigh');
+        }
+        if(p.y<17)check(Math.hypot(p.x-x,p.z-z)<.02,'parcel missed chimney');
+      }
+      check(gift.position.y<15.6,'parcel did not enter opening');
+    }
     if(t.onTable){
       place(3,8.35);interact();tick();
       check(!quest.locked&&save.step===before,'added food from floor');
@@ -123,7 +144,7 @@ window.testLevel=async function(){
     }else{
       approach();tick();
     }
-    if(save.step===before){
+    if(save.step===before&&!quest.locked){
       if(t.aim)for(let i=0;i<90;i++){
         if(Math.abs(Number.parseFloat($('#aim i').style.left)-50)<20)break;
         tick(.02);
