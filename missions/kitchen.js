@@ -31,8 +31,8 @@ export function create(c){
   box(bench,wood,0,1.19,0,8.6,.25,6.6,.12);
   for(const x of [-3.9,3.9])for(const z of [-2.9,2.9])box(bench,wood,x,.56,z,.26,1.12,.26);
   shadow(bench,0,0,0,12,10);
-  const dish=prop(bench,[0,0,1.31]);
-  c.block(bench,1.28,undefined,()=>dish.visible);
+  const dish=prop(c.p,[3,3,1.32]);
+  c.block(dish,1.28,undefined,()=>dish.visible);
   const profile=[[0,0],[.66,0],[.86,.13],[1.14,.52],[1.28,1.08],[1.16,1.08],
     [1.035,.59],[.8,.22],[.56,.14],[0,.14]];
   mesh(dish,blue,new T.LatheGeometry(profile.map(v=>new T.Vector2(...v)),36));
@@ -54,7 +54,7 @@ export function create(c){
         const start=food.position.clone();
         c.animate(1.14,t=>{
           arc(food,start,world([3,3,2.47]),t,1.84);
-          food.rotation.z=2*t;food.scale.setScalar(1-.8*t);
+          food.rotation.z=2*t;food.scale.setScalar(.61-.51*t);
         });
       }}));
   }
@@ -94,7 +94,7 @@ export function create(c){
   const view=[[-1.4,6.3,-7],[-4,3.26,-14.81],true];
   const baked=world([-4,-16.46,3.84]);
   const served=world([3,3,1.45]);
-  const carried=()=>c.pos.clone().add(new T.Vector3(0,1.38,0));
+  const carried=()=>c.pos.clone().add(new T.Vector3(0,1.82,0));
   let baking=false;
   function transfer(out){
     baking=true;
@@ -122,7 +122,10 @@ export function create(c){
       }
       foods.forEach((g,i)=>{
         g.visible=c.step<=2*i+1;
-        if(c.step===2*i+1&&!c.busy)followBack(g,c.player);
+        if(c.step===2*i+1&&!c.busy){
+          followBack(g,c.player,1.55);
+          g.scale.setScalar(.61);
+        }
       });
       if(c.save.finalCleared){
         milk.visible=false;
@@ -155,6 +158,6 @@ export function create(c){
       }
     },
     view:()=>baking?view:c.busy&&[1,3,5,6].includes(c.step)?
-      [[3,8.35,6.5],[3,2.14,3]]:c.busy&&c.step===14?prepView:null
+      [[3,8.35,6.5],[3,2.14,3.54]]:c.busy&&c.step===14?prepView:null
   };
 }

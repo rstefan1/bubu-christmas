@@ -49,18 +49,24 @@ export function create(c){
   cylinder(blade,wood,0,1.73,0,.077,.08,1.62);
   box(blade,green,0,2.6,0,.69,.19,.15);
   tasks.push(task([-12,10],'Caută lopata de lângă fântână','Ia lopata','❄'));
+  let digging;
   const snowdrifts=[[-1,11],[4,15],[9,18]].map(([x,z],i)=>{
     const snowbank=group(c.p,x,0,z);
     c.block(snowbank,2.04,1.18);
     for(const s of [-1,0,1])ball(snowbank,snow,s*.81,.18,s*.22,1.35,1.57-.4*Math.abs(s),1.26);
     tasks.push(task([x,z],'Deschide drumul spre sanie • '+(i+1)+'/3','Dă zăpada la o parte','❄',{
-      range:3,act(){c.animate(1.6,t=>{
+      range:3.37,act(){
         const direction=Math.atan2(c.pos.x-x,c.pos.z-z);
-        shovel.position.set(x+2.35*Math.sin(direction),2.16,z+2.35*Math.cos(direction));
-        const sweep=Math.sin(t*Math.PI*3)**2;
-        shovel.rotation.set(.65+.76*sweep,direction,.37*Math.sin(t*6*Math.PI),'YXZ');
-        snowbank.scale.y=1-t;
-      },c.burst)}
+        const dx=Math.sin(direction),dz=Math.cos(direction);
+        c.player.rotation.y=direction+Math.PI;
+        digging=[[x+4.4*dx+5*dz,3.7,z+4.4*dz-5*dx],[x+dx,1,z+dz]];
+        shovel.position.set(c.pos.x+.83*dz,2.16,c.pos.z-.83*dx);
+        c.animate(1.6,t=>{
+          const sweep=Math.sin(t*Math.PI*3)**2;
+          shovel.rotation.set(.65+.76*sweep,direction,.37*Math.sin(t*6*Math.PI),'YXZ');
+          snowbank.scale.y=1-t;
+        },()=>{digging=null;c.burst()});
+      }
     }));
     return snowbank;
   });
@@ -140,8 +146,8 @@ export function create(c){
       crown.material.color.copy(brim.material.color);
       if(!driving)ride.position.set(16,.025,17);
     },
-    view:()=>driving?[[c.pos.x, c.pos.y+3.4,c.pos.z+6],[c.pos.x,c.pos.y-.38,c.pos.z-3],true]:
-      c.busy&&c.step===8?view:null,
+    view:()=>digging|| (driving?[[c.pos.x, c.pos.y+3.4,c.pos.z+6],[c.pos.x,c.pos.y-.38,c.pos.z-3],true]:
+      c.busy&&c.step===8?view:null),
     finish(){c.say('Bravo! Ai prins '+points+' din 4 steluțe!',3)}
   };
 }

@@ -71,8 +71,15 @@ export function visibility(root){
     for(const o of hidden)o.layers.enable(0);
     hidden.length=0;
     for(const item of dynamic){
-      const hide=!!camera&&item.visible&&blocks(box.setFromObject(item).expandByScalar(.13))&&
-        box.max.y>player.y+.45&&box.max.y-box.min.y>1.55;
+      if(!camera||!item.visible)continue;
+      let hide=false;
+      item.updateWorldMatrix(true,true);
+      item.traverseVisible(o=>{
+        if(hide||!o.isMesh||o.material.transparent)return;
+        if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();
+        box.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);
+        hide=box.max.y>player.y+.5&&blocks(box.expandByScalar(.12));
+      });
       if(hide)item.traverse(o=>{
         if(o.layers.isEnabled(0)){o.layers.disable(0);hidden.push(o)}
       });
