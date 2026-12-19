@@ -1,0 +1,65 @@
+*{box-sizing:border-box}
+:root{color:#fff7e2;background:#102441;font-family:system-ui,sans-serif}
+body{margin:0;display:grid;place-items:center;min-height:100vh;min-height:100svh;isolation:isolate}
+canvas{pointer-events:none;position:fixed;inset:0;width:100%;height:100%;z-index:-1;background:radial-gradient(ellipse at 50% 100%,#42638c 10%,#1d4167 48%,#0a1a33 96%)}
+main{width:min(90%,1170px,max(830px,134vh));padding:clamp(28px,5vh,64px) 0 max(6vh,42px)}
+header{text-align:center;text-shadow:0 3px 4px #051322aa}
+h1{font:700 clamp(38px,min(5.4vw,7.7vh),80px)/1.07 Georgia,serif;letter-spacing:-.045em;margin:0;color:#ffce66}
+h1 span{color:#fff3d4}
+h2{display:flex;align-items:center;justify-content:center;gap:14px;text-transform:uppercase;letter-spacing:.22em;font-size:clamp(12px,1.58vh,16px);color:#ffdc91;margin:1.75vh 0 4vh}
+h2::before,h2::after{content:'';width:68px;height:1px;background:linear-gradient(to right,transparent,#ffda8b)}
+h2::after{transform:rotate(180deg)}
+nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2.6vh,28px)}
+a{display:block;position:relative;text-decoration:none;color:inherit;background:linear-gradient(125deg,#203958,#10223c);border-radius:20px;border:2px solid #f4d18c;box-shadow:0 7px 0 #07162da8,0 13px 22px #09172d7a;transition:transform .19s,box-shadow .19s}
+.picture{border-radius:18px 18px 0 0;overflow:hidden;background:#152947}
+img{display:block;width:100%;height:auto;transition:transform .32s}
+.number{position:absolute;top:-2px;left:6%;font:800 18px/36px system-ui;text-align:center;width:34px;height:45px;background:linear-gradient(to right,#af1b30,#db3440 55%,#a4152d);clip-path:polygon(0 0,100% 0,100% 100%,50% 80%,0 100%);text-shadow:0 1px 3px #711520}
+.title{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:0 5%;font-weight:750;font-size:clamp(15px,min(1.47vw,2.13vh),20px);min-height:clamp(49px,6.6vh,66px);border-top:1px solid #fce7ba80;letter-spacing:-.025em}
+svg{width:1.65em;height:1.65em;flex-shrink:0;background:#ffcf74;border-radius:50%;stroke:#263550;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;fill:none;padding:5px}
+a:focus-visible{outline:4px solid white;outline-offset:5px}
+@media(hover:hover){
+  a:hover{transform:translateY(-5px);box-shadow:0 8px 0 #07162d99,0 8px 30px #ffcd6950}
+  a:hover img{transform:scale(1.045)}
+}
+a:active{transform:translateY(3px)}
+@media(max-width:840px) and (orientation:portrait){
+  main{width:93%;max-width:680px}
+  nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}
+  h1{font-size:clamp(36px,8vw,56px)}
+  h1 span{display:block;font-size:.81em}
+  h2{margin:15px 0 25px}
+}
+@media(max-width:600px),(max-height:520px){
+  main{width:94%;padding:22px 0 38px}
+  a{border-radius:14px;border-width:1.5px;box-shadow:0 4px 0 #07162da8,0 6px 12px #09172d70}
+  .picture{border-radius:13px 13px 0 0}
+  .number{font-size:14px;line-height:24px;width:23px;height:31px}
+  .title{min-height:46px;font-size:clamp(13px,3.54vw,16px);text-align:center;justify-content:center;line-height:1.15;padding:4px 6px}
+  svg{display:none}
+}
+@media(orientation:landscape) and (max-height:520px){
+  h1{font-size:clamp(24px,6.7vh,35px)}
+  h2{margin:7px 0 12px;font-size:10px}
+  main{width:min(92%,max(500px,156vh));padding:12px 0 18px}
+  nav{gap:10px}
+  .title{font-size:12px;min-height:34px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none}}
+@media(orientation:portrait) and (max-width:840px){
+  main{max-width:min(680px,60svh);padding:3svh 0 4svh}
+  h1{font-size:min(9vw,5.5svh)}
+  h2{margin:1.55svh 0 2.45svh;white-space:nowrap}
+  h2::before,h2::after{width:12vw}
+  .title{min-height:clamp(39px,5.2svh,55px)}
+  nav{row-gap:min(16px,1.95svh)}
+}
+@media(orientation:portrait) and (max-height:740px){
+  main{max-width:55svh;padding-block:2.5svh}
+  h2{font-size:10px}
+  .title{font-size:13px}
+}
+@media(orientation:landscape) and (max-height:520px){
+  main{width:min(92%,145svh);padding-block:8px 14px}
+  h1{font-size:min(3.2vw,6.6svh)}
+  .title{font-size:clamp(10px,2.85svh,13px)}
+}
