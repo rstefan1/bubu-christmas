@@ -1,5 +1,5 @@
 import {ball,box,cylinder,group,line,gold,batch,light} from '../shared/art.js?v=20261219-6';
-import {task,world} from './core.js?v=20261219-6';
+import {task,world} from './core.js?v=20261219-7';
 import {red,cream,green,blue,wood,prop,arc,hoop,followBack,fireworks} from './toys.js?v=20261219-6';
 
 export function create(c){
@@ -13,13 +13,15 @@ export function create(c){
     cylinder(g,wood,0,1.4,0,.12,.17,2.8);
     for(let k=0;k<4;k++)cylinder(g,k%2?cream:[red,green,blue][i],0,3.3,k*.11,1.48-k*.36,1.48-k*.36,.16).rotation.x=Math.PI/2;
     hoop(c.p,[x,z],1.45,0xf9b636);
-    tasks.push(task([x,z],'Intră în cercul '+(i+1),'Aruncă bulgărele','❄️',{aim:true,act(){
+    tasks.push(task([x,z],'Intră în cercul '+(i+1),'Aruncă bulgărele','❄️',{aim:true,act(_,miss){
       throwing=i;
       const start=c.pos.clone();start.y=1.38;
-      c.animate(1.3,t=>{
-        arc(snowball,start,world([x,0,3.3]),Math.min(1,t*1.6),2);
-        g.rotation.x=-Math.max(0,t-.65)*4.46;
-      },()=>{throwing=-1;c.burst()});
+      const target=world([x+miss*2.7,0,3.3]);
+      c.animate(miss?1.08:1.3,t=>{
+        // On a miss, continue the parabola past the target to the snow.
+        arc(snowball,start,target,miss?t*1.33:Math.min(1,t*1.6),2);
+        if(!miss)g.rotation.x=-Math.max(0,t-.65)*4.46;
+      },()=>{throwing=-1;if(!miss)c.burst()});
     }}));
   });
   const wheel=prop(c.p,[20,-14,1]);

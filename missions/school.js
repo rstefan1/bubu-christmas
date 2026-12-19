@@ -1,5 +1,5 @@
 import {box,ball,cylinder,group,gold,star,light,paint} from '../shared/art.js?v=20261219-6';
-import {task,world} from './core.js?v=20261219-6';
+import {task,world} from './core.js?v=20261219-7';
 import {red,blue,ink,green,prop,arc,hoop,bellModel} from './toys.js?v=20261219-6';
 import {print} from '../levels/scene.js?v=20261219-6';
 
@@ -21,12 +21,24 @@ export function create(c){
     }
     const target=world(basket?[-9,-4.59,7.3]:[i?5:-5,23,1.3]);
     tasks.push(task(at,basket?'Aruncă la coș '+(i-1)+'/2':'Dă un gol '+(i+1)+'/2',
-      basket?'Aruncă la coș':'Șutează',basket?'🏀':'⚽',{aim:true,act(){
+      basket?'Aruncă la coș':'Șutează',basket?'🏀':'⚽',{aim:true,act(_,miss){
         shot=i;
+        const start=g.position.clone();
+        // The football camera faces +Z, so screen right is -X.
+        const end=miss?world(basket?[-9+miss*3.4,-4.59]:[-miss*11.5,21]):target;
+        const height=basket?(miss?9:5.8):1.6;
         c.animate(1.65,t=>{
-          arc(g,world(at),target,t,basket?5.8:1.6);
+          arc(g,start,end,t,height);
           g.rotation.y=9*t;
-        },()=>{shot=-1;c.say(basket?'Coș!':'Gooool!',1);c.burst()});
+        },()=>{
+          shot=-1;
+          if(miss){
+            g.position.copy(start);
+            g.rotation.y=0;
+            return;
+          }
+          c.say(basket?'Coș!':'Gooool!',1);c.burst();
+        });
       }}));
   }
   // The torch changes hands at each relay gate.

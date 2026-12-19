@@ -145,9 +145,27 @@ window.testLevel=async function(){
       approach();tick();
     }
     if(save.step===before&&!quest.locked){
-      if(t.aim)for(let i=0;i<90;i++){
-        if(Math.abs(Number.parseFloat($('#aim i').style.left)-50)<20)break;
-        tick(.02);
+      if(t.aim){
+        const offset=()=>Number.parseFloat($('#aim i').style.left)-50;
+        const snow=selected.id==='market';
+        const ball=quest.props.find(o=>snow?o.scale.x===.36:
+          o.position.x===t.at[0]&&o.position.z===t.at[1]);
+        const start=ball.position.clone();
+        for(const side of before===0?[1,-1]:[before%2?-1:1]){
+          for(let i=0;i<170&&side*offset()<30;i++)tick(.02);
+          check(side*offset()>27,'needle outside red');
+          interact();
+          check(quest.locked,'missing miss animation');
+          tick(snow?.81:1.52);
+          const x=ball.position.x;
+          check(ball.visible&&(snow?side*(x-t.at[0])>2:
+            before<2?-side*x>9:side*(x+9)>2),'shot did not go wide');
+          finishAnimation();tick();
+          check(!quest.locked&&save.step===before,'miss advanced the mission');
+          check(snow?!ball.visible:ball.position.equals(start),'ball not reset');
+        }
+        if(!before)check(offset()===0,'missing aim assistance');
+        for(let i=0;i<90&&Math.abs(offset())>=20;i++)tick(.02);
       }
       interact();
       if(quest.choosing){
