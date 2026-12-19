@@ -13,8 +13,8 @@ const profile=quality==='auto'?startingProfile(navigator):Number(quality);
 beginScene(profile);
 const renderer=new T.WebGLRenderer({canvas,antialias:profile>0,alpha:true});
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(36,1,.05,30);
-const {root}=createBubu(scene);
-const clothes=group(root);
+const {root,body,antennae}=createBubu(scene);
+const clothes=group(body);
 shadow(root,0,0,0,2.4,3.8);
 scene.add(new T.HemisphereLight(0xfffaff,0xffd5bf,1.8));
 for(const [x,z] of [[-3,4],[2,-3]]){
@@ -37,7 +37,7 @@ function resize(){
 }
 function update(){
   releaseModel(clothes);
-  equip(clothes,Object.values(selected));
+  equip(clothes,Object.values(selected),antennae);
   if(wingsEnabled())magicWings(clothes);
   $('#wings').setAttribute('aria-pressed',String(wingsEnabled()));
   for(const b of $('#items').children)b.setAttribute('aria-pressed',String(selected[b.dataset.slot]===b.id));

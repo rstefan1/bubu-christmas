@@ -1,7 +1,8 @@
 import * as T from '../vendor/three.module.min.js';
 import {ball,box,cylinder,group,line,mesh,star,batch,mat,cloth,gold} from './art.js';
 
-export function equip(root,items){
+export function equip(root,items,antennae){
+  antennae.visible=!items.some(id=>['room','kitchen','yard','station','village'].includes(id));
   const red=mat(0xc11933,cloth),cream=mat(0xfff0d7,cloth),dark=0x201e37;
   const g=group(root),head=group(g,0,1.08,.56);
   for(const id of items){

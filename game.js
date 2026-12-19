@@ -127,8 +127,8 @@ async function setQuality(next){
 
     level=buildRoom(environment,maps);
     bubu=createBubu(model);
-    equip(bubu.root,outfit());
-    wings=wingsEnabled()?magicWings(bubu.root):null;
+    equip(bubu.body,outfit(),bubu.antennae);
+    wings=wingsEnabled()?magicWings(bubu.body):null;
     if(!quest)startAdventure();
     else quest.update(0,{x:0,z:0});
     renderer.shadowMap.enabled=index>0;
@@ -183,7 +183,7 @@ function enterFinale(complete){
     quest.resetTitle();expiry=0;
     updateUI();
     if(done){
-      if(!wings&&wingsEnabled())wings=magicWings(bubu.root);
+      if(!wings&&wingsEnabled())wings=magicWings(bubu.body);
       showWin(stars());
     }
   }},finale);
@@ -238,7 +238,7 @@ function togglePause(){
   audio.enable(false);
   $('#graphics').hidden=won||!!quest?.locked||!!round;
   $('#replay').hidden=!!round;
-  $('#replayFinale').hidden=!!round||!save.finalCleared||!!quest.task;
+  $('#replayFinale').hidden=won||!!round||!save.finalCleared||!!quest.task;
   $('#assist').hidden=won||!!round?.done||!round&&!quest?.task;
   $('#next').hidden=!won || !nextLevel || !canEnter(nextLevel.id);
   $('#place').textContent=selected.title;

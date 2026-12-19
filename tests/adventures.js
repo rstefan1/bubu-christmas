@@ -76,6 +76,11 @@ window.testLevel=async function(){
     }
   }
   check(save.finished&&won&&paused,'missing award');
+  check($('#replayFinale').hidden,'replay shown after victory');
+  if(!$('#next').hidden){
+    const next=$('#next').getBoundingClientRect(),resume=$('#resume').getBoundingClientRect();
+    check(next.width===resume.width&&next.bottom<=resume.top,'victory buttons');
+  }
   togglePause();
   if(selected.id!=='village'){
     check(record(selected.id).finalCleared,'missing final mission');

@@ -39,6 +39,7 @@ export function createBubu(scene){
   });
   plush(body,mat(0xffffff,wings),0,.57,-.28,.61,.535,.854);
   plush(body,cream,0,.62,.365,.492,.459,.19);
+  const antennae=new T.Group();
   const head=group(body,0,0,.365);
   head.scale.z=.75;
   plush(head,dark,0,.67,.315,.487,.475,.46);
@@ -65,8 +66,8 @@ export function createBubu(scene){
   line(face,dark,Array.from({length:41},(_,i)=>stitch((i-20)*.03685)),.007,44);
   for(const s of [-1,1]){
     ball(face,eye,.082*s,.086,.351,.056,.056,.047);
-    line(head,dark,[[s*.155,1,.385],[s*.191,1.15,.418],[s*.235,1.226,.437]],.035);
-    plush(head,dark,s*.235,1.226,.437,.109,.123,.145);
+    line(antennae,dark,[[s*.155,1,.385],[s*.191,1.15,.418],[s*.235,1.226,.437]],.035);
+    plush(antennae,dark,s*.235,1.226,.437,.109,.123,.145);
     ball(face,dark,...stitch(s*.737),.03,.014,.017);
   }
   plush(face,peach,0,-.091,.378,.132,.131,.126);
@@ -79,6 +80,8 @@ export function createBubu(scene){
     }
   }
   batch(body);
+  batch(antennae);
+  head.add(antennae);
   function animate(time,speed,airborne){
     body.position.y=Math.sin(time*3)*.008+speed*Math.abs(Math.sin(time*13))*.045;
     body.rotation.z=Math.sin(time*13)*speed*.052;
@@ -89,5 +92,5 @@ export function createBubu(scene){
       leg.position.z=.362-(i%3)*.5+speed*Math.cos(phase)*.086;
     });
   }
-  return {root,animate};
+  return {root,body,antennae,animate};
 }

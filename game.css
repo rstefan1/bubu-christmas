@@ -6,7 +6,7 @@ canvas:active{cursor:grabbing}
 body:after{content:"";position:fixed;inset:0;background:radial-gradient(ellipse at 50% 49%,transparent 48%,#10051a61 114%);pointer-events:none}
 header,footer,#message,#touch,#guide{position:fixed;z-index:1;pointer-events:none;display:flex;align-items:center}
 header{left:max(env(safe-area-inset-left),var(--edge));right:max(env(safe-area-inset-right),var(--edge));top:max(env(safe-area-inset-top),var(--edge));gap:10px}
-.panel,button,dialog{background:linear-gradient(#263346f7,#131b2af7);border:1.5px solid #ffdb8bba;box-shadow:0 4px 12px #16061355,inset 0 1px #fffaed42,inset 0 -3px #070d1840;border-radius:22px}
+.panel,button,#next,dialog{background:linear-gradient(#263346f7,#131b2af7);border:1.5px solid #ffdb8bba;box-shadow:0 4px 12px #16061355,inset 0 1px #fffaed42,inset 0 -3px #070d1840;border-radius:22px}
 button{color:inherit;font:inherit;width:var(--size);height:var(--size);border-radius:50%;pointer-events:auto;display:grid;place-items:center;cursor:pointer;padding:0}
 button:hover,button:focus-visible,#action.active{border-color:var(--gold);background:#48516a;box-shadow:0 0 14px #ffbf4577}
 button:active{transform:scale(.94)}
@@ -41,8 +41,8 @@ dialog{color:inherit;width:min(400px,90%);text-align:center;padding:30px}
 dialog::backdrop{background:#0b0b1c88;backdrop-filter:blur(4px)}
 dialog h1{margin:10px 0;color:var(--gold);font-size:26px}
 dialog p{line-height:1.55;font-weight:500}
-dialog button{background:#ffc953;color:#28202d;border-radius:18px;width:100%}
-dialog button:hover,dialog button:focus-visible{background:var(--gold)}
+dialog button,#next{background:#ffc953;color:#28202d;border-radius:18px;width:100%}
+dialog button:hover,dialog button:focus-visible,#next:hover,#next:focus-visible{background:var(--gold)}
 @media(max-width:620px),(max-height:510px){
  :root{font-size:14px;--edge:12px;--size:40px}
  header{gap:6px}
@@ -81,7 +81,7 @@ dialog,dialog *{touch-action:pan-y}
 }
 #place{color:var(--gold);font-size:.87rem}
 dialog a{display:block;color:var(--gold);padding:12px 0 0;text-underline-offset:4px}
-#next{margin-bottom:14px;padding-top:0}
+#next{display:grid;place-items:center;height:var(--size);margin:0 0 10px;padding:0;text-decoration:none}
 @media(max-height:440px){
  #place{display:none}
  dialog{padding:10px 16px}
@@ -101,7 +101,7 @@ dialog a{display:block;color:var(--gold);padding:12px 0 0;text-underline-offset:
 #choices button{min-width:40px;width:auto;height:auto;min-height:42px;padding:8px 14px;border-radius:14px;color:#192338;background:#ffdb8d}
 #choices .cancel{background:#263348;color:#fff4d8}
 .choosing footer,.choosing #touch,.choosing #guide{display:none!important}
-#replay,#home,#next,#diploma{display:inline-block;margin:0 6px 9px}
+#replay,#home,#diploma{display:inline-block;margin:0 6px 9px}
 @media(max-width:700px),(max-height:510px){
  #score svg{display:none}
  #guide{top:80px;font-size:13px}
