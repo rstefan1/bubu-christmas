@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Garderoba lui Bubu</title>
+<link rel="stylesheet" href="./home.css?v=20261219-2">
+<style>
+main{width:min(94%,960px);padding-top:62px}
+section{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:center;margin-top:22px}
+figure{margin:0;text-align:center;border-radius:28px;background:radial-gradient(#fff7df,#e8ba84);overflow:hidden;color:#552639;padding-bottom:14px}
+#model{width:100%;height:min(49vh,420px);position:static;background:none;pointer-events:auto;touch-action:none;cursor:grab;display:block}
+#items{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#items button{border-radius:16px;text-align:left;line-height:1.28;padding:11px 9px}
+small{display:block;font-weight:500;margin-top:4px}
+#items button:disabled{opacity:.68;cursor:default}
+#items button[aria-pressed=true]{background:#ffcf74;color:#162a43}
+figure button{min-width:42px}
+p{text-align:center}
+@media(max-width:740px) and (orientation:portrait){
+section{grid-template-columns:1fr;margin-top:12px}
+#model{height:30svh}
+#items button{font-size:13px;padding:8px}
+}
+</style>
+</head>
+<body>
+<a class="home-back" href="./index.html?v=20261219-2">← Toate planșele</a>
+<main>
+<header><h1>Garderoba <span>lui Bubu</span></h1></header>
+<section>
+<figure><canvas id="model" aria-label="Modelul 3D al lui Bubu"></canvas>
+<figcaption>Trage pentru rotire</figcaption>
+<button id="minus" aria-label="Micșorează">−</button>
+<button id="reset">Fără accesorii</button>
+<button id="plus" aria-label="Mărește">+</button>
+</figure>
+<div id="items"></div>
+</section>
+<footer>Apasă pe un accesoriu pentru a-l pune sau a-l scoate.<br>Alegerea se salvează în acest browser.</footer>
+</main>
+<script type="module" src="./wardrobe.js?v=20261219-2"></script>
+</body>
+</html>

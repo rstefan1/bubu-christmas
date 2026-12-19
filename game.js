@@ -1,4 +1,5 @@
-import {read,write,record,prizes,canEnter} from './shared/journal.js';
+import {equip} from './shared/accessories.js';
+import {read,write,record,prizes,canEnter,outfit} from './shared/journal.js';
 import {adventure} from './missions/core.js';
 import {profiles,steps,baseStep,FrameMonitor,startingProfile} from './shared/quality.js';
 import * as T from './vendor/three.module.min.js';
@@ -29,6 +30,7 @@ if(nextLevel)$('#next').href=playUrl(nextLevel);
 const save=record(selected.id);
 if(new URLSearchParams(location.search).has('replay')){
   save.step=0;
+  save.objective="";
   save.data={};
   delete save.position;
   write(selected.id,save);
@@ -103,6 +105,7 @@ async function setQuality(next){
 
     level=buildRoom(environment,maps);
     bubu=createBubu(model);
+    equip(bubu.root,outfit());
     if(!quest)startAdventure();
     renderer.shadowMap.enabled=index>0;
     renderer.shadowMap.needsUpdate=true;

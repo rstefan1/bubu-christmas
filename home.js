@@ -1,30 +1,50 @@
-import {loadProgress} from './shared/progress.js';
+import {read,write,record,stars,secrets,canEnter,prizes} from './shared/journal.js';
 const release=new URL(import.meta.url).search;
 const {levels,playUrl}=await import('./levels/catalog.js'+release);
+const $=s=>document.querySelector(s);
+const dialog=$('dialog');
+dialog.onclose=()=>write('intro',true);
+$('#story').onclick=()=>dialog.showModal();
+if(!read('intro',false))dialog.showModal();
 
-const nav=document.querySelector('nav');
-for(const [i,level] of levels.entries()){
+const cards=levels.map((level,i)=>{
   const link=document.createElement('a');
-  link.href=playUrl(level);
+  const bonus=level.id==='village';
   link.innerHTML=`
     <div class="picture"><img src="./assets/previews/${level.id}.webp${release}" width="800" height="480" alt=""></div>
-    <span class="number" aria-hidden="true">${i+1}</span>
+    <span class="number" aria-hidden="true">${bonus?'★':i+1}</span>
     <div class="title">${level.title}
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-    </div>`;
-  const badge=document.createElement('span');
-  badge.className='progress';
-  link.append(badge);
-  function refresh(){
-    const saved=loadProgress(level.id);
-    const count=saved.delivered.length;
-    badge.textContent=count>0 && count<6 ? count+' / 6' : saved.finished ? '✓' : '';
-    if(saved.finished)badge.setAttribute('aria-label','Planșă terminată');
+    </div>
+    <span class="progress"></span><span class="status"></span>`;
+  if(bonus)link.className='bonus';
+  $('nav').append(link);
+  return {link,level};
+});
+function refresh(){
+  const count=stars(),found=secrets();
+  const sound=read('sound',true);
+  $('#sound').textContent=sound?'🔊 Sunet':'🔇 Sunet';
+  $('#sound').setAttribute('aria-pressed',String(sound));
+  $('#collection').textContent='⭐ '+count+'/9  ·  🏅 '+found+'/9  ·  '+
+    (found===9?'Marele explorator':count===9?'Ai adunat toate steluțele!':count>=5?'Drumul spre Moșul e deschis!':'Cu 5 steluțe ajungi la Moșul');
+  $('#diploma').hidden=!record('village').finished;
+  for(const {link,level} of cards){
+    const {id}=level;
+    const saved=record(id),locked=!canEnter(id);
+    if(locked)link.removeAttribute('href');
+    else link.href=playUrl(level);
+    link.classList.toggle('locked',locked);
+    link.querySelector('.progress').textContent=locked?'🔒 '+count+'/5':
+      (saved.finished?prizes[id][2]+(id==='village'?'':' ⭐'):'')+(saved.secret?' 🏅':'');
+    link.querySelector('.status').textContent=locked?'Ai nevoie de 5 steluțe':
+      saved.objective?'Continuă • '+saved.objective:saved.finished?'Explorează din nou':id==='village'?'Spre atelierul Moșului':'';
   }
-  refresh();
-  window.addEventListener('pageshow',refresh);
-  nav.append(link);
 }
+$('#sound').onclick=()=>{write('sound',!read('sound',true));refresh()};
+refresh();
+window.addEventListener('pageshow',refresh);
+window.addEventListener('storage',refresh);
 
 // The menu uses a single still background, with no WebGL context or game loop.
 const canvas=document.querySelector('#winter');

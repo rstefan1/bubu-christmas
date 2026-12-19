@@ -76,3 +76,46 @@ footer p+p{font-weight:700;font-size:1.09em;margin-top:3px}
   footer{padding:9px}
 }
 .progress:not(:empty){position:absolute;top:8px;right:8px;background:#0a473f;border:1px solid #ffdc91;color:#fff4cd;border-radius:99px;font-size:14px;padding:3px 9px;font-weight:800}
+[hidden]{display:none!important}
+button,.tools a{font:700 15px system-ui;cursor:pointer;background:#142f50;border:1px solid #ffdb8d88;color:#fff4d8;border-radius:99px;padding:9px 16px;box-shadow:0 3px 8px #0002}
+button:hover,button:focus-visible,.tools a:hover{color:#102441;background:#ffda8b}
+.tools{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:17px auto 10px}
+#collection{font-weight:700;color:#fff0c7;font-size:clamp(13px,1.9vh,18px)}
+h2{margin-top:20px}
+.status:not(:empty){display:block;font-weight:600;text-align:center;font-size:13px;color:#ffe1a3;padding:0 8px 9px}
+.bonus{grid-column:1/-1;width:100%;display:grid;grid-template-columns:34% 1fr;align-items:center;overflow:hidden}
+.bonus .picture{grid-row:span 2;border-radius:0;height:100%}
+.bonus img{object-fit:cover;height:100%;max-height:160px}
+.bonus .title{border:none;align-self:end;font-size:clamp(15px,2.4vw,25px)}
+.bonus .status{align-self:start;text-align:left;padding-left:5%;font-size:clamp(13px,1.8vw,20px)}
+.bonus .progress{left:10px;right:auto;top:auto;bottom:10px}
+.bonus .number{display:none}
+.locked img{filter:saturate(.6) brightness(.66)}
+.locked svg{visibility:hidden}
+dialog{background:radial-gradient(ellipse at top,#344e70,#102441 75%);border:2px solid #ffcf74;color:#fff3dc;border-radius:28px;width:min(92%,460px);text-align:center;line-height:1.55;padding:26px 26px 32px;box-shadow:0 16px 70px #0009}
+dialog::backdrop{background:#031227ab;backdrop-filter:blur(4px)}
+dialog h1{font-size:clamp(32px,5vh,45px)}
+dialog strong,.sparkles{color:#ffcf74}
+dialog .start{font-size:18px;background:#ffcf74;color:#142f50;padding:12px 35px}
+.skip{display:block;margin-left:auto;border:0;background:transparent;box-shadow:none;font-size:14px}
+.sparkles{font-size:33px;margin:8px auto 17px;text-shadow:0 0 15px #f94}
+@media(prefers-reduced-motion:no-preference){
+ .sparkles{animation:drift 2.8s ease-in-out infinite alternate}
+ @keyframes drift{from{transform:translateY(-7px) rotate(-4deg)}to{transform:translateY(4px) rotate(4deg);letter-spacing:5px}}
+}
+@media(max-width:1150px){main{padding-top:62px}}
+@media(max-width:700px){
+ .tools a,.tools button{padding:9px 11px;font-size:13px}
+ .tools{gap:5px}
+ .bonus .title,.bonus .status{text-align:center;padding:5px}
+ .bonus .title{justify-content:center}
+ .bonus .picture{min-height:103px}
+ .status:not(:empty){font-size:12px}
+ .progress:not(:empty){font-size:12px}
+}
+@media(max-height:460px){
+ dialog{width:min(95%,680px);padding:10px 24px}
+ .sparkles{display:none}
+ .skip{position:absolute;right:6px;top:6px}
+ dialog p{margin:8px auto;font-size:15px}
+}

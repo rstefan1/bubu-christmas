@@ -3,15 +3,22 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Bubu și cadourile pierdute</title>
-  <link rel="stylesheet" href="./home.css?v=20261219-1">
+  <title>Bubu și magia Crăciunului</title>
+  <link rel="stylesheet" href="./home.css?v=20261219-2">
 </head>
 <body>
   <canvas id="winter" aria-hidden="true"></canvas>
   <a class="home-back" href="../"><span aria-hidden="true">←</span> Lumea lui Bubu</a>
   <main>
     <header>
-      <h1>Bubu <span>și cadourile pierdute</span></h1>
+      <h1>Bubu <span>și magia Crăciunului</span></h1>
+      <div class="tools">
+        <a href="./wardrobe.html?v=20261219-2">🧣 Garderobă</a>
+        <button id="story">Povestea</button>
+        <button id="sound" aria-label="Sunet"></button>
+        <a href="./diploma.html?v=20261219-2" id="diploma" hidden>Diploma mea</a>
+      </div>
+      <div id="collection"></div>
       <h2 id="choose">Alege o planșă</h2>
     </header>
     <nav aria-labelledby="choose"></nav>
@@ -21,6 +28,16 @@
       <p>© 2026 Lumea lui Bubu · prof. ing. Robert Ștefan</p>
     </footer>
   </main>
-  <script type="module" src="./home.js?v=20261219-1"></script>
+  <dialog aria-labelledby="welcome">
+    <form method="dialog">
+      <button class="skip">Sari peste</button>
+      <div class="sparkles" aria-hidden="true">✦ ★ ✦ ★ ✦</div>
+      <h1 id="welcome">Ajut-o pe Bubu!</h1>
+      <p>Un vârtej de nea a împrăștiat steluțele care arată drumul spre Satul lui Moș Crăciun.</p>
+      <p>Alege orice planșă și ajută-i pe prietenii lui Bubu. Cu <strong>5 steluțe</strong> poți ajunge la Moșul!</p>
+      <button class="start" autofocus>Hai la joacă!</button>
+    </form>
+  </dialog>
+  <script type="module" src="./home.js?v=20261219-2"></script>
 </body>
 </html>

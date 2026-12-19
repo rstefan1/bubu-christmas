@@ -60,6 +60,7 @@ export function adventure(api,create){
     }else{
       const before=which();
       save.step++;
+      save.objective=current()?.text||"";
       save.position=pos.toArray();
       age=misses=0;
       assist=false;

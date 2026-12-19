@@ -17,6 +17,7 @@ export function record(id){
     step:Number.isInteger(data.step)&&data.step>=0?data.step:0,
     data:data.data && typeof data.data==='object'?data.data:{},
     finished:!!data.finished, secret:!!data.secret,
+    objective:typeof data.objective==="string"?data.objective:"",
     position:data.position
   };
 }
