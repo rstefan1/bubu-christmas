@@ -59,14 +59,7 @@ function hoop(p,solid){
       line(g,snow,[[1.19*Math.sin(a),8.52,1.41+1.19*Math.cos(a)],[.77*Math.sin(b),6.63,1.41+.77*Math.cos(b)]],.039,3);
     }
   }
-  const orange=0xff721d;
-  ball(p,orange,-5.24,1.21,5.52,1.21);
-  for(let i=0;i<3;i++){
-    mesh(p,0x331d1b,new T.TorusGeometry(1.21,.04,5,32),-5.24,1.21,5.52).rotation.y=i*Math.PI/3;
-  }
-  mesh(p,0x331d1b,new T.TorusGeometry(1.21,.04,5,32),-5.24,1.21,5.52).rotation.x=Math.PI/2;
-  shadow(p,-5.24,0,5.52,4.8,4.8);
-  solid(-5.24,5.52,2.23,2.23,2.42);
+
 }
 
 function goal(p,solid){

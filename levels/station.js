@@ -1,11 +1,11 @@
 import * as T from '../vendor/three.module.min.js';
-import {ball,box,cylinder,group,glow,gold,light,line,mat,shadow,detail} from '../shared/art.js';
+import {ball,box,cylinder,group,glow,gold,light,line,mat,shadow,detail,batch} from '../shared/art.js';
 import {presents} from './scene.js';
 import {winter,snow,fir} from './winter.js';
 import {bench,clock,lampPost,sign,windows} from './town.js';
 
 export const room={
-  width:64,depth:50,start:[0,12],tilt:-.047,tree:[7,-6.8],maps:['oak'],outside:true,
+  width:64,depth:50,start:[0,12],tilt:-.047,tree:[-6,-6.8],maps:['oak'],outside:true,
   fog:0x8492b9,density:.011,jumpTip:'Sari pe valiză!',
   presents:presents([
     [-2.4,5,'lângă bagaje'],[-24,-8,'lângă locomotivă'],
@@ -23,7 +23,7 @@ function locomotive(p){
   box(g,black,-8.4,11.67,0,7.82,.48,7.49,.18);
   box(g,snow,-8.4,12,0,7.99,.34,7.55,.16);
   windows(g,-8.4,9.12,3.28,4.46,3.38);
-  sign(g,'BUBU',-8.42,5.91,3.34,4.52,1.38,'#9b1823');
+  sign(p,'BUBU',-1.58,5.91,-14.66,4.52,1.38,'#9b1823');
   cylinder(g,black,2,7.14,0,2.88,2.88,14.4,32).rotation.z=Math.PI/2;
   for(let i=0;i<5;i++){
     cylinder(g,i===4?red:gold,-3.18+i*3.1,7.14,0,2.94,2.94,.28,32).rotation.z=Math.PI/2;
@@ -47,13 +47,16 @@ function locomotive(p){
   }
   box(g,0xb6b8bf,-1,1.93,4.18,19.1,.37,.22);
   for(const x of [-10.3,-5.61,-1,3.61,8.22])ball(g,black,x,1.93,4.36,.25);
-  box(g,blue,28.27,6.52,0,28.55,8.56,6.55);
-  box(g,0xf2bc59,28.27,5.53,0,28.59,.48,6.65);
-  box(g,snow,28.27,11,0,29,.68,7.25,.33);
-  for(let i=0;i<7;i++){
-    const x=16.48+i*3.91;
-    windows(g,x,8,3.33,2.86,3.1);
-    cylinder(g,black,x,1.69,3.11,1.43,1.43,.67).rotation.x=Math.PI/2;
+  g.scale.x=-1;
+  for(const [i,color] of [red,green,blue].entries()){
+    const car=group(p,8+i*9.5,0,-18);
+    box(car,color,0,6.52,0,9.12,8.56,6.55);
+    box(car,0xf2bc59,0,5.53,0,9.16,.48,6.65);
+    box(car,snow,0,11,0,9.38,.68,7.25,.33);
+    for(const s of [-1,1]){
+      windows(car,s*2.08,8,3.33,2.86,3.1);
+      cylinder(car,black,s*2.08,1.69,3.11,1.43,1.43,.67).rotation.x=Math.PI/2;
+    }
   }
 }
 
@@ -71,7 +74,9 @@ function suitcase(p,solid,x,z,color){
 export function buildRoom(scene,[map]){
   const {p,solid,finish}=winter(scene,room,false);
   const wood=mat(0xc3966f,map);
-  locomotive(p);
+  const train=group(scene);
+  locomotive(train);
+  batch(train);
   // Keep the entire search on the platform side of the tracks.
   solid(0,-19.05,64,11.91,19);
   for(let x=-32;x<32;x+=1.55)box(p,wood,x,.1,-18,.83,.21,10);
@@ -110,14 +115,14 @@ export function buildRoom(scene,[map]){
   const steam=[];
   for(let i=0;i<[4,7,10][detail];i++){
     const material=new T.MeshBasicMaterial({color:0xffffff,transparent:true,depthWrite:false});
-    steam.push(ball(scene,material,-2.65,14,-18,1));
+    steam.push(ball(train,material,-17.35,14,-18,1));
   }
   const level=finish();
-  return {obstacles:level.obstacles,animate(t){
+  return {train,obstacles:level.obstacles,animate(t){
     level.animate(t);
     steam.forEach((cloud,i)=>{
       const f=(t*.21+i/steam.length)%1;
-      cloud.position.set(-2.65-f*f*10,14.11+f*10,-18);
+      cloud.position.set(-17.35+f*f*10,14.11+f*10,-18);
       cloud.scale.setScalar(.81+f*2.83);
       cloud.material.opacity=.53*(1-f);
     });

@@ -102,7 +102,7 @@ function carousel(scene,p,solid){
     line(horse,bark,[[-1,0,0],[-1.72,.05,0],[-2.12,-.79,0]],.22);
   }
   batch(ride);
-  return t=>ride.rotation.y=t*.27;
+  return ride;
 }
 
 export function buildRoom(scene,[map]){
@@ -125,7 +125,7 @@ export function buildRoom(scene,[map]){
     }
     line(p,bark,lights,.035,65);
   }
-  const rotate=carousel(scene,p,solid);
+  const ride=carousel(scene,p,solid);
   const level=finish();
-  return {obstacles:level.obstacles,animate(t){level.animate(t);rotate(t)}};
+  return {...level,ride};
 }
