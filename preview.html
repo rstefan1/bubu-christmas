@@ -20,7 +20,7 @@ for(const [x,z] of [[-3,4],[2,-3]]){
  key.position.set(x,4,z);
  scene.add(key);
 }
-let angle=location.hash?Number(location.hash.slice(1)):.17,pitch=.38,drag=false;
+let angle=location.hash?Number(location.hash.slice(1)):.17,pitch=location.hash?.04:.28,drag=false;
 function resize(){
  renderer.setPixelRatio(Math.min(2,devicePixelRatio));
  renderer.setSize(innerWidth,innerHeight);

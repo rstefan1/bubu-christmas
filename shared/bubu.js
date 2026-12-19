@@ -39,8 +39,10 @@ export function createBubu(scene){
   });
   plush(body,mat(0xffffff,wings),0,.57,-.28,.61,.535,.854);
   plush(body,cream,0,.62,.365,.492,.459,.19);
-  plush(body,dark,0,.67,.68,.487,.475,.46);
-  const face=group(body,0,.625,.902);
+  const head=group(body,0,0,.365);
+  head.scale.z=.75;
+  plush(head,dark,0,.67,.315,.487,.475,.46);
+  const face=group(head,0,.625,.537);
   face.rotation.x=-.28;
   // A single oval, pinched at the forehead and along the centre seam.
   const cheeks=smoothSphere.clone();
@@ -63,8 +65,8 @@ export function createBubu(scene){
   line(face,dark,Array.from({length:41},(_,i)=>stitch((i-20)*.03685)),.007,44);
   for(const s of [-1,1]){
     ball(face,eye,.082*s,.086,.351,.056,.056,.047);
-    line(body,dark,[[s*.155,1,.75],[s*.191,1.15,.783],[s*.235,1.226,.802]],.035);
-    plush(body,dark,s*.235,1.226,.802,.109,.123,.114);
+    line(head,dark,[[s*.155,1,.385],[s*.191,1.15,.418],[s*.235,1.226,.437]],.035);
+    plush(head,dark,s*.235,1.226,.437,.109,.123,.145);
     ball(face,dark,...stitch(s*.737),.03,.014,.017);
   }
   plush(face,peach,0,-.091,.378,.132,.131,.126);
