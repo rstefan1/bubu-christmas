@@ -137,6 +137,6 @@ export function batch(root) {
       obj.removeFromParent();
     }
     geo.setIndex(indices);
-    mesh(root,material,geo);
+    mesh(root,material,geo).castShadow=objects.some(o=>o.castShadow);
   }
 }

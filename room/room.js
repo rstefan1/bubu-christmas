@@ -1,3 +1,4 @@
+import {createFire} from './fire.js';
 import * as T from '../vendor/three.module.min.js';
 import {ball,box,cylinder,group,glow,light,line,mat,mesh,paint,random,shadow,star,gold,batch,cloth,texture} from '../shared/art.js';
 import {tree,garland} from './christmas.js';
@@ -6,7 +7,7 @@ import {tree,garland} from './christmas.js';
 export const room={
   width:36,depth:32,start:[0,5],tree:[5.6,-7.7],
   presents:[
-    [-3.6,0,-.8,0x039896,null,'lângă covor'],
+    [-2.64,0,-.8,0x039896,null,'lângă covor'],
     [12,0,-12,0xe33336,null,'la fereastră'],
     [-14,0,-9,0x5d67de,0xffcb65,'în spatele fotoliului'],
     [-12,1.34,6,0xeb3372,null,'pe cărți'],
@@ -94,15 +95,7 @@ function fireplace(parent,flames){
     log.rotation.z=Math.PI/2+.24*Math.sin(j*4);
     log.rotation.y=.36*Math.cos(j*2);
   }
-  for(let i=0;i<28;i++){
-    const f=group(p,random()*4-2,.98,1.6+random()*.83);
-    const h=.95+random()*2;
-    const flame=ball(f,light(i%2?0xff9119:0xffdd56),0,h*.45,0,.31,h*.52,.31);
-    flame.rotation.z=random()*.48-.24;
-    glow(f,0,h*.5,.34,1.6,0xff8122,.67);
-    flames.push(f);
-  }
-  glow(p,0,2.4,2.8,8,0xff6111,.66);
+  flames.push(createFire(p));
   garland(p,0,8,2.34,11.2);
   for(let i=-1;i<=1;i++){
     const sock=group(p,i*2.88,7.34,2.3);
@@ -128,7 +121,10 @@ function chair(parent){
   const p=group(parent,-11,0,-3);
   p.rotation.y=.47;
   shadow(p,0,0,0,12,10,.94);
-  for(const x of [-2.7,2.7])for(const z of [-2.3,2.3]) cylinder(p,trim,x,.83,z,.39,.24,1.66);
+  for(const x of [-2.7,2.7])for(const z of [-2.3,2.3]){
+    cylinder(p,trim,x,.83,z,.39,.24,1.66);
+    shadow(p,x,0,z,2,2);
+  }
   box(p,red,0,2,0,7.4,1.45,6.6,.69);
   box(p,red,0,5,-2.61,7.5,7,1.8,.86).rotation.x=-.14;
   box(p,red,0,3,.43,5.58,1.4,5.5,.68);
@@ -216,20 +212,36 @@ export function buildRoom(scene){
   }
   fireplace(p,flames);
   solid(-3,-14,11.5,4.2,8);
-  tree(p,...room.tree);
+  tree(p,...room.tree).scale.y=.91;
   solid(...room.tree,5,5,10);
   furniture(p,solid);
+  for(const item of p.children){
+    if(item.isGroup && item.position.length()>0){
+      item.traverse(o=>{if(o.isMesh&&!o.material.transparent)o.castShadow=true});
+    }
+  }
   batch(p);
+  p.traverse(o=>{if(o.isMesh&&!o.material.transparent)o.receiveShadow=true});
   const point=(color,x,y,z,power,range)=>{
     const l=new T.PointLight(color,power,range,1.65);
     l.position.set(x,y,z);
     scene.add(l);
     return l;
   };
-  scene.add(new T.HemisphereLight(0xffe6d9,0xe19a8b,.72));
-  const key=new T.DirectionalLight(0xffedcc,1.34);
+  scene.add(new T.HemisphereLight(0xffedff,0xd19a89,.66));
+  const key=new T.DirectionalLight(0xffebc6,.49);
   key.position.set(-5,9,4);
   scene.add(key);
+  const ceiling=new T.SpotLight(0xffecc9,350,48,1.03,.62,1.7);
+  ceiling.position.set(-5,20,6);
+  ceiling.castShadow=true;
+  ceiling.shadow.mapSize.set(1024,1024);
+  ceiling.shadow.bias=-.0002;
+  ceiling.shadow.normalBias=.036;
+  ceiling.shadow.camera.near=7;
+  ceiling.shadow.camera.far=40;
+  ceiling.shadow.radius=3;
+  scene.add(ceiling);
   const fire=point(0xff882d,-3,2.74,-10.51,45,17);
   point(0xffb243,4,4,-4.6,34,13);
   point(0x83baff,14,7,0,68,22);
@@ -237,6 +249,6 @@ export function buildRoom(scene){
   scene.fog=new T.FogExp2(0x5e3030,.017);
   return {obstacles,animate(t){
     fire.intensity=46+Math.sin(t*11)*4+Math.sin(t*19)*3;
-    flames.forEach((f,i)=>f.scale.y=.8+.23*Math.sin(i+t*(6+i*.28)));
+    flames.forEach(update=>update(t));
   }};
 }

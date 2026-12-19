@@ -12,9 +12,16 @@ if(!gl){
   throw Error('WebGL 2 unavailable');
 }
 const renderer=new T.WebGLRenderer({canvas,context:gl});
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=T.PCFShadowMap;
+renderer.shadowMap.autoUpdate=false;
+renderer.shadowMap.needsUpdate=true;
 const scene=new T.Scene(), camera=new T.PerspectiveCamera(57,1,.045,72);
 const level=buildRoom(scene);
 const bubu=createBubu(scene), player=bubu.root, pos=player.position;
+const fill=new T.DirectionalLight(0xffeee0,.73);
+fill.position.set(1,3,5);
+scene.add(fill);
 const contact=shadow(scene,0,0,0,2.4,3.8,.93);
 const [treeX,treeZ]=room.tree;
 const gifts=room.presents.map(([x,y,z,color,ribbon,clue])=>{
@@ -226,7 +233,7 @@ canvas.onpointerdown=e=>{
 canvas.onpointermove=e=>{
   if(e.pointerId!==lookId)return;
   yaw-=(e.clientX-lastX)*.008;
-  tilt=T.MathUtils.clamp(tilt+(e.clientY-lastY)*.005,-.19,.79);
+  tilt=T.MathUtils.clamp(tilt+(e.clientY-lastY)*.005,-.12,.79);
   lastX=e.clientX;
   lastY=e.clientY;
 };
@@ -285,8 +292,8 @@ function move(dt){
 
 function follow(){
   const portrait=camera.aspect<.86;
-  const radius=portrait?6.25:4.85;
-  const pitch=.38+tilt;
+  const radius=portrait?6.25:5.25;
+  const pitch=(portrait?.38:.22)+tilt;
   const dx=Math.sin(yaw),dz=Math.cos(yaw);
   const base=pos.y+.67;
   let length=radius*Math.cos(pitch);
