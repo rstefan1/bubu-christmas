@@ -1,0 +1,63 @@
+*{box-sizing:border-box;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+:root{--edge:clamp(12px,2.6vw,32px);--gold:#ffda8b;--size:clamp(42px,5vw,52px);color:#fff7e2;font:700 16px system-ui,sans-serif}
+body{margin:0;background:#201628;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;cursor:grab}
+canvas:active{cursor:grabbing}
+body:after{content:"";position:fixed;inset:0;background:radial-gradient(ellipse at 50% 49%,transparent 48%,#10051a61 114%);pointer-events:none}
+header,footer,#message,#touch,#guide{position:fixed;z-index:1;pointer-events:none;display:flex;align-items:center}
+header{left:max(env(safe-area-inset-left),var(--edge));right:max(env(safe-area-inset-right),var(--edge));top:max(env(safe-area-inset-top),var(--edge));gap:10px}
+.panel,button,dialog{background:linear-gradient(#263346f7,#131b2af7);border:1.5px solid #ffdb8bba;box-shadow:0 4px 12px #16061355,inset 0 1px #fffaed42,inset 0 -3px #070d1840;border-radius:22px}
+button{color:inherit;font:inherit;width:var(--size);height:var(--size);border-radius:50%;pointer-events:auto;display:grid;place-items:center;cursor:pointer;padding:0}
+button:hover,button:focus-visible,#action.active{border-color:var(--gold);background:#48516a;box-shadow:0 0 14px #ffbf4577}
+button:active{transform:scale(.94)}
+svg{width:24px;height:24px;flex-shrink:0;vertical-align:middle}
+svg:not([stroke]){stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#hint{color:var(--gold)}
+#score{display:flex;align-items:center;margin-right:auto;gap:12px;padding:10px 19px 12px 13px}
+#score svg,dialog>svg,#action svg{stroke:none;width:43px;height:43px}
+#score b{color:var(--gold);margin-left:11px;font-variant-numeric:tabular-nums}
+#progress{display:flex;gap:4px;margin-top:6px}
+#progress i{height:6px;flex:1;background:#ffffff30;border-radius:4px}
+#progress .done{background:#ffcb54;box-shadow:0 0 6px #ffb33488}
+footer,#message,#guide{left:50%;transform:translateX(-50%);white-space:nowrap;gap:20px;bottom:var(--edge);padding:11px 20px;font-size:14px}
+footer.panel{background:#131625ce;border-color:#fff5da47}
+footer span{display:flex;align-items:center;gap:7px}
+footer svg{height:20px;width:18px}
+kbd{font:800 13px system-ui;color:#302336;background:#fff2cf;padding:3px 7px;border-radius:6px;box-shadow:0 2px #c5aa87}
+#message,#guide{bottom:calc(var(--edge) + 71px);font-size:16px;gap:10px;text-align:center;white-space:normal;width:max-content;max-width:90%}
+#guide{bottom:auto;top:calc(var(--edge) + 80px);color:var(--gold)}
+[hidden],#touch{display:none!important}
+.touch #touch{display:flex!important;inset:auto max(5%,env(safe-area-inset-right)) max(6%,env(safe-area-inset-bottom)) max(5%,env(safe-area-inset-left));justify-content:space-between;align-items:flex-end}
+.touch footer{display:none}
+#touch button{width:64px;height:64px;background:#1a2037c4}
+#touch #leap{margin-left:auto;margin-right:12px}
+#leap svg{width:32px;height:32px}
+#touch #action{align-self:flex-start;width:75px;height:75px}
+#touch #action.active{background:#9e342b}
+#stick{width:125px;height:125px;border-radius:50%;border:2px solid #fff9db99;background:#22203960;pointer-events:auto;display:grid;place-items:center}
+#stick div{width:54px;height:54px;background:#fff6daac;box-shadow:0 2px 6px #130a1d66;border:2px solid #fff;border-radius:50%}
+.touch #message{bottom:calc(6% + 136px)}
+dialog{color:inherit;width:min(400px,90%);text-align:center;padding:30px}
+dialog::backdrop{background:#0b0b1c88;backdrop-filter:blur(4px)}
+dialog h1{margin:10px 0;color:var(--gold);font-size:26px}
+dialog p{line-height:1.55;font-weight:500}
+dialog button{background:#ffc953;color:#28202d;border-radius:18px;width:100%}
+dialog button:hover,dialog button:focus-visible{background:var(--gold)}
+@media(max-width:620px),(max-height:510px){
+ :root{font-size:14px;--edge:12px;--size:40px}
+ header{gap:6px}
+ #score{padding:7px 12px;gap:6px;border-radius:17px}
+ #score svg{width:32px;height:32px}
+ #score b{margin-left:3px}
+ #progress{gap:3px;margin-top:3px}
+ #progress i{height:4px}
+ footer{gap:8px;font-size:11px;padding:8px}
+ #message,#guide{font-size:14px;padding:8px 14px}
+ #guide{top:72px}
+ dialog{padding:14px}
+}
+@media(max-height:510px){
+ #stick{width:102px;height:102px}
+ .touch #message{bottom:5%;max-width:43%}
+ #guide{top:12px}
+}

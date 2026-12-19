@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Bubu și cadourile pierdute</title>
+<link rel="stylesheet" href="./game.css">
+</head>
+<body>
+<svg style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<symbol id="gift" viewBox="0 0 48 48">
+<path fill="none" stroke="#ffcf54" stroke-width="4" d="M24 17C3 19 9-7 24 17C41-6 44 19 24 17"/>
+<rect fill="#d1293a" x="6" y="20" width="36" height="24" rx="4"/>
+<rect fill="#a5152c" x="6" y="21" width="36" height="5"/>
+<rect fill="#ff544c" x="3" y="15" width="42" height="9" rx="3"/>
+<path fill="#ffc345" d="M20 24h8v20h-8z"/><path fill="#ffe184" d="M19 15h10v9H19z"/>
+</symbol>
+<symbol id="bulb" viewBox="0 0 24 24"><path d="M9 17c0-3-3-3-3-7a6 6 0 1 1 12 0c0 4-3 4-3 7ZM10 21h4M2 9H1M22 9h1M4 3 3 2M20 3l1-1"/></symbol>
+<symbol id="sound" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8M19 5q7 7 0 14"/></symbol>
+<symbol id="muted" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 9l6 6m0-6-6 6"/></symbol>
+<symbol id="jump" viewBox="0 0 24 24"><path d="M12 17V3M5 10l7-7 7 7M5 21h14"/></symbol>
+</defs>
+</svg>
+<canvas id="world"></canvas>
+<header>
+<div class="panel" id="score">
+<svg><use href="#gift"/></svg>
+<div><div>Cadouri <b id="count">0 / 6</b></div><div id="progress"></div></div>
+</div>
+<button id="hint" title="Indiciu (H)" aria-label="Indiciu"><svg><use href="#bulb"/></svg></button>
+<button id="audio" title="Sunet" aria-label="Sunet"><svg><use href="#sound"/></svg></button>
+<button id="pause" title="Pauză (Esc)" aria-label="Pauză"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="5" y="4" rx="1.5" width="5" height="16"/><rect x="14" y="4" rx="1.5" width="5" height="16"/></svg></button>
+</header>
+<div id="message" class="panel" role="status">Se pregătește camera…</div>
+<div id="guide" hidden class="panel"><svg><use href="#jump"/></svg><span></span></div>
+<footer class="panel">
+<span><kbd>WASD</kbd> Mișcare</span><span><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/></svg> Privește</span>
+<span><kbd>Spațiu</kbd> Sari</span><span><kbd>E</kbd> Ia / Lasă</span>
+</footer>
+<div id="touch">
+<div id="stick"><div></div></div>
+<button id="leap" aria-label="Sari"><svg><use href="#jump"/></svg></button>
+<button id="action" aria-label="Ia sau lasă cadoul"><svg stroke="none"><use href="#gift"/></svg></button>
+</div>
+<dialog>
+<svg><use href="#gift"/></svg>
+<h1></h1>
+<p></p>
+<button id="resume"></button>
+</dialog>
+<script type="module" src="./game.js"></script>
+</body>
+</html>
