@@ -1,5 +1,5 @@
 import * as T from '../vendor/three.module.min.js';
-import {group,ball,glow,light,star,detail} from '../shared/art.js';
+import {group,ball,glow,light,star,detail,paint} from '../shared/art.js';
 import {write,prizes,stars} from '../shared/journal.js';
 
 const $=s=>document.querySelector(s);
@@ -12,10 +12,30 @@ export const world=([x,z,y=0],dy=0)=>new T.Vector3(x,y+dy,z);
 export function adventure(api,create){
   const {scene,room,id,pos,save,player,bell,say}=api;
   const p=group(scene);
-  let clip,choice,age=0,misses=0,assist=false,clock=0,burstTime=-10;
+  let bonus=false,clip,choice,age=0,misses=0,assist=false,clock=0,burstTime=-10;
   const marker=group(p);
   star(marker,light(0xffdf6c),0,0,0,.24);
   glow(marker,0,0,.1,1.35);
+  const captionMap=paint(512,80,()=>{});
+  const caption=new T.Sprite(new T.SpriteMaterial({map:captionMap,transparent:true,depthWrite:false}));
+  p.add(caption);
+  let captionText;
+  function showCaption(t){
+    const text=t.name||t.label;
+    if(captionText!==text){
+      captionText=text;
+      const ctx=captionMap.image.getContext('2d');
+      ctx.clearRect(0,0,512,80);
+      ctx.font='bold 36px sans-serif';ctx.textAlign='center';
+      const w=Math.min(506,ctx.measureText(text).width+44);
+      ctx.fillStyle='#102442eb';ctx.fillRect(256-w/2,4,w,72);
+      ctx.fillStyle='#fff4c4';ctx.fillText(text,256,53,463);
+      captionMap.needsUpdate=true;
+    }
+    caption.position.copy(world(t.at,(t.lift??1.8)+.53));
+    const s=Math.max(.68,Math.min(1.7,distance(pos,t.at)*.127));
+    caption.scale.set(4.35*s,.68*s,1);
+  }
   const trail=group(p);
   const dust=[];
   const dots=new T.SphereGeometry(1,5,4);
@@ -34,13 +54,23 @@ export function adventure(api,create){
     get time(){return clock},get age(){return age},
     get step(){return save.step},get assisted(){return assist},
     get busy(){return !!clip},get choosing(){return !!choice},
-    get level(){return api.level},get grounded(){return api.grounded},
+    get yaw(){return api.yaw},get level(){return api.level},get grounded(){return api.grounded},
     checkpoint(){write(id,save)}
   };
   const script=create(ctx);
   const {tasks,secret}=script;
+  // Keep the active objective when a new release inserts a mission before it.
+  if(save.objective && tasks[save.step]?.text!==save.objective){
+    const found=tasks.findIndex(t=>t.text===save.objective);
+    if(found>=0)save.step=found;
+    else if(save.step>=tasks.length)save.step=0;
+  }
+  save.step=Math.min(save.step,tasks.length);
   const current=()=>tasks[save.step];
   const optional=()=>save.secret?null:secret;
+  const focus=()=>bonus?optional():current()||optional();
+  const bonusButton=$('#bonus');
+  bonusButton.onclick=()=>{bonus=!bonus;api.hint(true);age=0;say("",0)};
   const count=script.names.length;
   const which=()=>script.ends.findIndex(i=>save.step<i);
   const action=$('#action'),panel=$('#choices');
@@ -53,14 +83,14 @@ export function adventure(api,create){
   }
   function complete(t){
     if(t===secret){
-      save.secret=true;
+      save.secret=true;bonus=false;
       say('Insignă secretă • '+secret.badge,3.8);
       bell(784,1047,1319);
       burst();
     }else{
       const before=which();
       save.step++;
-      save.objective=current()?.text||"";
+      save.objective=current()?.text||'';
       save.position=pos.toArray();
       age=misses=0;
       assist=false;
@@ -114,29 +144,34 @@ export function adventure(api,create){
     panel.append(close);
     panel.querySelector('button').focus();
   }
+  function site(t){
+    return t.sites?.findIndex(at=>distance(pos,at)<(t.range??2.12));
+  }
   function close(t){
+    if(t?.sites)return site(t)>=0;
     return t && distance(pos,t.at)<(t.range??2.12) &&
       (t.at[2]===undefined || Math.abs(pos.y-t.at[2])<.9);
   }
   function available(){
-    if(close(optional()))return secret;
+    if((bonus||!close(current()))&&close(optional()))return secret;
     if(close(current()))return current();
   }
   function interact(){
-    if(clip||choice)return;
+    if(clip){script.action?.();return}
+    if(choice)return;
     const t=available();
     if(!t){
       misses++;
       api.hint(true);
-      say(misses>1?'Apasă săgeata pentru ajutor.':'Urmează săgeata luminoasă!',1.7);
+      say(misses>1?'În pauză poți cere ajutor.':'Urmează săgeata luminoasă!',1.7);
       return;
     }
     if(t.options)choose(t);
-    else run(t);
+    else run(t,site(t));
   }
   function help(){
     if(clip||choice)return;
-    const t=current()||optional();
+    const t=focus();
     if(!t)return;
     assist=true;
     api.hint(true);
@@ -146,11 +181,20 @@ export function adventure(api,create){
       const candidates=[...Array.from({length:16},(_,i)=>[x+(t.reach||1.24)*Math.sin(i*Math.PI/8),z+(t.reach||1.24)*Math.cos(i*Math.PI/8)]),[x,z]];
       const target=candidates.find(([a,b])=>Math.abs(a)<room.width/2-1 && Math.abs(b)<room.depth/2-1 &&
         Math.abs(api.surface(a,b,.56)-(t.at[2]||0))<.2);
-      if(target)api.place(...target);
+      if(target){
+        api.place(...target);
+        api.turn(Math.atan2(pos.x-x,pos.z-z));
+      }
     }
     say(t.tip||'Bubu te ajută! Încearcă acum.',2);
   }
-  $('#guide').onclick=help;
+  $('#guide').onclick=()=>{
+    const t=focus();
+    if(!t||clip)return;
+    const [x,z]=room.waypoint?.(pos,...t.at)||(t.guideAt&&!assist?t.guideAt:t.at);
+    api.turn(Math.atan2(pos.x-x,pos.z-z));
+    say(t.tip||'Privește în direcția săgeții!',1.6);
+  };
   $('#assist').onclick=()=>{api.resume();help()};
   function update(dt,axis){
     clock+=dt;
@@ -163,9 +207,11 @@ export function adventure(api,create){
     }
     script.update?.(dt,axis);
     const t=current();
-    if(t?.auto && !clip && !choice && close(t) && api.grounded)run(t);
-    const target=current()||optional();
-    marker.visible=!!target&&!clip&&!choice&&target!==secret&&!target.hideMarker;
+    if(t?.auto && !bonus && !clip && !choice && close(t) && api.grounded)run(t);
+    const target=focus();
+    marker.visible=!!target&&!clip&&!choice&&(target!==secret||bonus||!current())&&(!target.hideMarker||assist);
+    caption.visible=marker.visible&&distance(pos,target.at)<14&&!target.auto;
+    if(caption.visible)showCaption(target);
     if(marker.visible){
       marker.position.copy(world(target.at,(target.lift??1.8)+.12*Math.sin(clock*3)));
       marker.rotation.y=clock*2;
@@ -178,7 +224,13 @@ export function adventure(api,create){
     });
   }
   function ui(){
-    const t=current(),near=available(),target=t||optional();
+    const t=current(),near=available(),target=focus();
+    bonusButton.hidden=!optional()||!!clip||!!choice;
+    if(!bonusButton.hidden){
+      const label=bonus&&t?'← Înapoi la misiune':'✦ Bonus · '+secret.text;
+      if(bonusButton.textContent!==label)bonusButton.textContent=label;
+      bonusButton.classList.toggle('selected',bonus||!t);
+    }
     const idx=which();
     const title=idx<0?'Planșă terminată':script.names[idx];
     if(lastTitle!==title){
@@ -186,14 +238,14 @@ export function adventure(api,create){
       $('#progress').innerHTML=Array.from({length:count},(_,i)=>'<i class="'+(idx<0||i<idx?'done':i===idx?'active':'')+'"></i>').join('');
       lastTitle=title;
     }
-    const text=choice?'Alege o variantă':clip?'✨':near?.icon||t?.icon||'⭐';
+    const text=clip?(script.actionLabel?.()||'★'):(near?.auto?'↑':'E');
     if(action.textContent!==text)action.textContent=text;
     action.classList.toggle('active',!!near&&!clip);
     action.setAttribute('aria-label',near?.label||'Interacționează');
     const guide=$('#guide');
     guide.hidden=!target||!!clip||!!choice||!!near||(!api.hints&&age<12&&misses<2);
     if(!guide.hidden){
-      const [x,z]=target.at;
+      const [x,z]=target.guideAt&&!assist?target.guideAt:target.at;
       const waypoint=room.waypoint?.(pos,x,z);
       const [tx,tz]=waypoint||[x,z];
       $('#guide svg').style.transform='rotate('+(Math.atan2(tx-pos.x,pos.z-tz)+api.yaw)+'rad)';
@@ -201,11 +253,13 @@ export function adventure(api,create){
       if($('#guide span').textContent!==text)$('#guide span').textContent=text;
     }
     $('#assist').hidden=!target||!!clip||!!choice;
-    if(clip||choice)return '';
+    if(choice)return '';
+    if(clip)return script.prompt?.()||'';
     if(near?.auto)return near.text;
-    if(near)return (api.touch?'':'E  ·  ')+near.label;
+    if(near)return (api.touch?'Apasă E · ':'E  ·  ')+(near===secret?'Bonus · ':'')+near.label;
     if(t?.at[2] && distance(pos,t.at)<2.7 && pos.y<t.at[2]-.88)
       return (api.touch?'':'Spațiu · ')+(t.tip||'Sari!');
+    if(bonus)return '';
     if(!t)return optional()?'Mai ai un secret de găsit!':'Ai descoperit tot! Bravo!';
     return '';
   }
@@ -213,5 +267,5 @@ export function adventure(api,create){
     get choosing(){return !!choice},get locked(){return !!choice||!!clip},
     get task(){return current()},get secret(){return optional()},
     get view(){return choice?.view || script.view?.()},
-    get objective(){return current()?.text||optional()?.text||'Ai terminat toate misiunile!'}};
+    get objective(){return focus()?.text||'Ai terminat toate misiunile!'}};
 }

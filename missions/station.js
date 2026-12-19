@@ -4,7 +4,8 @@ import {red,green,ink,blue,prop,followBack,railway} from './toys.js';
 
 export function create(c){
   const tasks=[],bags=[],signs=[];
-  const labels=['⭐ roșu','● verde','◆ albastru'];
+  const sites=[[8,-11.8],[17.5,-11.8],[27,-11.8]];
+  const bays=[];
   const white=light(0xffefd2);
   function symbol(parent,i){
     if(i===0)star(parent,white,0,0,0,.39);
@@ -22,14 +23,45 @@ export function create(c){
     const sign=prop(c.p,[8+i*9.5,-14.39,4.05],3);
     symbol(sign,i);
     signs.push(sign);
-    tasks.push(task(at,'Găsește valiza '+labels[i],'Ia valiza','🧳'),
-      task([16,-10],'Du valiza la tren','Alege vagonul','🚃',{range:5,question:'Unde punem valiza? '+labels[i],
-        options:labels,view:[[17,7,10],[17,4,-15]],act(n){
-          if(n!==i&&!c.assisted){c.say('Uită-te la semnul de pe valiză!',2);return false}
-          c.burst();
+    const bay=prop(c.p,sites[i]);
+    box(bay,color,0,.065,0,4,.09,1.98);
+    symbol(group(bay,0,1.39,-1.23),i);
+    bays.push(bay);
+    const delivery=task(sites[i],'Caută pe tren semnul valizei','Încarcă valiza','🧳',{
+      sites,guideAt:[17,-12],range:2.86,hideMarker:true,tip:'Compară semnul de pe valiză cu semnele de pe tren.',
+      act(n){
+        if(n!==i){
+          c.say(c.assisted?'Urmărește steluța de la vagon.':'Încearcă alt vagon. Uită-te la forme!',2.3);
+          return false;
         }
-      }));
+        const start=bag.position.clone();
+        c.animate(1.2,t=>{
+          bag.position.set(start.x+(sites[i][0]-start.x)*t,start.y+3.3*t+Math.sin(t*3.14),start.z+(-15-start.z)*t);
+        },c.burst);
+      }
+    });
+    tasks.push(task(at,'Găsește valiza '+(j+1)+' din 3','Ia valiza','🧳',{act(){
+      c.turn(0);c.say('Potrivește semnul valizei cu cel de pe vagon.',3);
+    }}),delivery);
   }
+  const coupling=prop(c.p,[-9,-1]);
+  cylinder(coupling,gold,0,.47,0,.43,.43,1.8).rotation.z=Math.PI/2;
+  for(const s of [-1,1])cylinder(coupling,ink,s*.74,.47,0,.52,.52,.23).rotation.z=Math.PI/2;
+  const joints=[ [3.25,-11.9],[12.75,-11.9],[22.25,-11.9] ];
+  const connectors=joints.map(([x])=>{
+    const g=group(c.p,x,2.1,-14.5);
+    box(g,ink,0,0,0,2.35,.49,.42);
+    ball(g,gold,0,0,.33,.31);
+    return g;
+  });
+  const loose=glow(connectors[1],0,.44,.47,2.5);
+  tasks.push(task([-9,-1],'Găsește piesa de legătură','Ia cupla','⚙'),
+    task(joints[1],'Repară legătura care scânteiază','Fixează cupla','⚙',{
+      sites:joints,range:2.45,hideMarker:true,act(i){
+        if(i!==1){c.say('Aici vagoanele sunt deja legate.');return false}
+        c.bell(220,330);c.burst();
+      }
+    }));
   const signal=prop(c.p,[-14,-11]);
   cylinder(signal,ink,0,3,0,.14,.21,6);
   box(signal,ink,0,6,0,1.5,3.34,.83,.21);
@@ -49,19 +81,30 @@ export function create(c){
     badge:'Micul mecanic',act(){c.bell(1047,880);c.animate(2,t=>mini.position.z=14-7*t)}
   });
   let leaving=false;
-  return {tasks,names:['Bagajele colorate','Trenul de munte'],ends:[6,8],secret,duration:6,
+  return {tasks,names:['Bagajele colorate','Vagoanele desprinse','Trenul de munte'],ends:[6,8,10],secret,duration:6,
     update(){
       bags.forEach((g,j)=>{
         g.visible=c.step<=2*j+1;
-        if(c.step===2*j+1)followBack(g,c.player);
+        if(c.step===2*j+1&&!c.busy){
+          followBack(g,c.player,1.12);g.rotation.y=c.yaw;g.scale.setScalar(.78);
+        }
         signs[j].position.x=c.level.train.position.x+8+[1,0,2][j]*9.5;
       });
-      lamps[0].visible=c.step<7;lamps[1].visible=c.step>=7;
-      if(!c.busy)lever.rotation.z=c.step>=7?-1:1;
-      if(c.step===8&&!leaving)c.level.train.position.x=-73;
+      if(c.step===10&&!leaving)c.level.train.position.x=-73;
+      bays.forEach(g=>g.visible=c.step<6);
+      coupling.visible=c.step<8;
+      if(c.step===7)followBack(coupling,c.player);
+      loose.visible=c.step<8;
+      connectors.forEach((g,i)=>{
+        g.position.x=joints[i][0]+c.level.train.position.x;
+        g.rotation.z=i===1&&c.step<8?-.68:0;
+      });
+      lamps[0].visible=c.step<9;lamps[1].visible=c.step>=9;
+      if(!c.busy)lever.rotation.z=c.step>=9?-1:1;
+
     },
     finish(){leaving=true;c.bell(1047,1047,784,784)},
     finale(t){c.level.train.position.x=-73*t*t;if(t===1)leaving=false},
-    view:()=>leaving?[[-19,7,11],[-8,6,-18]]:c.step===6&&c.busy?[[-14,4,-2],[-14,4,-11]]:null
+    view:()=>leaving?[[-19,7,11],[-8,6,-18]]:c.step===8&&c.busy?[[-14,4,-2],[-14,4,-11]]:null
   };
 }

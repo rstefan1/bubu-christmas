@@ -56,14 +56,14 @@ export function buildRoom(scene,[map]){
   box(counter,cream,3,8.52,0,35.9,.61,6.22,.19);
   box(counter,trim,3,.43,0,36,.86,5.4);
   const oven=group(counter,-6,0,0);
-  box(oven,steel,0,4.36,0,5.9,7.92,6);
-  box(oven,iron,0,3.91,3,5.26,5.31,.24,.1);
-  box(oven,0x532c24,0,3.61,3.132,4.52,3.7,.08);
-  for(let i=0;i<3;i++){
-    box(oven,steel,0,2.4+i*.99,3.21,4.34,.067,.09);
-    for(let j=0;j<4;j++)ball(oven,0xdb823b,j-1.55,2.59+i*.99,3.22,.4,.16,.086);
-  }
-  box(oven,steel,0,6,3.36,4.8,.29,.43,.14);
+  // The door pivots at the lower lip. Leave an actual cavity behind it.
+  for(const s of [-1,1])box(oven,steel,s*2.72,4.36,0,.46,7.92,6);
+  box(oven,iron,0,3.8,-1,5.1,5.8,1.5);
+  box(oven,steel,0,.82,0,5.9,.88,6);
+  box(oven,steel,0,7.42,0,5.9,1.8,6);
+  box(oven,iron,0,1.28,1,5.05,.08,4);
+  for(const y of [2.4,3.72,5.08])
+    for(let i=0;i<8;i++)box(oven,steel,0,y,.11+i*.39,4.99,.062,.07);
   for(const x of [-2,-1,1,2])cylinder(oven,iron,x,7.41,3.13,.32,.32,.45).rotation.x=Math.PI/2;
   for(const x of [-1.4,1.4])cylinder(oven,iron,x,8.91,.54,1.19,1.19,.15);
   cylinder(oven,red,1.4,9.95,.54,1.41,1.26,2);

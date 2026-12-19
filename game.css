@@ -115,3 +115,21 @@ dialog a{display:block;color:var(--gold);padding:12px 0 0;text-underline-offset:
  #message{bottom:65px}
  dialog{max-height:94vh}
 }
+#bonus{position:fixed;left:var(--edge);top:calc(var(--edge) + 77px);height:auto;max-width:min(27%,275px);padding:9px 13px;border-radius:16px;width:auto;font-size:13px;text-align:left;z-index:2;line-height:1.28}
+#bonus.selected{color:#ffdc91;background:#743040}
+#guide{max-width:40%;border-radius:16px}
+#guide:active{transform:translateX(-50%) scale(.97)}
+.choosing.touch #touch{display:none!important}
+#score{min-width:0}
+#score b{overflow-wrap:anywhere}
+@media(max-width:740px) and (orientation:portrait){
+ #bonus{left:50%;transform:translateX(-50%);max-width:94%;width:max-content;top:calc(env(safe-area-inset-top) + 70px);font-size:12px;padding:7px 12px}
+ #guide{max-width:90%;top:calc(env(safe-area-inset-top) + 127px)}
+}
+@media(max-height:510px){
+ #bonus{top:68px;font-size:11px;padding:6px 9px;max-width:29%}
+ #guide{font-size:12px;max-width:34%;top:12px;left:49%}
+}
+@media(max-width:670px) and (orientation:landscape){
+ #guide{top:68px;left:51%}
+}

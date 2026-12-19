@@ -210,7 +210,7 @@ function togglePause(){
     (quest?.objective||'Se pregătește planșa…')+' '+(touch?
     'Mișcă-te cu maneta și trage pe ecran ca să privești în jur.':
     'Folosește WASD, trage cu mouse-ul și apasă E pentru acțiuni.')+
-    ' Apasă săgeata pentru ajutor.';
+    ' Apasă săgeata ca să te întorci spre țintă. Pentru un pas dificil, alege „Ajută-mă, Bubu!”. ';
   $('#resume').textContent=won?'Explorează în continuare':'Continuă';
   dialog.showModal();
 }
