@@ -1,5 +1,5 @@
 import {ball,box,cylinder,group,line,mat,shadow,gold,light} from '../shared/art.js';
-import {garland} from '../room/christmas.js?v=20261219-3';
+import {garland} from '../room/christmas.js?v=20261219-4';
 import {stage,tiledFloor,walls,windowPane,platform} from './scene.js';
 
 export const room={

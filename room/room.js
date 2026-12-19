@@ -2,7 +2,7 @@ import {fairyLights} from './decor.js';
 import {createFire} from './fire.js';
 import * as T from '../vendor/three.module.min.js';
 import {detail,batchGlows,ball,box,cylinder,group,glow,light,line,mat,mesh,paint,random,shadow,star,gold,batch,cloth} from '../shared/art.js';
-import {tree,garland} from './christmas.js?v=20261219-3';
+import {tree,garland} from './christmas.js?v=20261219-4';
 
 // World units are decimetres.
 export const room={

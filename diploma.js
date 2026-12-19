@@ -1,4 +1,4 @@
-import {canEnter,record,secrets} from './shared/journal.js?v=20261219-3';
+import {canEnter,record,finals} from './shared/journal.js?v=20261219-4';
 
 const $=s=>document.querySelector(s);
 if(!record('village').finished||!canEnter('village')){
@@ -55,7 +55,7 @@ if(!record('village').finished||!canEnter('village')){
     text('pentru curaj, îndemânare, bunătate și pentru ajutorul oferit',775,49);
     text('lui Bubu în aventura de salvare a magiei Crăciunului.',844,49);
     text('Ajutor de nădejde al Moșului',1004,78,red);
-    text(secrets()===9?'Marele explorator   ·   Crăciun 2026':'Crăciun 2026',1101,47,gold);
+    text(finals()===9?'Marele explorator   ·   Crăciun 2026':'Crăciun 2026',1101,47,gold);
     text('Cu drag,',1216,40);
     text('Prof. ing. Robert Ștefan și Bubu',1281,48);
   }

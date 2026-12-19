@@ -1,6 +1,6 @@
 import {ball,box,cylinder,group,glow,light,batch} from '../shared/art.js';
-import {task} from './core.js?v=20261219-3';
-import {animal,prop,ink,wood,cream,northernLights} from './toys.js?v=20261219-3';
+import {task} from './core.js?v=20261219-4';
+import {animal,prop,ink,wood,cream,northernLights} from './toys.js?v=20261219-4';
 
 export function create(c){
   const bunny=animal(c.p,[-13,14],'rabbit');
@@ -54,15 +54,10 @@ export function create(c){
   }
   ball(owl,0xffad33,0,1,.98,.12,.19,.15);
   const shine=glow(owl,0,1,1.14,4);
-  const secret=task([24,-8],'Trezește bufnița de pe buturugă','Trezește bufnița','🦉',{
-    range:3.75,reach:3.2,badge:'Raza bufniței',act(){
-      c.bell(392,294,392,294);
-      c.animate(1.7,t=>owl.rotation.y=.85*Math.sin(t*12));
-    }
-  });
+  const gate=task([24,-8],'Caută bufnița pe buturugă','Ia aparatul foto','★',{range:3.75,reach:3.2});
   const sky=northernLights(c.p);
   let level,falls=0;
-  return {tasks,names:['Iepurașul rătăcit','Pârâul înghețat','Dansul licuricilor'],ends:[3,6,12],secret,
+  return {tasks,names:['Iepurașul rătăcit','Pârâul înghețat','Dansul licuricilor'],ends:[3,6,12],gate,
     update(dt){
       if(level!==c.level){
         level=c.level;
@@ -84,7 +79,7 @@ export function create(c){
           g.position.set(Math.sin(a)*3.3,4+Math.sin(2*a)*1.5,-8+3.3*Math.cos(a));
         }else g.position.y=1.41+.36*Math.sin(4*c.time);
       });
-      shine.visible=c.save.secret||c.busy&&c.step<12;
+      shine.visible=c.save.finalCleared||c.busy&&c.step<12;
       paw.visible=c.step<2;
       if(c.step===2){
         bunny.position.x+=(x+1-bunny.position.x)*dt*3;

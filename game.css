@@ -115,19 +115,15 @@ dialog a{display:block;color:var(--gold);padding:12px 0 0;text-underline-offset:
  #message{bottom:65px}
  dialog{max-height:94vh}
 }
-#bonus{position:fixed;left:var(--edge);top:calc(var(--edge) + 77px);height:auto;max-width:min(27%,275px);padding:9px 13px;border-radius:16px;width:auto;font-size:13px;text-align:left;z-index:2;line-height:1.28}
-#bonus.selected{color:#ffdc91;background:#743040}
 #guide{max-width:40%;border-radius:16px}
 #guide:active{transform:translateX(-50%) scale(.97)}
 .choosing.touch #touch{display:none!important}
 #score{min-width:0}
 #score b{overflow-wrap:anywhere}
 @media(max-width:740px) and (orientation:portrait){
- #bonus{left:50%;transform:translateX(-50%);max-width:94%;width:max-content;top:calc(env(safe-area-inset-top) + 70px);font-size:12px;padding:7px 12px}
  #guide{max-width:90%;top:calc(env(safe-area-inset-top) + 127px)}
 }
 @media(max-height:510px){
- #bonus{top:68px;font-size:11px;padding:6px 9px;max-width:29%}
  #guide{font-size:12px;max-width:34%;top:12px;left:49%}
 }
 @media(max-width:670px) and (orientation:landscape){
@@ -153,4 +149,37 @@ header>*:not(#score){flex-shrink:0}
 @media(max-width:359px){
  :root{--size:34px}
  #score b{font-size:11px}
+}
+.inFinale footer,.inFinale #guide,.inFinale #aim,.inFinale #message{display:none!important}
+.inFinale #progress{background:#ffffff33;border-radius:4px;overflow:hidden}
+.inFinale #progress i{transition:flex-basis .16s}
+#finaleControls{position:fixed;inset:0;pointer-events:none;z-index:2}
+#leaveFinale,#finaleInfo,#finaleNote{position:absolute;font-size:clamp(13px,1.7vw,16px);line-height:1.28;padding:9px 14px;border-radius:16px}
+#leaveFinale{top:calc(var(--edge) + 77px);left:var(--edge);height:auto;width:auto}
+#finaleInfo,#finaleNote{transform:translateX(-50%);left:50%;text-align:center;width:max-content;max-width:min(66%,640px)}
+#finaleInfo{display:flex;align-items:center;gap:14px;top:calc(var(--edge) + 77px)}
+#finaleStatus{color:var(--gold);white-space:nowrap}
+#finaleNote{bottom:8%;color:white;background:#0c1c38ec}
+#finaleNote:empty{display:none}
+.touch #finaleNote{max-width:45%;bottom:4%}
+.inFinale #action{align-self:center}
+.inFinale #stick[hidden]+#leap[hidden]+#action{margin-left:auto}
+@media(max-width:670px),(max-height:510px){
+ #finaleInfo,#leaveFinale{top:calc(env(safe-area-inset-top) + 68px);font-size:12px;padding:7px 10px}
+ #finaleInfo{left:auto;right:9px;max-width:calc(100% - 115px);transform:none;gap:6px}
+ #finaleNote{font-size:12px;padding:6px 9px;bottom:3%}
+}
+@media(max-width:550px) and (orientation:portrait){
+ #finaleNote,.touch #finaleNote{max-width:90%;bottom:calc(8% + 125px)}
+ #finaleInfo{font-size:13px}
+}
+#viewfinder{position:fixed;inset:23% 12%;border:3px solid #ffdc84;border-radius:20px;box-shadow:0 0 0 100vmax #04122855}
+@media(orientation:landscape) and (min-width:675px){
+ #finaleInfo{top:var(--edge);left:51%;transform:translateX(-50%);width:max-content;max-width:39%;padding:7px 10px}
+ .inFinale #score{max-width:22%}
+}
+@media(min-width:675px) and (max-width:920px) and (orientation:landscape){
+ .inFinale #score svg{display:none}
+ .inFinale #score{max-width:21%;padding:7px}
+ #finaleInfo{font-size:12px}
 }

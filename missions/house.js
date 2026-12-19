@@ -1,7 +1,7 @@
 import * as T from '../vendor/three.module.min.js';
 import {box,ball,line,gold,group,glow,light,star,cylinder} from '../shared/art.js';
-import {task} from './core.js?v=20261219-3';
-import {prop,blue,green,ink,cream,red,wood,bellModel,hoop,followBack} from './toys.js?v=20261219-3';
+import {task} from './core.js?v=20261219-4';
+import {prop,blue,green,ink,cream,red,wood,bellModel,hoop,followBack} from './toys.js?v=20261219-4';
 
 export function create(c){
   const at=[-24,0],notes=[523,659,784],order=[0,2,1];
@@ -77,13 +77,8 @@ export function create(c){
   ball(bird,blue,0,0,0,.41);
   ball(bird,gold,0,-.08,.41,.13,.11,.21);
   for(const s of [-1,1])ball(bird,ink,.17*s,.12,.35,.06);
-  const secret=task([-31,-8],'Cheamă cucul din ceas','Cheamă cucul','🐦',{
-    badge:'Cucul din ceas',act(){
-      c.bell(880,659,880,659);
-      c.animate(2,t=>bird.position.z=.42+1.24*Math.abs(Math.sin(t*6.28)));
-    }
-  });
-  return {tasks,names:['Clopoțeii colindători','Cheia fermecată','Lumina de Ajun'],ends:[4,7,10],secret,
+  const gate=task([-31,-8],'Găsește ceasul muzical','Începe colindul','★');
+  return {tasks,names:['Clopoțeii colindători','Cheia fermecată','Lumina de Ajun'],ends:[4,7,10],gate,
     update(){
       if(c.step>0&&c.time>until)cue=-1;
       const repeat=c.time-replay;

@@ -1,6 +1,6 @@
 import * as T from '../vendor/three.module.min.js';
 import {group,ball,box,cylinder,line,mesh,shadow,star,gold,batch,light,paint,mat} from '../shared/art.js';
-import {world} from './core.js?v=20261219-3';
+import {world} from './core.js?v=20261219-4';
 
 export const red=0xcf2433,blue=0x235794,green=0x197863,wood=0x894026,cream=0xffebc0,ink=0x241933;
 export function prop(p,at,scale=1){

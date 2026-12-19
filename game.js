@@ -1,7 +1,8 @@
-import {soundscape} from './shared/soundscape.js?v=20261219-3';
-import {equip} from './shared/accessories.js?v=20261219-3';
-import {read,write,record,prizes,canEnter,outfit} from './shared/journal.js?v=20261219-3';
-import {adventure} from './missions/core.js?v=20261219-3';
+import {session} from './finales/session.js?v=20261219-4';
+import {soundscape} from './shared/soundscape.js?v=20261219-4';
+import {equip} from './shared/accessories.js?v=20261219-4';
+import {read,write,record,prizes,canEnter,outfit,stars,finals} from './shared/journal.js?v=20261219-4';
+import {adventure} from './missions/core.js?v=20261219-4';
 import {profiles,steps,baseStep,FrameMonitor,startingProfile} from './shared/quality.js';
 import * as T from './vendor/three.module.min.js';
 import {createBubu} from './shared/bubu.js';
@@ -38,8 +39,9 @@ full.onclick=async()=>{
 };
 document.addEventListener('fullscreenchange',updateFullscreen);
 document.addEventListener('webkitfullscreenchange',updateFullscreen);
-const [{room,buildRoom},{create}]=await Promise.all([
-  selected.load(),import('./missions/'+selected.id+'.js'+release)
+const [{room,buildRoom},{create},finale]=await Promise.all([
+  selected.load(),import('./missions/'+selected.id+'.js'+release),
+  selected.id==='village'?null:import('./finales/'+selected.id+'.js'+release)
 ]);
 document.title=selected.title+' • Bubu';
 const nextLevel=levels[levels.indexOf(selected)+1];
@@ -70,7 +72,7 @@ scene.fog=new T.FogExp2(room.fog ?? 0x5e3030,room.density ?? .017);
 // Only children of these groups change with quality. Game state and world
 // transforms stay on their parents, including the gift on Bubu's back.
 const environment=group(scene),player=group(scene),model=group(player),pos=player.position;
-let level,bubu,quest;
+let level,bubu,quest,round;
 const fill=new T.DirectionalLight(0xffeee0,.73);
 fill.position.set(1,3,5);
 scene.add(fill);
@@ -148,7 +150,8 @@ function resize(){
   renderer.setPixelRatio(scale*Math.min(devicePixelRatio,ratio,Math.sqrt(pixels/(innerWidth*innerHeight))));
   monitor.reset();
   renderer.setSize(innerWidth,innerHeight,false);
-  if(paused && level){
+  if(round){round.resize();if(paused)renderer.render(round.scene,round.camera)}
+  else if(paused && level){
     follow();
     renderer.render(scene,camera);
   }
@@ -166,6 +169,31 @@ function place(x,z){
   tilt=room.tilt??0;
   cameraDistance=Infinity;
 }
+function enterFinale(complete){
+  if(round||loading)return;
+  clearInput();
+  round=session({model:bubu.root,bell,touch,complete,leave(){
+    const done=round.done;
+    round.dispose();
+    round=null;
+    clearInput();monitor.reset();
+    quest.resetTitle();expiry=0;
+    updateUI();
+    if(done){
+      won=true;
+      showWin(stars());
+    }
+  }},finale);
+}
+function showWin(count){
+  won=true;
+  const village=levels.find(l=>l.id==='village');
+  if(count>=5&&selected!==village&&!record('village').finished){
+    $('#next').href=playUrl(village);
+    $('#next').textContent='Spre Satul lui Moș Crăciun →';
+  }
+  if(!paused)togglePause();
+}
 function startAdventure(){
   place(...room.start);
   player.rotation.y=-.45;
@@ -175,15 +203,7 @@ function startAdventure(){
     get yaw(){return yaw},get level(){return level},get grounded(){return grounded},
     get hints(){return hints},
     turn(angle){yaw=angle},
-    win(count){
-      won=true;
-      const bonus=levels.find(l=>l.id==='village');
-      if(bonus&&count>=5&&selected!==bonus&&!record('village').finished){
-        $('#next').href=playUrl(bonus);
-        $('#next').textContent='Spre Satul lui Moș Crăciun →';
-      }
-      if(!paused)togglePause();
-    }
+    win:showWin,finale,enterFinale
   },create);
   quest.update(0,{x:0,z:0});
   if(Array.isArray(save.position)){
@@ -191,6 +211,11 @@ function startAdventure(){
     if(Number.isFinite(x)&&Number.isFinite(z)&&Math.abs(x)<room.width/2 && Math.abs(z)<room.depth/2 &&
        surface(x,z,.56)<=Math.max(3.8,y+.1))place(x,z);
   }
+  $('#assist').onclick=()=>{
+    togglePause();
+    if(round)round.assist();
+    else quest.help();
+  };
   clearInput();
 }
 function announce(text,seconds=2){
@@ -208,7 +233,9 @@ function togglePause(){
   }
   paused=true;
   audio.enable(false);
-  $('#graphics').hidden=won||!!quest?.locked;
+  $('#graphics').hidden=won||!!quest?.locked||!!round;
+  $('#replay').hidden=!!round;
+  $('#assist').hidden=won||!!round?.done||!round&&!quest?.task;
   $('#next').hidden=!won || !nextLevel || !canEnter(nextLevel.id);
   $('#place').textContent=selected.title;
   $('#replay').href=playUrl(selected)+'&replay';
@@ -222,6 +249,7 @@ function togglePause(){
     'Folosește WASD, trage cu mouse-ul și apasă E pentru acțiuni.')+
     ' Apasă săgeata ca să te întorci spre țintă. Pentru un pas dificil, alege „Ajută-mă, Bubu!”. ';
   $('#resume').textContent=won?'Explorează în continuare':'Continuă';
+  if(round)$('dialog p').textContent=round.objective;
   dialog.showModal();
 }
 $('#resume').onclick=$('#pause').onclick=togglePause;
@@ -234,17 +262,21 @@ $('#audio').onclick=()=>{
   unlock();bell(784);
 };
 function hint(value){
+  if(round){round.assist();return}
   hints=typeof value==='boolean'?value:!hints;
 }
 $('#hint').onclick=hint;
 function jump(){
+  if(round&&!paused){round.jump();return}
   if(!level||!grounded||paused||quest?.locked)return;
   grounded=false;
   vertical=9.7;
   bell(440);
 }
 function interact(){
-  if(!paused)quest?.interact();
+  if(paused)return;
+  if(round)round.action();
+  else quest?.interact();
 }
 
 const keys=new Set();
@@ -285,7 +317,7 @@ window.addEventListener('keydown',e=>{
 });
 window.addEventListener('keyup',e=>keys.delete(e.code));
 canvas.onpointerdown=e=>{
-  if(lookId!==null||quest?.locked)return;
+  if(round||lookId!==null||quest?.locked)return;
   lookId=e.pointerId;
   canvas.setPointerCapture(lookId);
   lastX=e.clientX;
@@ -414,6 +446,11 @@ renderer.setAnimationLoop(now=>{
   const elapsed=(now-previous)/1000;
   const dt=Math.min(.12,Math.max(0,elapsed));
   previous=now;
+  if(round){
+    round.update(dt,axes());
+    if(round)renderer.render(round.scene,round.camera);
+    return;
+  }
   if(!loading && !quest.locked && quality.value==='auto'){
     const next=monitor.sample(elapsed,step);
     if(next!==step)setQuality(next);

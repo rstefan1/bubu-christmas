@@ -1,6 +1,6 @@
-import {box,ball,line,paint,glow,group} from '../shared/art.js';
-import {prop,blue,ink,cream} from './toys.js?v=20261219-3';
-import {task} from './core.js?v=20261219-3';
+import {box,ball,line,paint,glow,group,star,light} from '../shared/art.js';
+import {prop,blue,ink,cream} from './toys.js?v=20261219-4';
+import {task} from './core.js?v=20261219-4';
 
 function postcard({scene=0,sky=0,trim=0}){
   return paint(1024,512,g=>{
@@ -71,13 +71,10 @@ export function create(c){
   box(drawer,blue,0,.8,0,2.4,1.6,1.6);
   box(drawer,cream,0,.97,.85,2.1,.98,.18);
   box(drawer,ink,0,1,1,.7,.13,.18);
-  const disk=prop(drawer,[0,0,1]);
-  box(disk,ink,0,.66,0,1.47,1.35,.17);
-  box(disk,cream,0,.43,.09,1,.66,.03);
-  box(disk,0xabccee,0,1.12,.09,.8,.44,.04);
-  const secret=task([-16,11],'Deschide sertarul albastru','Deschide sertarul','💾',{
-    badge:'Discheta fermecată',act(){c.animate(1,t=>disk.position.y=1+1.6*t)}
-  });
+  box(drawer,ink,0,2.64,0,3.54,2.22,.47,.12);
+  box(drawer,light(0x288eab),0,2.64,.25,3.17,1.88,.07);
+  star(drawer,light(0xffe691),0,2.64,.33,.74);
+  const gate=task([-16,11],'Caută monitorul magic','Intră în calculator','★');
   const view=[[-3,13,-8],[-3,13,-27],true];
   const tasks=[task(at,'Prinde mouse-ul când se oprește','Prinde mouse-ul','🖱️',{range:2.7,
     act(){c.burst();c.bell(1047,1319)}
@@ -109,7 +106,7 @@ export function create(c){
   }));
   const path=[[-3,10],[4,10],[4,0],[-4,0],[-4,-11],[-16,-12],[-17,-2],[-17,9]];
   let index=0,wait=1.6;
-  return {tasks,names:['Mouse-ul fermecat','Felicitarea','Tastele uriașe'],ends:[1,4,8],secret,
+  return {tasks,names:['Mouse-ul fermecat','Felicitarea','Tastele uriașe'],ends:[1,4,8],gate,
     update(dt){
       if(c.step>=4&&level!==c.level){
         level=c.level;
@@ -117,7 +114,6 @@ export function create(c){
       }
       wire.visible=c.step>=4;
       buttons.forEach(({g,led},i)=>{g.visible=c.step>=4;led.visible=c.step>4+i});
-      disk.visible=c.save.secret||c.busy;
       mouse.visible=c.step===0;
       if(mouse.visible){
         wait-=dt;

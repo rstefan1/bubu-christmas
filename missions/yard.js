@@ -1,8 +1,8 @@
 import * as T from '../vendor/three.module.min.js';
 import {ball,box,cylinder,group,batch,line,light,star,shadow} from '../shared/art.js';
 import {sled,snow} from '../levels/winter.js';
-import {task} from './core.js?v=20261219-3';
-import {red,blue,ink,wood,green,prop} from './toys.js?v=20261219-3';
+import {task} from './core.js?v=20261219-4';
+import {red,blue,ink,wood,green,prop} from './toys.js?v=20261219-4';
 
 export function create(c){
   const center=[-7,-3.5],man=prop(c.p,center),tasks=[];
@@ -88,20 +88,11 @@ export function create(c){
       });
     },()=>{driving=false;c.place(13,-6)});
   }}));
-  const angel=prop(c.p,[-4,15]);
-  for(const s of [-1,1]){
-    ball(angel,0xa6c2dd,.74*s,.02,0,.93,.06,.65);
-    ball(angel,0xa6c2dd,.41*s,.02,.87,.61,.06,.72);
-  }
-  ball(angel,0xa6c2dd,0,.03,-.83,.5,.06,.52);
-  const secret=task([-4,15],'Fă un îngeraș în zăpada de lângă poartă','Fă un îngeraș','❄️',{
-    badge:'Aripi de zăpadă',act(){
-      c.place(-4,15);
-      c.animate(1.7,t=>{c.player.rotation.x=-1.52*Math.sin(Math.PI*t);angel.scale.x=.8+.23*Math.cos(17*t)});
-    }
-  });
+  for(const s of [-1,0,1])ball(c.p,snow,-4+s, .61,15+Math.abs(s)*.54,.67);
+  ball(c.p,snow,-4,1.54,15.46,.65);
+  const gate=task([-4,15],'Caută bulgării de la poartă','Începe joaca','★');
   let level,baseCollider;
-  return {tasks,names:['Omul de zăpadă','Drum prin zăpadă','La săniuș'],ends:[9,13,14],secret,
+  return {tasks,names:['Omul de zăpadă','Drum prin zăpadă','La săniuș'],ends:[9,13,14],gate,
     update(){
       if(level!==c.level){
         level=c.level;
@@ -140,7 +131,6 @@ export function create(c){
       brim.material.color.setHex([ink,blue,red][c.data.hat||0]);
       crown.material.color.copy(brim.material.color);
       if(!driving)ride.position.set(16,.025,17);
-      angel.visible=c.save.secret||c.busy&&c.pos.x===-4;
     },
     view:()=>driving?[[c.pos.x, c.pos.y+3.4,c.pos.z+6],[c.pos.x,c.pos.y-.38,c.pos.z-3],true]:
       c.busy&&c.step===8?view:null,

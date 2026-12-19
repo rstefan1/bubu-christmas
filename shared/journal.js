@@ -16,9 +16,8 @@ export function record(id){
   return {
     step:Number.isInteger(data.step)&&data.step>=0?data.step:0,
     data:data.data && typeof data.data==='object'?data.data:{},
-    finished:!!data.finished, secret:!!data.secret,
+    finished:!!data.finished, finalCleared:!!data.finalCleared,
     objective:typeof data.objective==="string"?data.objective:"",
-    badge:typeof data.badge==='string'?data.badge:'',
     position:data.position
   };
 }
@@ -37,6 +36,6 @@ export const prizes={
 };
 export const mainIds=Object.keys(prizes).filter(id=>id!=='village');
 export const stars=()=>mainIds.filter(id=>record(id).finished).length;
-export const secrets=()=>mainIds.filter(id=>record(id).secret).length;
+export const finals=()=>mainIds.filter(id=>record(id).finalCleared).length;
 export const canEnter=id=>id!=='village'||stars()>=5;
 export const outfit=()=>Object.values(read('outfit',{})).filter(id=>prizes[id]&&record(id).finished);

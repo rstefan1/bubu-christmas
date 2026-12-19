@@ -1,8 +1,8 @@
 import * as T from '../vendor/three.module.min.js';
 import {group,mesh,batch,cylinder,box,glow,light,mat,star,cloth} from '../shared/art.js';
-import {present} from '../room/christmas.js?v=20261219-3';
-import {task} from './core.js?v=20261219-3';
-import {animal,blue,green,railway,red,prop,followBack} from './toys.js?v=20261219-3';
+import {present} from '../room/christmas.js?v=20261219-4';
+import {task} from './core.js?v=20261219-4';
+import {animal,blue,green,railway,red,prop,followBack} from './toys.js?v=20261219-4';
 
 export function create(c){
   const {p,player,room}=c;
@@ -15,9 +15,7 @@ export function create(c){
   }
   const toy=animal(p,[8.25,8],'bear');
   toy.rotation.y=-1.52;
-  const secret=task([6.7,8],'Salută ursulețul de sub pat','Salută ursulețul','🧸',{
-    badge:'Prietenul de sub pat',act:()=>{c.animate(1,t=>{toy.position.x=8.25-2.5*t;toy.position.y=Math.sin(t*Math.PI)})}
-  });
+  const gate=task([6.7,8],'Mergi la ursulețul de sub pat','Ajută ursulețul','★');
   const plush=mat(0xbd4248,cloth);
   box(p,blue,-8,4.0/3,5,3.3,2.66,3.2,.12);
   box(p,0xf1ad47,-8,2.4,5,3.4,.2,3.3);
@@ -53,7 +51,7 @@ export function create(c){
   let launch=0;
   const shine=new T.PointLight(0xffb042,0,12);
   p.add(shine);shine.position.set(x,5,z+2);
-  return {tasks,names:['Cadourile pierdute','Steaua buclucașă','Micul mecanic'],ends:[6,10,15],secret,
+  return {tasks,names:['Cadourile pierdute','Steaua buclucașă','Micul mecanic'],ends:[6,10,15],gate,
     update(){
       for(let i=0;i<3;i++){
         const g=gifts[i];
@@ -64,6 +62,7 @@ export function create(c){
           else g.position.set(tasks[i*2].at[0],.04,tasks[i*2].at[1]);
         }
       }
+      if(c.save.finalCleared)toy.position.set(5.83,.03,8);
       top.visible=c.step>=6;
       if(c.step>=10)top.position.set(x,9.5,z);
       if(c.step===9)followBack(top,player,1.88);

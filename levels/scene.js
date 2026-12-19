@@ -1,6 +1,6 @@
 import * as T from '../vendor/three.module.min.js';
 import {box,group,mat,mesh,paint,random,shadow,detail,batch,batchGlows} from '../shared/art.js';
-import {tree} from '../room/christmas.js?v=20261219-3';
+import {tree} from '../room/christmas.js?v=20261219-4';
 
 export function print(p,map,x,y,z,w,h){
   return mesh(p,new T.MeshBasicMaterial({map}),new T.PlaneGeometry(w,h),x,y,z);

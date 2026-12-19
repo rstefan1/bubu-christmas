@@ -1,6 +1,6 @@
 import {ball,box,cylinder,group,gold,light,star,glow} from '../shared/art.js';
-import {task} from './core.js?v=20261219-3';
-import {red,green,ink,blue,prop,followBack,railway} from './toys.js?v=20261219-3';
+import {task} from './core.js?v=20261219-4';
+import {red,green,ink,blue,prop,followBack,railway} from './toys.js?v=20261219-4';
 
 export function create(c){
   const tasks=[],bags=[],signs=[];
@@ -77,11 +77,9 @@ export function create(c){
     act(){c.animate(1,t=>lever.rotation.z=1-2*t)}
   }),task([-19,-10],'Dă semnalul de plecare','Fluieră','🚂'));
   const mini=railway(c.p,[-21,14]);
-  const secret=task([-21,14],'Găsește trenulețul','Pornește trenulețul','🚂',{
-    badge:'Micul mecanic',act(){c.bell(1047,880);c.animate(2,t=>mini.position.z=14-7*t)}
-  });
+  const gate=task([-21,14],'Caută trenulețul de lângă gară','Condu trenulețul','★');
   let leaving=false;
-  return {tasks,names:['Bagajele colorate','Vagoanele desprinse','Trenul de munte'],ends:[6,8,10],secret,duration:6,
+  return {tasks,names:['Bagajele colorate','Vagoanele desprinse','Trenul de munte'],ends:[6,8,10],gate,duration:6,
     update(){
       bags.forEach((g,j)=>{
         g.visible=c.step<=2*j+1;

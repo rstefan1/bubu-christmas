@@ -1,6 +1,6 @@
 import {box,ball,cylinder,group,gold,star,light,paint} from '../shared/art.js';
-import {task,world} from './core.js?v=20261219-3';
-import {red,blue,ink,green,prop,arc,hoop,bellModel} from './toys.js?v=20261219-3';
+import {task,world} from './core.js?v=20261219-4';
+import {red,blue,ink,green,prop,arc,hoop,bellModel} from './toys.js?v=20261219-4';
 import {print} from '../levels/scene.js';
 
 export function create(c){
@@ -76,11 +76,9 @@ export function create(c){
     g.fillText('Vacanță frumoasă!',384,89);
   }),16,7.5,-15,12,2);
   const bell=bellModel(c.p,[-11,-16],gold);
-  const secret=task([-11,-16],'Sună clopoțelul de lângă școală','Sună de vacanță','🔔',{
-    badge:'Clopoțelul vacanței',act(){c.bell(880,659,880,659);c.animate(1,t=>bell.rotation.z=.45*Math.sin(t*19))}
-  });
+  const gate=task([-11,-16],'Mergi la clopoțelul școlii','Deschide patinoarul','★');
   let level;
-  return {tasks,names:['Goluri și coșuri','Ștafeta cu torța','Cursa de vacanță'],ends:[4,9,tasks.length],secret,
+  return {tasks,names:['Goluri și coșuri','Ștafeta cu torța','Cursa de vacanță'],ends:[4,9,tasks.length],gate,
     update(){
       if(level!==c.level){level=c.level;level.obstacles.push(...obstacles)}
       balls.forEach((g,i)=>g.visible=c.step<=i);

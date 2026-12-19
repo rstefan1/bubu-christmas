@@ -1,6 +1,6 @@
 import {ball,box,cylinder,group,line,gold,batch,light} from '../shared/art.js';
-import {task,world} from './core.js?v=20261219-3';
-import {red,cream,green,blue,wood,prop,arc,hoop,followBack,fireworks} from './toys.js?v=20261219-3';
+import {task,world} from './core.js?v=20261219-4';
+import {red,cream,green,blue,wood,prop,arc,hoop,followBack,fireworks} from './toys.js?v=20261219-4';
 
 export function create(c){
   const tasks=[],targets=[];
@@ -29,9 +29,7 @@ export function create(c){
   const balloon=prop(c.p,[-21,-19,11]);
   ball(balloon,red,0,2,0,1.1,1.47,1.1);
   line(balloon,cream,[[0,.61,0],[.4,-.54,0],[0,-1.7,0]],.04);
-  const secret=task([-21,-17],'Eliberează balonul deasupra tarabei de turtă dulce','Eliberează balonul','🎈',{
-    badge:'Balonul roșu',act(){c.animate(3,t=>balloon.position.y=11+t*16)}
-  });
+  const gate=task([-21,-17],'Găsește balonul de la turta dulce','Zboară cu balonul','★');
   const stalls=[[-21,-16],[0,-17],[21,-16],[18,16],[-19,16]];
   const ribbon=group(c.p);
   const recipe=[3,0,4];
@@ -68,7 +66,7 @@ export function create(c){
         },()=>{riding=false;c.place(-10.6,-2)});
       }
     }));
-  return {tasks,names:['Țintele de la târg','Masa de sărbători','Caruselul'],ends:[3,7,10],secret,
+  return {tasks,names:['Țintele de la târg','Masa de sărbători','Caruselul'],ends:[3,7,10],gate,
     update(){
       c.level.ride.rotation.y=riding?angle:c.step===10?c.time*.32:0;
       ribbon.visible=c.step>3;
@@ -79,7 +77,7 @@ export function create(c){
       if(c.step===8)followBack(wheel,c.player);
       else if(c.step>8){wheel.position.set(-10.6,.68,-3.48);wheel.rotation.z=c.time}
       else wheel.rotation.y=c.time;
-      balloon.visible=!c.save.secret;
+      balloon.position.y=c.step===10?.9:11;
       lights(c.step===10&&c.busy?c.time:null);
     },
     view(){

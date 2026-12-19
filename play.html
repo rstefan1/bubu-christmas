@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Bubu și magia Crăciunului</title>
-<link rel="stylesheet" href="./game.css?v=20261219-3">
+<link rel="stylesheet" href="./game.css?v=20261219-4">
 </head>
 <body>
 <svg style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg">
@@ -36,7 +36,12 @@
 </header>
 <div id="message" class="panel" role="status">Se încarcă planșa…</div>
 <button id="guide" title="Ajutor de la Bubu" hidden class="panel"><svg><use href="#jump"/></svg><span></span></button>
-<button id="bonus" hidden title="Urmărește misiunea bonus"></button>
+<section id="finaleControls" hidden>
+<div id="viewfinder" hidden></div>
+<button id="leaveFinale">← Planșă</button>
+<div class="panel" id="finaleInfo"><span id="finaleTip"></span><b id="finaleStatus"></b></div>
+<div id="finaleNote" role="status"></div>
+</section>
 <div id="aim" hidden><i></i></div>
 <section id="choices" class="panel" hidden></section>
 <footer class="panel">
@@ -60,12 +65,12 @@
 <option value="2">Ridicat</option>
 </select></label>
 <a id="next" hidden>Planșa următoare →</a>
-<a id="diploma" href="./diploma.html?v=20261219-3" hidden>Diploma mea</a>
+<a id="diploma" href="./diploma.html?v=20261219-4" hidden>Diploma mea</a>
 <button id="resume"></button>
 <button id="assist" hidden>Ajută-mă, Bubu!</button>
 <a id="replay">Joacă din nou</a>
 <a id="home" href="./index.html">Toate planșele</a>
 </dialog>
-<script type="module" src="./start.js?v=20261219-3"></script>
+<script type="module" src="./start.js?v=20261219-4"></script>
 </body>
 </html>

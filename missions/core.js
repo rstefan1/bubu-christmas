@@ -1,6 +1,6 @@
 import * as T from '../vendor/three.module.min.js';
 import {group,ball,glow,light,star,detail,paint} from '../shared/art.js';
-import {write,prizes,stars} from '../shared/journal.js?v=20261219-3';
+import {write,prizes,stars,finals} from '../shared/journal.js?v=20261219-4';
 
 const $=s=>document.querySelector(s);
 const distance=(pos,[x,z])=>Math.hypot(pos.x-x,pos.z-z);
@@ -12,7 +12,7 @@ export const world=([x,z,y=0],dy=0)=>new T.Vector3(x,y+dy,z);
 export function adventure(api,create){
   const {scene,room,id,pos,save,player,bell,say}=api;
   const p=group(scene);
-  let bonus=false,clip,choice,age=0,misses=0,assist=false,clock=0,burstTime=-10;
+  let mainEnd=Infinity,clip,choice,age=0,misses=0,assist=false,clock=0,burstTime=-10;
   const marker=group(p);
   star(marker,light(0xffdf6c),0,0,0,.24);
   glow(marker,0,0,.1,1.35);
@@ -52,13 +52,19 @@ export function adventure(api,create){
   }
   const ctx={...api,p,animate,burst,data:save.data,
     get time(){return clock},get age(){return age},
-    get step(){return save.step},get assisted(){return assist},
+    get step(){return Math.min(mainEnd,save.step)},get assisted(){return assist},
     get busy(){return !!clip},get choosing(){return !!choice},
     get yaw(){return api.yaw},get level(){return api.level},get grounded(){return api.grounded},
     checkpoint(){write(id,save)}
   };
   const script=create(ctx);
-  const {tasks,secret}=script;
+  const {gate}=script;
+  mainEnd=script.tasks.length;
+  const tasks=gate?[...script.tasks,gate]:script.tasks;
+  if(gate){
+    script.names.push(api.finale.title);
+    script.ends.push(tasks.length);
+  }
   // Keep the active objective when a new release inserts a mission before it.
   if(save.objective && tasks[save.step]?.text!==save.objective){
     const found=tasks.findIndex(t=>t.text===save.objective);
@@ -67,12 +73,6 @@ export function adventure(api,create){
   }
   save.step=Math.min(save.step,tasks.length);
   const current=()=>tasks[save.step];
-  const optional=()=>save.secret?null:secret;
-  const focus=()=>bonus?optional():current()||optional();
-  const bonusButton=$('#bonus');
-  bonusButton.onclick=()=>{
-    bonus=!bonus;api.hint(true);age=0;say('',0);
-  };
   const count=script.names.length;
   const which=()=>script.ends.findIndex(i=>save.step<i);
   const action=$('#action'),panel=$('#choices');
@@ -83,36 +83,39 @@ export function adventure(api,create){
     panel.replaceChildren();
     document.body.classList.remove('choosing');
   }
-  function complete(t){
-    if(t===secret){
-      save.secret=true;bonus=false;api.effect('bonus');
-      save.badge=secret.badge;
-      say('Insignă secretă • '+secret.badge,3.8);
-      bell(784,1047,1319);
-      burst();
-    }else{
-      const before=which();
-      save.step++;
-      save.objective=current()?.text||'';
-      save.position=pos.toArray();
-      age=misses=0;
-      assist=false;
-      if(!current()){
-        save.finished=true;
-        write(id,save);
-        burst();
-        bell(523,659,784,1047,784,1047,1319);
-        say('Bravo! Ai câștigat accesoriul „'+prizes[id][1]+'”!',3);
-        api.effect('finish');
-        script.finish?.();
-        animate(script.duration||4,script.finale||(()=>{}),()=>api.win(stars()));
-      }else if(before!==which()){
-        say('Minunat! Urmează „'+script.names[which()]+'”.',2.4);
-        burst();
-        bell(523,659,784);
-      }else bell(659,880);
-    }
+  function complete(){
+    const before=which();
+    save.step++;
+    save.objective=current()?.text||'';
+    save.position=pos.toArray();
+    age=misses=0;
+    assist=false;
     write(id,save);
+    if(save.step===mainEnd){
+      // Play the original celebration before the new fourth mission.
+      burst();bell(523,659,784,1047);
+      api.effect('finish');
+      script.finish?.();
+      animate(script.duration||4,script.finale||(()=>{}),()=>{
+        if(gate)say('Ultima misiune • '+api.finale.title,2.6);
+        else api.win(stars());
+      });
+      if(!gate){save.finished=true;write(id,save)}
+    }else if(before!==which()){
+      say('Minunat! Urmează „'+script.names[which()]+'”.',2.4);
+      burst();
+      bell(523,659,784);
+    }else bell(659,880);
+  }
+  function finishLevel(){
+    const unlock=!save.finalCleared&&finals()===8;
+    save.finished=save.finalCleared=true;
+    save.step=tasks.length;
+    save.objective='';
+    save.position=pos.toArray();
+    write(id,save);
+    api.effect('finale');
+    return unlock?'Ai primit Aripile magice!':'Bravo! Ai câștigat „'+prizes[id][1]+'”!';
   }
   function run(t,value){
     if(t.aim&&!assist&&Math.abs(Math.sin(age*2))>.57){
@@ -129,8 +132,8 @@ export function adventure(api,create){
     closeChoices();
     if(clip){
       const end=clip.end;
-      clip.end=()=>{end?.();complete(t)};
-    }else complete(t);
+      clip.end=()=>{end?.();complete()};
+    }else complete();
   }
   function choose(t){
     choice=t;
@@ -162,8 +165,7 @@ export function adventure(api,create){
       (t.at[2]===undefined || Math.abs(pos.y-t.at[2])<.9);
   }
   function available(){
-    if((bonus||!close(current()))&&close(optional()))return secret;
-    if(!bonus&&close(current()))return current();
+    if(close(current()))return current();
   }
   function interact(){
     if(clip)return;
@@ -175,13 +177,14 @@ export function adventure(api,create){
       say(misses>1?'În pauză poți cere ajutor.':'Urmează săgeata luminoasă!',1.7);
       return;
     }
+    if(t===gate){api.enterFinale(finishLevel);return}
     if(t.auto)return;
     if(t.options)choose(t);
     else run(t,site(t));
   }
   function help(){
     if(clip||choice)return;
-    const t=focus();
+    const t=current();
     if(!t)return;
     assist=true;
     api.hint(true);
@@ -199,13 +202,12 @@ export function adventure(api,create){
     say(t.tip||'Bubu te ajută! Încearcă acum.',2);
   }
   $('#guide').onclick=()=>{
-    const t=focus();
+    const t=current();
     if(!t||clip)return;
     const [x,z]=room.waypoint?.(pos,...t.at)||(t.guideAt&&!assist?t.guideAt:t.at);
     api.turn(Math.atan2(pos.x-x,pos.z-z));
     say(t.tip||'Privește în direcția săgeții!',1.6);
   };
-  $('#assist').onclick=()=>{api.resume();help()};
   function update(dt,axis){
     clock+=dt;
     if(!choice&&!clip)age+=dt;
@@ -217,9 +219,9 @@ export function adventure(api,create){
     }
     script.update?.(dt,axis);
     const t=current();
-    if(dt>0 && t?.auto && !bonus && !clip && !choice && close(t) && api.grounded)run(t);
-    const target=focus();
-    marker.visible=!!target&&!clip&&!choice&&(target!==secret||bonus||!current())&&(!target.hideMarker||assist);
+    if(dt>0 && t?.auto && !clip && !choice && close(t) && api.grounded)run(t);
+    const target=current();
+    marker.visible=!!target&&!clip&&!choice&&(!target.hideMarker||assist);
     caption.visible=marker.visible&&distance(pos,target.at)<14&&!target.auto;
     if(caption.visible)showCaption(target);
     if(marker.visible){
@@ -234,13 +236,7 @@ export function adventure(api,create){
     });
   }
   function ui(){
-    const t=current(),near=available(),target=focus();
-    bonusButton.hidden=!optional()||!!clip||!!choice;
-    if(!bonusButton.hidden){
-      const label=bonus&&t?'← Înapoi la misiune':'✦ Bonus · '+secret.text;
-      if(bonusButton.textContent!==label)bonusButton.textContent=label;
-      bonusButton.classList.toggle('selected',bonus||!t);
-    }
+    const t=current(),near=available(),target=current();
     const meter=$('#aim');
     meter.hidden=!near?.aim||!!clip||!!choice;
     if(!meter.hidden)meter.firstElementChild.style.left=(50+(assist?0:47*Math.sin(age*2)))+'%';
@@ -272,16 +268,16 @@ export function adventure(api,create){
     if(near?.aim)return near.label+' • E când acul e la mijloc';
     if(near?.auto)return near.text;
     if(near?.sites)return near.text+' • E pentru a încerca';
-    if(near)return (api.touch?'Apasă E · ':'E  ·  ')+(near===secret?'Bonus · ':'')+near.label;
+    if(near)return (api.touch?'Apasă E · ':'E  ·  ')+near.label;
     if(t?.at[2] && distance(pos,t.at)<2.7 && pos.y<t.at[2]-.88)
       return (api.touch?'':'Spațiu · ')+(t.tip||'Sari!');
-    if(bonus)return '';
-    if(!t)return optional()?'Mai ai un secret de găsit!':'Ai descoperit tot! Bravo!';
+    if(!t)return 'Ai terminat planșa!';
     return '';
   }
   return {update,ui,interact,help,closeChoices,
     get choosing(){return !!choice},get locked(){return !!choice||!!clip||!!script.driving?.()},
-    get task(){return current()},get secret(){return optional()},
+    get task(){return current()},get atFinale(){return !!gate&&current()===gate},
+    resetTitle(){lastTitle=''},
     get view(){return choice?.view || script.view?.()},
-    get objective(){return focus()?.text||'Ai terminat toate misiunile!'}};
+    get objective(){return current()?.text||'Ai terminat toate misiunile!'}};
 }

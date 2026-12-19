@@ -1,8 +1,8 @@
 import * as T from '../vendor/three.module.min.js';
 import {ball,cylinder,box,gold,group,shadow,paint,batch} from '../shared/art.js';
 import {print} from '../levels/scene.js';
-import {animal,prop,arc,blue,cream,cookie,followBack,red,green,wood,ink} from './toys.js?v=20261219-3';
-import {task,world} from './core.js?v=20261219-3';
+import {animal,prop,arc,blue,cream,cookie,followBack,red,green,wood,ink} from './toys.js?v=20261219-4';
+import {task,world} from './core.js?v=20261219-4';
 
 function ingredient(p,at,i,name){
   const g=prop(p,at);
@@ -57,11 +57,7 @@ export function create(c){
   const cat=animal(c.p,[-14,1],'cat'),milk=prop(c.p,[-14,2]);
   cylinder(milk,red,0,.14,0,.5,.38,.28);
   cylinder(milk,cream,0,.29,0,.47,.47,.04);
-  const secret=task([-14,1],'Caută pisica sub masă și dă-i lapte','Dă-i lapte pisicii','🐱',{
-    badge:'Prietenul pisicii',act(){
-      c.animate(1.3,t=>cat.rotation.x=.37*Math.sin(t*Math.PI));
-    }
-  });
+  const gate=task([-14,1],'Mergi la pisicuța de sub masă','Joacă-te cu pisica','★');
   const tray=group(c.p);
   box(tray,0x514352,0,0,0,4.38,.13,2.18,.06);
   for(const s of [-1,1]){
@@ -108,7 +104,7 @@ export function create(c){
     task(oven,'Biscuiții sunt gata!','Scoate tava','🍪',{act(){transfer(true)}}),
     task(at,'Du biscuiții la măsuță','Servește biscuiții','🍪'));
   let previous=-1,level;
-  return {tasks,names:['Aluatul','Biscuiții mei','La cuptor'],ends:[7,10,14],secret,
+  return {tasks,names:['Aluatul','Biscuiții mei','La cuptor'],ends:[7,10,14],gate,
     update(dt){
       if(level!==c.level){
         level=c.level;
@@ -118,7 +114,7 @@ export function create(c){
         g.visible=c.step<=2*i+1;
         if(c.step===2*i+1&&!c.busy)followBack(g,c.player);
       });
-      if(c.save.secret){
+      if(c.save.finalCleared){
         milk.visible=false;
         const dx=c.pos.x+1.4-cat.position.x,dz=c.pos.z-cat.position.z;
         cat.rotation.y=Math.atan2(dx,dz);

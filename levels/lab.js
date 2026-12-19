@@ -1,6 +1,6 @@
 import * as T from '../vendor/three.module.min.js';
 import {ball,box,cylinder,group,light,line,mat,mesh,paint,shadow} from '../shared/art.js';
-import {garland} from '../room/christmas.js?v=20261219-3';
+import {garland} from '../room/christmas.js?v=20261219-4';
 import {stage,print,walls,windowPane,tiledFloor,platform} from './scene.js';
 
 export const room={

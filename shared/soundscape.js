@@ -42,7 +42,7 @@ export function soundscape(id){
   }
   function event(kind){
     if(!context||!enabled)return;
-    if(kind==='bonus'){
+    if(kind==='finale'){
       if(id==='kitchen'){play(0,480,.31,.067,'triangle',820);play(.24,820,.51,.06,'triangle',420)}
       if(id==='forest')for(const s of [0,.5])play(s,344,.46,.104,'sine',279);
       if(id==='school')for(const s of [0,.45])play(s,1290,.91,.057,'triangle');

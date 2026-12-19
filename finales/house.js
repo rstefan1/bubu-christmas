@@ -1,6 +1,6 @@
 import {box,ball,group,glow,light,star,gold} from '../shared/art.js';
 import {bellModel,red,green,blue,cream,wood,hoop} from '../missions/toys.js?v=20261219-4';
-import {interior,sign,walk} from './world.js';
+import {interior,sign} from './world.js';
 import {helper} from '../missions/north.js?v=20261219-4';
 
 export const title='Colindătorii';
