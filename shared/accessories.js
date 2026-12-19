@@ -75,3 +75,37 @@ export function equip(root,items){
   batch(g);
   return g;
 }
+
+// Hinges are separate from the batched clothing so the wings can unfold.
+export function magicWings(root){
+  const film=new T.MeshBasicMaterial({color:0x84f5ff,transparent:true,opacity:.58,
+    side:T.DoubleSide,depthWrite:false});
+  const edge=new T.MeshBasicMaterial({color:0xffe6a3});
+  const hinges=[-1,1].map(s=>{
+    const g=group(root,s*.16,1.05,-.27);
+    for(const [length,width,turn] of [[1.14,.296,.29],[.86,.24,-.49]]){
+      const vane=group(g);
+      vane.rotation.y=s*turn;
+      ball(vane,film,s*length*.58,0,0,length*.61,.048,width);
+      const points=[];
+      for(let j=0;j<=24;j++){
+        const a=j*Math.PI/12;
+        points.push([s*length*(.58+.6*Math.cos(a)),.016,width*Math.sin(a)]);
+      }
+      line(vane,edge,points,.014,28);
+      line(vane,edge,[[0,0,0],[s*length*.55,.061,0],[s*length*1.16,.02,0]],.009);
+      star(vane,edge,s*length*.85,.066,.059,.093).rotation.x=-Math.PI/2;
+    }
+    batch(g);
+    return g;
+  });
+  function animate(time,open){
+    hinges.forEach((g,i)=>{
+      const s=i?1:-1;
+      g.rotation.y=s*(open?.14:.85);
+      g.rotation.z=s*(open?.21+.16*Math.sin(time*7):.51+.052*Math.sin(time*3));
+    });
+  }
+  animate(0,false);
+  return animate;
+}

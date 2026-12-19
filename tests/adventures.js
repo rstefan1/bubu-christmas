@@ -30,6 +30,20 @@ window.testLevel=async function(){
   let steps=0;
   while(quest.task&&steps++<45){
     const before=save.step,t=quest.task;
+    if(quest.atFinale){
+      check(!save.finished&&!save.finalCleared,'premature award');
+      quest.help();interact();
+      check(round&&!round.done,'missing finale');
+      $('#leaveFinale').click();
+      check(!round&&save.step===before&&!save.finished,'abandon advanced the level');
+      interact();
+      renderer.render(round.scene,round.camera);
+      playFinale();
+      check(round.done&&save.finalCleared&&save.finished,'unfinished finale');
+      for(let i=0;i<110&&round;i++)round.update(.06,{x:0,z:0});
+      check(!round&&save.step===before+1,'return from finale');
+      break;
+    }
     if(selected.id==='room'&&before===6)place(-12,10);
     if(selected.id==='forest'&&before===3)place(0,19);
     if(selected.id==='room'&&before>=6&&before<=8||
@@ -63,8 +77,83 @@ window.testLevel=async function(){
   check(save.finished&&won&&paused,'missing award');
   togglePause();
   if(selected.id!=='village'){
-    quest.help();tick();interact();finishAnimation();tick();
-    check(record(selected.id).secret,'missing bonus badge');
+    check(record(selected.id).finalCleared,'missing final mission');
+    quest.replayFinale();check(!!round,'cannot replay');
+    $('#leaveFinale').click();
+    check(!round&&save.finalCleared,'replay reset progress');
+  }else{
+    check(wings,'wings locked after nine complete adventures');
+    place(0,30);
+    keys.add('Space');jump();
+    for(let i=0;i<135;i++)move(1/90);
+    check(!grounded&&pos.y>1,'glide too short');
+    keys.clear();
+    for(let i=0;i<90;i++)move(1/90);
+    check(grounded,'glide did not end');
   }
   return save.step;
 };
+
+// All movement goes through the same axes and action handlers as in play.
+function playFinale(){
+  function steer(x,z,n){
+    for(let i=0;i<n&&!round.done;i++)round.update(1/60,{x,z});
+  }
+  function followTarget(targets,photo=false){
+    for(let i=0;i<4200&&!round.done;i++){
+      if(photo&&!$('#viewfinder').hidden){interact();steer(0,0,15);continue}
+      const [x,z]=targets[round.points],p=round.position;
+      const dx=x-p.x,dz=z-p.z,len=Math.max(.01,Math.hypot(dx,dz));
+      steer(dx/len,dz/len,2);
+    }
+  }
+  switch(selected.id){
+    case 'room':
+      steer(0,-1,18);
+      for(let i=0;i<5;i++){steer(i%2?-1:1,0,135);steer(0,-1,26)}
+      break;
+    case 'lab':
+      round.assist();steer(0,0,105);
+      for(let i=0;i<14;i++){jump();steer(0,0,68)}
+      break;
+    case 'kitchen':
+      round.assist();steer(0,-1,4700);
+      break;
+    case 'house':{
+      let last=0;
+      for(const to of [1,1,1,1,1,1,1,2,0,0,1,2,2,2,2,2,1,1,1,1,0,0,1,0,2]){
+        steer(Math.sign(to-last),0,33*Math.abs(to-last));
+        steer(0,0,98);interact();last=to;
+      }
+      break;
+    }
+    case 'yard':{
+      let x=0;
+      for(const to of [-4.4,2.5,4.4,-2.36,0,2.4,-4.4,5.96,0,-2.42,4.4,-5.95]){
+        steer(Math.sign(to-x),0,Math.round(Math.abs(to-x)*60/5.9));
+        steer(0,0,90);interact();steer(0,0,90);x=to;
+      }
+      break;
+    }
+    case 'forest':
+      jump();followTarget([[-8,2],[8,-6],[-4,-9]],true);
+      break;
+    case 'market':
+      for(const [x,y] of [[-3,9],[3,12],[0,15],[-3.4,12],[2.5,8],[4,14],[-2,15],[-4,8.5],[1,11],[3.4,15],[-2.8,9],[0,13]]){
+        const index=round.points;
+        for(let i=0;i<360&&round.points===index;i++){
+          const p=round.position;
+          steer(Math.sign(x-p.x),Math.sign(p.y+.66-y),1);
+        }
+      }
+      break;
+    case 'station':
+      for(const dir of [-1,1,-1,-1,1,-1,1]){steer(dir,0,6);steer(0,-1,324)}
+      break;
+    case 'school':
+      followTarget(Array.from({length:11},(_,i)=>{
+        const r=i%2?2.84:6.84,a=i*Math.PI/5;
+        return [r*Math.sin(a),-r*Math.cos(a)];
+      }));
+  }
+}

@@ -277,6 +277,7 @@ export function adventure(api,create){
   return {update,ui,interact,help,closeChoices,
     get choosing(){return !!choice},get locked(){return !!choice||!!clip||!!script.driving?.()},
     get task(){return current()},get atFinale(){return !!gate&&current()===gate},
+    replayFinale(){if(gate&&save.finalCleared&&!current())api.enterFinale(finishLevel)},
     resetTitle(){lastTitle=''},
     get view(){return choice?.view || script.view?.()},
     get objective(){return current()?.text||'Ai terminat toate misiunile!'}};

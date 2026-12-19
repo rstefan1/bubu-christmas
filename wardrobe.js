@@ -2,8 +2,8 @@ import * as T from './vendor/three.module.min.js';
 import {beginScene,cloth,shadow,releaseModel,group} from './shared/art.js';
 import {startingProfile} from './shared/quality.js';
 import {createBubu} from './shared/bubu.js';
-import {record,outfit,prizes,write,read} from './shared/journal.js?v=20261219-4';
-import {equip} from './shared/accessories.js?v=20261219-4';
+import {record,outfit,prizes,write,read,wingsEnabled,finals} from './shared/journal.js?v=20261219-4';
+import {equip,magicWings} from './shared/accessories.js?v=20261219-4';
 const {levels}=await import('./levels/catalog.js'+new URL(import.meta.url).search);
 const $=s=>document.querySelector(s);
 const selected=Object.fromEntries(outfit().map(id=>[prizes[id][0],id]));
@@ -38,6 +38,8 @@ function resize(){
 function update(){
   releaseModel(clothes);
   equip(clothes,Object.values(selected));
+  if(wingsEnabled())magicWings(clothes);
+  $('#wings').setAttribute('aria-pressed',String(wingsEnabled()));
   for(const b of $('#items').children)b.setAttribute('aria-pressed',String(selected[b.dataset.slot]===b.id));
   render();
 }
@@ -54,7 +56,12 @@ for(const {id,title} of levels){
   };
   $('#items').append(b);
 }
+const wings=$('#wings');
+wings.disabled=finals()<9;
+wings.querySelector('small').textContent=wings.disabled?'Încheie cele 9 finale • '+finals()+'/9':'Ține apăsat saltul pentru a plana';
+wings.onclick=()=>{write('wings',!wingsEnabled());update()};
 $('#reset').onclick=()=>{
+  if(wingsEnabled())write('wings',false);
   for(const slot of Object.keys(selected))delete selected[slot];
   write('outfit',selected);scale=1;angle=.42;pitch=.29;update();
 };

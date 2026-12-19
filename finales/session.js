@@ -118,6 +118,7 @@ export function session({model,bell,touch,complete,leave},finale){
   return {scene,camera,update,dispose,resize,assist,
     action(){if(finish<0)game.action?.()},
     jump(){if(finish<0)game.jump?.()},
+    get position(){return pos},get points(){return points},
     get objective(){return game.tip},
     get done(){return finish>=0}
   };

@@ -1,7 +1,7 @@
 import {session} from './finales/session.js?v=20261219-4';
 import {soundscape} from './shared/soundscape.js?v=20261219-4';
-import {equip} from './shared/accessories.js?v=20261219-4';
-import {read,write,record,prizes,canEnter,outfit,stars,finals} from './shared/journal.js?v=20261219-4';
+import {equip,magicWings} from './shared/accessories.js?v=20261219-4';
+import {read,write,record,prizes,canEnter,outfit,stars,wingsEnabled} from './shared/journal.js?v=20261219-4';
 import {adventure} from './missions/core.js?v=20261219-4';
 import {profiles,steps,baseStep,FrameMonitor,startingProfile} from './shared/quality.js';
 import * as T from './vendor/three.module.min.js';
@@ -72,7 +72,8 @@ scene.fog=new T.FogExp2(room.fog ?? 0x5e3030,room.density ?? .017);
 // Only children of these groups change with quality. Game state and world
 // transforms stay on their parents, including the gift on Bubu's back.
 const environment=group(scene),player=group(scene),model=group(player),pos=player.position;
-let level,bubu,quest,round;
+let level,bubu,quest,round,wings;
+let glideLeft=0,jumpPointer=null;
 const fill=new T.DirectionalLight(0xffeee0,.73);
 fill.position.set(1,3,5);
 scene.add(fill);
@@ -127,6 +128,7 @@ async function setQuality(next){
     level=buildRoom(environment,maps);
     bubu=createBubu(model);
     equip(bubu.root,outfit());
+    wings=wingsEnabled()?magicWings(bubu.root):null;
     if(!quest)startAdventure();
     else quest.update(0,{x:0,z:0});
     renderer.shadowMap.enabled=index>0;
@@ -165,7 +167,7 @@ let cameraDistance=Infinity;
 function place(x,z){
   pos.set(x,surface(x,z,.56),z);
   grounded=true;
-  vertical=yaw=0;
+  vertical=yaw=glideLeft=0;
   tilt=room.tilt??0;
   cameraDistance=Infinity;
 }
@@ -180,7 +182,7 @@ function enterFinale(complete){
     quest.resetTitle();expiry=0;
     updateUI();
     if(done){
-      won=true;
+      if(!wings&&wingsEnabled())wings=magicWings(bubu.root);
       showWin(stars());
     }
   }},finale);
@@ -235,6 +237,7 @@ function togglePause(){
   audio.enable(false);
   $('#graphics').hidden=won||!!quest?.locked||!!round;
   $('#replay').hidden=!!round;
+  $('#replayFinale').hidden=!!round||!save.finalCleared||!!quest.task;
   $('#assist').hidden=won||!!round?.done||!round&&!quest?.task;
   $('#next').hidden=!won || !nextLevel || !canEnter(nextLevel.id);
   $('#place').textContent=selected.title;
@@ -249,9 +252,16 @@ function togglePause(){
     'Folosește WASD, trage cu mouse-ul și apasă E pentru acțiuni.')+
     ' Apasă săgeata ca să te întorci spre țintă. Pentru un pas dificil, alege „Ajută-mă, Bubu!”. ';
   $('#resume').textContent=won?'Explorează în continuare':'Continuă';
+  if(wings)$('dialog p').textContent+=touch?
+    ' Ține apăsat butonul de salt pentru a plana cu aripile magice.':
+    ' Ține apăsată tasta Spațiu pentru a plana cu aripile magice.';
   if(round)$('dialog p').textContent=round.objective;
   dialog.showModal();
 }
+$('#replayFinale').onclick=()=>{
+  togglePause();
+  quest.replayFinale();
+};
 $('#resume').onclick=$('#pause').onclick=togglePause;
 dialog.oncancel=e=>{e.preventDefault();togglePause()};
 $('#audio').onclick=()=>{
@@ -270,7 +280,7 @@ function jump(){
   if(round&&!paused){round.jump();return}
   if(!level||!grounded||paused||quest?.locked)return;
   grounded=false;
-  vertical=9.7;
+  vertical=9.7;glideLeft=2.5;
   bell(440);
 }
 function interact(){
@@ -288,7 +298,7 @@ function stopStick(){
   stick.firstElementChild.style.transform='';
 }
 function clearInput(){
-  keys.clear();
+  keys.clear();jumpPointer=null;
   stopStick();
   lookId=null;
 }
@@ -346,7 +356,12 @@ stick.onpointermove=e=>{
   stick.firstElementChild.style.transform='translate('+stickX*radius+'px,'+stickY*radius+'px)';
 };
 stick.onlostpointercapture=stopStick;
-$('#leap').onpointerdown=()=>{unlock();jump()};
+$('#leap').onpointerdown=e=>{
+  jumpPointer=e.pointerId;
+  e.currentTarget.setPointerCapture(jumpPointer);
+  unlock();jump();
+};
+$('#leap').onlostpointercapture=()=>jumpPointer=null;
 $('#leap').onclick=e=>{if(!e.detail)jump()};
 $('#action').onclick=interact;
 
@@ -379,10 +394,17 @@ function move(dt){
     if(surface(pos.x,pz,.56)<=pos.y+.05)pos.z=pz;
   }
   const floor=surface(pos.x,pos.z,.56);
+  const gliding=wings&&!grounded&&vertical<=0&&glideLeft>0&&
+    (keys.has('Space')||jumpPointer!==null);
   vertical-=dt*22;
+  if(gliding){
+    glideLeft-=dt;
+    vertical=Math.max(-.84,vertical);
+  }
+  wings?.(time,gliding);
   pos.y+=vertical*dt;
   grounded=pos.y<=floor;
-  if(grounded){pos.y=floor;vertical=0}
+  if(grounded){pos.y=floor;vertical=glideLeft=0}
   contact.position.set(pos.x,floor+.008,pos.z);
   contact.rotation.z=player.rotation.y;
   contact.material.opacity=.93/(1+pos.y-floor);

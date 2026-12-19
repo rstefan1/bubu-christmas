@@ -49,6 +49,10 @@ def verify(page):
     page.wait_for_url('**/wardrobe.html*')
     page.locator('#items #village').wait_for()
     assert page.locator('#items button:enabled').count() == 10
+    assert page.locator('#wings').get_attribute('aria-pressed') == 'true'
+    for value in ('false', 'true'):
+        page.locator('#wings').tap()
+        assert page.locator('#wings').get_attribute('aria-pressed') == value
     for name in ['room', 'lab', 'house', 'market', 'school', 'village']:
         page.locator('#' + name).click()
     assert page.locator('#items [aria-pressed=true]').count() == 5
@@ -73,9 +77,9 @@ def verify(page):
     page.reload()
     page.wait_for_function('document.querySelector("#guide span").textContent === "Du cadoul la brad"')
     progress = page.evaluate("JSON.parse(localStorage.getItem('bubu-christmas:v2:room'))")
-    assert progress['step'] == 1 and progress['finished'] and progress['secret']
+    assert progress['step'] == 1 and progress['finished'] and progress['finalCleared']
     assert not errors, errors
-    print('Wardrobe, badges and diploma OK')
+    print('Finales, wings, wardrobe and diploma OK')
 
 
 if __name__ == '__main__':
