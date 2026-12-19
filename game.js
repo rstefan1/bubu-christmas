@@ -20,7 +20,28 @@ if(!selected || !canEnter(selected.id)){
   location.replace(homeUrl);
   throw new Error('Missing or unknown level');
 }
-$('#home').href=homeUrl;
+$('#home').href=$('#back').href=homeUrl;
+const full=$('#fullscreen'),root=document.documentElement;
+const enter=root.requestFullscreen||root.webkitRequestFullscreen;
+const leave=document.exitFullscreen||document.webkitExitFullscreen;
+const fullElement=()=>document.fullscreenElement||document.webkitFullscreenElement;
+function updateFullscreen(){
+  const active=!!fullElement();
+  full.title=active?'Ieși din ecran complet':'Ecran complet';
+  full.setAttribute('aria-label',full.title);
+  full.setAttribute('aria-pressed',String(active));
+  full.querySelector('path').setAttribute('d',active?
+    'M3 9h6V3m6 0v6h6m0 6h-6v6m-6 0v-6H3':'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6');
+}
+full.hidden=!enter||!leave;
+full.onclick=async()=>{
+  try{
+    if(fullElement())await leave.call(document);
+    else await enter.call(root);
+  }catch{announce('Acest browser nu permite ecranul complet.',3)}
+};
+document.addEventListener('fullscreenchange',updateFullscreen);
+document.addEventListener('webkitfullscreenchange',updateFullscreen);
 const [{room,buildRoom},{create}]=await Promise.all([
   selected.load(),import('./missions/'+selected.id+'.js'+release)
 ]);

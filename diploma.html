@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diploma de Crăciun • Bubu</title>
+<link rel="stylesheet" href="./home.css?v=20261219-2">
+<style>
+main{width:min(94%,990px);text-align:center;padding-top:68px}
+#certificate{display:block;position:static;background:none;width:100%;height:auto;max-height:68svh;object-fit:contain}
+input{border:none;border-radius:20px;padding:9px 16px;font:inherit;width:min(100%,240px)}
+label{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px}
+@page{size:A4 landscape;margin:8mm}
+@media print{
+ body,main{display:block;width:100%;margin:0;padding:0;min-height:0;background:white}
+ a,label,p,.tools{display:none!important}
+ #certificate{max-height:185mm}
+}
+</style>
+</head>
+<body>
+<a class="home-back" href="./index.html?v=20261219-2">← Toate planșele</a>
+<main hidden>
+<label>Prenume (opțional) <input id="name" maxlength="32" autocomplete="off"></label>
+<p>Prenumele rămâne pe dispozitiv și nu se salvează în joc.</p>
+<canvas id="certificate" width="2100" height="1440" aria-label="Diplomă de Crăciun pentru ajutorul oferit lui Bubu"></canvas>
+<div class="tools">
+<button id="download">Descarcă diploma</button>
+<button id="print">Tipărește</button>
+</div>
+</main>
+<script type="module" src="./diploma.js?v=20261219-2"></script>
+</body>
+</html>
