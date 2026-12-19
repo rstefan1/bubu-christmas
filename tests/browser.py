@@ -61,7 +61,14 @@ def verify(page):
     assert page.locator('#items [aria-pressed=true]').count() == 5
     page.locator('.home-back').click()
     page.locator('#diploma').click()
+    page.evaluate('''() => {
+        const ctx = document.querySelector('#certificate').getContext('2d');
+        const draw = ctx.fillText.bind(ctx);
+        window.diplomaText = [];
+        ctx.fillText = (text, ...args) => { diplomaText.push(text); draw(text, ...args) };
+    }''')
     page.locator('#name').fill('Ștefan')
+    assert page.evaluate('diplomaText.at(-1)') == 'Bubu'
     with page.expect_download() as download:
         page.locator('#download').click()
     assert download.value.path().read_bytes().startswith(b'\x89PNG')

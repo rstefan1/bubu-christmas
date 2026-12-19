@@ -23,7 +23,7 @@ the village unlocks a crown and [a printable diploma](./diploma.html).
 | [Laboratorul de informatică](./play.html?level=lab) | Catch the mouse, design a card and land on the keys 1, 2, 3 and 4 times | Enter the monitor and jump across a floating keyboard |
 | [Bucătăria](./play.html?level=kitchen) | Jump onto the table to fill the bowl, decorate biscuits, bake and serve | Roll yarn through the kitchen for the kitten |
 | [Casa bunicilor](./play.html?level=house) | Repeat a melody, open the chest and light lanterns | Play eight phrases of “Astăzi s-a născut Hristos” and hear the concert |
-| [Curtea înzăpezită](./play.html?level=yard) | Roll a snowman, clear a path and steer a sled | Duck behind walls and throw snowballs |
+| [Curtea înzăpezită](./play.html?level=yard) | Roll a snowman, clear a path and steer a sled | Dodge incoming snowballs and hit the snowman six times |
 | [Pădurea fermecată](./play.html?level=forest) | Reunite a rabbit family, cross the stream and follow fireflies | Photograph an owl, a fox and a deer |
 | [Târgul de Crăciun](./play.html?level=market) | Hit targets, shop at stalls and repair the carousel | Steer a balloon through hoops for golden snowflakes |
 | [Gara de munte](./play.html?level=station) | Match bags to cars, repair a coupling and dispatch the train | Operate points and drive a miniature train |
@@ -54,6 +54,13 @@ Progress, outfits and preferences use browser-local storage under
 `bubu-christmas:v2:`. Replay keeps earned rewards. The original gift hunt's
 `bubu-gift:v1:` data is separate. The diploma name is drawn locally and is
 never sent or saved by the game.
+
+## Snowball fight
+
+Move left or right to line up a throw. The dotted line turns green when
+Bubu faces the snowman. Use E to throw straight ahead. Move clear of the red
+circle or take cover behind a wall before the snowball lands. A hit scores
+100 points and a dodge or block scores 25. Six hits finish the round.
 
 ## Music and cameras
 

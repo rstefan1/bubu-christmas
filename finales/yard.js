@@ -92,9 +92,9 @@ export function create(c){
     label:'Aruncă bulgărele',
     get status(){return score+' pct. · '+hits+'/'+goal},
     get tip(){
+      if(behindWall(pos.x))return target.visible?'Ești la adăpost!':'Ieși de după zid ca să arunci.';
       if(target.visible&&Math.abs(pos.x-target.position.x)<1.12)return 'Ferește-te! Mergi la stânga sau la dreapta.';
-      if(behindWall(pos.x))return 'Ești la adăpost. Ieși de după zid ca să arunci.';
-      return 'Țintește omul de zăpadă. E aruncă înainte!';
+      return 'Nimerește-l de 6 ori! Aruncă înainte cu E.';
     },
     hint:'Aliniază punctele cu omul de zăpadă și apasă E. Ieși din cercul roșu!',
     action(){
