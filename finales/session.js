@@ -6,7 +6,7 @@ const setText=(node,text)=>{if(node.textContent!==text)node.textContent=text};
 
 // The main level, camera, physics and mission clock stay frozen. A finale owns
 // only its temporary scene. The renderer and input bindings are shared.
-export function session({model,bell,touch,complete,leave},finale){
+export function session({model,bell,perform,touch,complete,leave},finale){
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(49,1,.05,160);
   const fixed=group(scene),hero=model.clone();
   scene.add(hero);
@@ -35,7 +35,7 @@ export function session({model,bell,touch,complete,leave},finale){
     pendingPhoto='';
   }
   let frame,lastView=0;
-  const ctx={scene,camera,fixed,hero,pos,bell,touch,
+  const ctx={scene,camera,fixed,hero,pos,bell,perform,touch,
     capture(name){pendingPhoto=name},
     get time(){return time},
     get idle(){return time-last},
@@ -43,13 +43,13 @@ export function session({model,bell,touch,complete,leave},finale){
     get done(){return finish>=0},
     score(n,total){
       goal=total;
-      if(n!==points){last=time;points=n;bell(659,880)}
+      if(n!==points){last=time;points=n;if(!finale.musical)bell(659,880)}
     },
     say(text,duration=2){notice=text;expiry=time+duration},
     win(){
       if(finish>=0)return;
       finish=time;medal=complete();
-      bell(523,659,784,1047,1319);
+      if(!finale.musical)bell(523,659,784,1047,1319);
     },
     mark(x,y,z){
       guide.visible=true;guide.position.set(x,y+.13*Math.sin(time*4),z);

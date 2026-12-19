@@ -1,8 +1,10 @@
+import {concert} from '../shared/carols.js?v=20261219-4';
 import {box,ball,group,glow,light,star,gold} from '../shared/art.js';
 import {bellModel,red,green,blue,cream,wood,hoop} from '../missions/toys.js?v=20261219-4';
 import {interior,sign} from './world.js';
 import {helper} from '../missions/north.js?v=20261219-4';
 
+export const musical=true;
 export const title='Colindătorii';
 export function create(c){
   interior(c);
@@ -28,44 +30,50 @@ export function create(c){
   const beat=hoop(scene,[0,3,.1],1.74,light(0xffc948));
   const lead=group(scene);
   star(lead,light(0xffe274),0,0,0,.55);
-  const melody=[659,659,659,659,659,659,659,784,523,587,659,698,698,698,698,698,659,659,659,659,587,587,659,587,784];
-  const lane=melody.map(hz=>hz<659?0:hz>659?2:1);
+  const lane=[0,1,0,1,2,1,2,0];
+  const colors=['roșu','verde','albastru'];
   pos.set(-3.72,.035,2.42);
-  let index=0,phase=0,ring=-1,strike=-5;
+  let index=0,ring=-1,strike=-5,until=0,concertAt=-1;
+  const near=()=>Math.abs(pos.x-bells[lane[index]].x)<(c.easy?2.16:1.55);
   return {
-    tip:'Mergi la cercul luminat. Apasă E când inelele se întâlnesc.',
-    hint:'Mișcă-te stânga sau dreapta și caută steluța.',
-    label:'Sună clopoțelul',
-    get note(){return phase>=1?'Acum! Apasă E.':''},
+    get tip(){
+      if(concertAt>=0)return 'Ascultă colindul tău!';
+      if(c.time<until)return 'Bravo! Ascultă fragmentul.';
+      const i=lane[index];
+      return near()?'Apasă E ca să cânți fragmentul '+(index+1)+'.':
+        'Mergi spre '+(pos.x<bells[i].x?'dreapta':'stânga')+' la cercul '+(i+1)+' ('+colors[i]+').';
+    },
+    hint:'Urmează steaua. Stai pe număr și apasă E o dată.',
+    label:'Cântă fragmentul',
+    get note(){return '„'+concert.title+'”'},
     action(){
-      const i=lane[index],bell=bells[i];
-      if(Math.abs(pos.x-bell.x)>(c.easy?2.36:1.75)){
-        c.say('Mută-te spre '+(pos.x<bell.x?'dreapta.':'stânga.'),1.25);
-        return;
-      }
-      if(phase<.67&&!c.easy){c.say('Așteaptă să se apropie inelele!',.55);return}
-      ring=i;strike=c.time;
-      c.bell(melody[index]);
+      if(concertAt>=0||c.time<until)return;
+      if(!near()){c.say('Apropie-te de cercul cu stea!',1.15);return}
+      ring=lane[index];strike=c.time;
+      c.perform(index);
+      until=c.time+concert.starts[index+1]-concert.starts[index];
       c.say('',0);
-      phase=0;
-      index++;c.score(index,melody.length);
-      if(index===melody.length){beat.visible=lead.visible=false;c.win()}
+      index++;c.score(index,lane.length);
     },
     update(dt,axis){
-      pos.x=Math.max(-4.3,Math.min(4.3,pos.x+axis.x*dt*6.8));
       c.hero.rotation.y=Math.PI;
-      c.score(index,melody.length);
-      const i=lane[index],x=bells[i].x;
-      const duration=lane[index-1]===i?.72:1.48;
-      phase=Math.min(1,phase+dt/duration);
+      c.score(index,lane.length);
+      const playing=c.time<until;
+      if(!playing&&index===lane.length){
+        if(concertAt<0){concertAt=c.time;c.perform()}
+        const elapsed=c.time-concertAt;
+        if(elapsed>=concert.duration+.45){c.win();return}
+        const bar=concert.starts.findIndex(t=>t>elapsed)-1;
+        if(bar>=0){ring=lane[bar];strike=concertAt+concert.starts[bar]}
+      }else if(!playing)pos.x=Math.max(-4.3,Math.min(4.3,pos.x+axis.x*dt*6.8));
+      const i=playing||concertAt>=0?ring:lane[index],x=bells[i].x;
       bells.forEach(({g,spot},j)=>{
         spot.visible=i===j;
-        g.rotation.z=ring===j?Math.sin((c.time-strike)*21)*.51*Math.exp(-(c.time-strike)*4):0;
+        g.rotation.z=ring===j?Math.sin((c.time-strike)*16)*.42*Math.exp(-(c.time-strike)*2):0;
       });
       lead.position.set(x,3.12+.19*Math.sin(c.time*6),-.38);
       beat.position.set(x,.12,2.4);
-      beat.scale.setScalar(1.56-.68*phase);
-      if(phase===1)beat.position.y+=.13*Math.abs(Math.sin(c.time*6));
+      beat.scale.setScalar(.91+.06*Math.sin(c.time*5));
     },
     view(){c.view(0,1.36,-.23,12.5,12,.74)},
     finale(f){for(const {g,spot} of bells){spot.visible=true;g.rotation.z=Math.sin(f*19)*.36}}

@@ -1,13 +1,15 @@
+import {music} from './carols.js?v=20261219-4';
 // One short noise buffer supplies the wind, fire, wheels and applause.
 // All scheduling follows the game clock so paused scenes stay quiet.
 export function soundscape(id){
-  let context,buff,enabled=false,next=0,stepAt=0,note=0;
+  let context,buff,enabled=false,next=0,stepAt=0,player;
   function enable(on){
     enabled=on;
     if(!on){context?.suspend();return}
     if(!window.AudioContext)return;
     if(!context){
       context=new AudioContext();
+      player=music(context,id);
       buff=context.createBuffer(1,context.sampleRate*2,context.sampleRate);
       const data=buff.getChannelData(0);
       for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
@@ -56,7 +58,6 @@ export function soundscape(id){
       if(id==='village'||id==='market')for(const s of [.1,1.24,2.4])play(s,182,.76,.22,'noise');
     }
   }
-  const carol=[523,659,784,1047,880,784,659,587,523,659,784,880,784,659,587,523];
   function update(time,step,moving,busy){
     if(!context||!enabled)return;
     if(moving&&time>=stepAt&&['forest','yard','school','village','market','station'].includes(id)){
@@ -76,10 +77,10 @@ export function soundscape(id){
     if(id==='forest'||id==='yard')play(0,430,1.95,.069,'noise');
     if(id==='yard'&&step===13&&busy){play(0,940,.54,.05,'noise');next=time+.37}
     if(id==='station')play(0,700,1.42,.041,'noise');
-    if(id==='market'||id==='village'||id==='house'&&step>=7){
-      next=time+(id==='market'?.41:.62);
-      play(0,carol[note++%carol.length],.59,.018,'triangle');
-    }
   }
-  return {enable,bell,event,update};
+  return {enable,bell,event,update,
+    background(quiet){if(enabled)player?.update(quiet)},
+    perform(bar){if(enabled)player?.perform(bar)},
+    stop(){player?.stop()}
+  };
 }

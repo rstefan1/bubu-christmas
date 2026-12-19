@@ -102,7 +102,7 @@ export function adventure(api,create){
     document.body.classList.remove('choosing');
   }
   function complete(){
-    const before=which();
+    const before=which(),quiet=current()?.quiet;
     save.step++;
     save.objective=current()?.text||'';
     save.position=pos.toArray();
@@ -122,8 +122,8 @@ export function adventure(api,create){
     }else if(before!==which()){
       say('Minunat! Urmează „'+script.names[which()]+'”.',2.4);
       burst();
-      bell(523,659,784);
-    }else bell(659,880);
+      if(!quiet)bell(523,659,784);
+    }else if(!quiet)bell(659,880);
   }
   function finishLevel(){
     const unlock=!save.finalCleared&&finals()===8;

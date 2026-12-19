@@ -66,9 +66,18 @@ export function arc(g,start,end,t,height){
 
 export function bellModel(p,at,color){
   const g=prop(p,at);
-  cylinder(g,color,0,.69,0,.37,.71,1.09);
-  cylinder(g,gold,0,.22,0,.79,.8,.18);
-  ball(g,gold,0,1.28,0,.22);
+  const profile=[[.74,.19],[.793,.24],[.742,.308],[.61,.39],[.494,.73],
+    [.442,1.02],[.371,1.166],[.225,1.245],[0,1.26],[0,1.183],
+    [.224,1.157],[.347,1.058],[.411,.719],[.54,.35],[.74,.19]];
+  const enamel=typeof color==='number'?mat(color,null,.38):color;
+  mesh(g,enamel,new T.LatheGeometry(profile.map(point=>new T.Vector2(...point)),32));
+  for(const [y,r,t] of [[.228,.765,.044],[.373,.634,.022],[.975,.455,.024],[1.092,.418,.018]]){
+    mesh(g,gold,new T.TorusGeometry(r,t,8,32),0,y,0).rotation.x=Math.PI/2;
+  }
+  mesh(g,gold,new T.TorusGeometry(.164,.052,9,24),0,1.378,0);
+  cylinder(g,gold,0,.669,0,.035,.045,.926);
+  ball(g,gold,0,.174,0,.152);
+  shadow(g,0,0,0,3.21,3.21,.72);
   return g;
 }
 

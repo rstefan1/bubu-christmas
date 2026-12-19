@@ -62,6 +62,10 @@ window.testLevel=async function(){
       check(!round&&save.step===before+1,'return from finale');
       break;
     }
+    if(selected.id==='house'&&before===1){
+      place(-24,1.72);interact();tick();
+      check(save.step===before&&notice.includes('verde')&&notice.includes('roșu'),'wrong bell feedback');
+    }
     if(t.onTable){
       place(3,8.35);interact();tick();
       check(!quest.locked&&save.step===before,'added food from floor');
@@ -178,10 +182,11 @@ function playFinale(){
       break;
     case 'house':{
       let last=0;
-      for(const to of [1,1,1,1,1,1,1,2,0,0,1,2,2,2,2,2,1,1,1,1,0,0,1,0,2]){
+      for(const to of [0,1,0,1,2,1,2,0]){
         steer(Math.sign(to-last),0,33*Math.abs(to-last));
-        steer(0,0,98);interact();last=to;
+        interact();steer(0,0,83);last=to;
       }
+      steer(0,0,700);
       break;
     }
     case 'yard':{

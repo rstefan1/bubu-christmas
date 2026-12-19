@@ -173,7 +173,8 @@ function enterFinale(complete){
   if(round)return;
   if(loading){announce('Se pregătește finala. Mai încearcă o dată.',1.5);return}
   clearInput();
-  round=session({model:bubu.root,bell,touch,complete,leave(){
+  round=session({model:bubu.root,bell,perform:audio.perform,touch,complete,leave(){
+    audio.stop();
     const done=round.done;
     round.dispose();
     round=null;
@@ -467,6 +468,7 @@ renderer.setAnimationLoop(now=>{
   const elapsed=(now-previous)/1000;
   const dt=Math.min(.12,Math.max(0,elapsed));
   previous=now;
+  audio.background(selected.id==='house'&&(!!round||save.step<4));
   if(round){
     round.update(dt,axes());
     if(round){
