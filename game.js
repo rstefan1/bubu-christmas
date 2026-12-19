@@ -172,7 +172,8 @@ function place(x,z){
   cameraDistance=Infinity;
 }
 function enterFinale(complete){
-  if(round||loading)return;
+  if(round)return;
+  if(loading){announce('Se pregătește finala. Mai încearcă o dată.',1.5);return}
   clearInput();
   round=session({model:bubu.root,bell,touch,complete,leave(){
     const done=round.done;
@@ -470,7 +471,10 @@ renderer.setAnimationLoop(now=>{
   previous=now;
   if(round){
     round.update(dt,axes());
-    if(round)renderer.render(round.scene,round.camera);
+    if(round){
+      renderer.render(round.scene,round.camera);
+      round.afterRender(canvas);
+    }
     return;
   }
   if(!loading && !quest.locked && quality.value==='auto'){

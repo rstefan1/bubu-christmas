@@ -1,5 +1,5 @@
 import * as T from '../vendor/three.module.min.js';
-import {box,ball,group,light,cylinder,star,gold,glow} from '../shared/art.js';
+import {box,ball,group,light,cylinder,star,glow} from '../shared/art.js';
 import {railway,red,green,ink,wood} from '../missions/toys.js?v=20261219-4';
 import {sign,clamp} from './world.js';
 import {fir,snow} from '../levels/winter.js';
@@ -45,8 +45,15 @@ export function create(c){
   box(fixed,snow,0,6,end-5,15,.53,6);
   sign(fixed,'GARA ASCUNSĂ',0,4.3,end-2.42,12,2.38);
   for(const s of [-1,1])box(fixed,lamp,s*4,1.6,end-2.43,2.12,2.48,.26);
-  const loco=railway(scene,[0,0]);
-  loco.scale.setScalar(1.16);
+  const cars=[0,1,2].map(i=>railway(scene,[0,0],i));
+  for(const car of cars)car.scale.setScalar(1.16);
+  for(const x of [-.49,.49])box(fixed,ink,x,.16,4,.115,.12,8);
+  for(let i=0;i<13;i++)box(fixed,wood,0,.07,i*.63,1.77,.14,.23);
+  function point(offset){
+    const t=f-offset/length;
+    if(t>=0)return track(k,t,side);
+    return k?track(k-1,t+1,branches[k-1]):track(0,t,0);
+  }
   const lever=group(scene);
   cylinder(lever,ink,0,.74,0,.11,.14,1.42);
   ball(lever,red,0,1.66,0,.27);
@@ -84,9 +91,11 @@ export function create(c){
           if(k===branches.length){c.win();return}
         }
       }
-      const a=track(k,f,side),b=track(k,f+.012,side);
-      loco.position.copy(a);loco.rotation.y=Math.atan2(a.x-b.x,a.z-b.z);
-      pos.copy(a);pos.y+=1.36;c.hero.rotation.y=loco.rotation.y+Math.PI;
+      cars.forEach((car,i)=>{
+        const a=point(i*2.08),b=point(i*2.08-.2);
+        car.position.copy(a);car.rotation.y=Math.atan2(a.x-b.x,a.z-b.z);
+      });
+      pos.copy(cars[0].position);pos.y+=1.36;c.hero.rotation.y=cars[0].rotation.y+Math.PI;
       lever.position.set(-1.85,.03,-k*length-2.4);lever.rotation.z=-side*.64;
       pointer.visible=!!side&&!running&&!backing;
       pointer.position.set(side*1.97,.45,-k*length-4.9);

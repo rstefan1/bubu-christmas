@@ -52,6 +52,7 @@ export function create(c){
   function photo(){
     if(snap>0)return;
     if(!ready){c.say('Apropie-te încet până apare cadrul auriu.');return}
+    focus=1;c.capture(names[index]);
     snap=2;c.bell(1400,523);c.say('Ai fotografiat '+names[index]+'!',1.8);
     c.score(index+1,animals.length);
   }

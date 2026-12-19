@@ -183,3 +183,8 @@ header>*:not(#score){flex-shrink:0}
  .inFinale #score{max-width:21%;padding:7px}
  #finaleInfo{font-size:12px}
 }
+#album{position:absolute;display:flex;gap:6px;left:var(--edge);top:34%;flex-direction:column}
+#album canvas{position:static;width:clamp(38px,9vmin,92px);height:auto;aspect-ratio:1;border:3px solid ivory;border-bottom-width:7px;box-shadow:0 4px 12px #0613386b;transition:width .38s}
+#album.showcase{inset:0;align-items:center;justify-content:center;flex-direction:row;background:#1124427a;z-index:-1}
+#album.showcase canvas{width:min(28vw,45vh);transform:rotate(-5deg)}
+#album.showcase canvas:nth-child(2){transform:translateY(-8%) rotate(5deg)}

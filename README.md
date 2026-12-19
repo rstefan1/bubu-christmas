@@ -12,32 +12,43 @@ Use HTTP, since browsers restrict module loading from file URLs.
 
 ## Adventures
 
-All nine main levels are available immediately. Each has three missions, one
-optional badge and a wearable reward. Finishing any five different levels
-unlocks Santa's village, including the direct link. Completing the village
-unlocks a crown and [a printable diploma](./diploma.html).
+All nine main levels are available immediately. Each has four missions.
+The fourth mission awards a star and a wearable item. Finishing any five
+different levels unlocks Santa's village, including the direct link. Completing
+the village unlocks a crown and [a printable diploma](./diploma.html).
 
-| Level | Missions |
-| --- | --- |
-| [Camera de Crăciun](./play.html?level=room) | Return gifts, climb to the star and start the toy train |
-| [Laboratorul de informatică](./play.html?level=lab) | Catch a mouse, draw a card and jump on giant keys |
-| [Bucătăria](./play.html?level=kitchen) | Mix dough, decorate biscuits, bake and serve |
-| [Casa bunicilor](./play.html?level=house) | Repeat a melody, open the chest and light lanterns |
-| [Curtea înzăpezită](./play.html?level=yard) | Roll a snowman, clear a path and steer a sled |
-| [Pădurea fermecată](./play.html?level=forest) | Reunite a rabbit family, cross the stream and follow fireflies |
-| [Târgul de Crăciun](./play.html?level=market) | Hit targets, shop at stalls and repair the carousel |
-| [Gara de munte](./play.html?level=station) | Match bags to cars, repair a coupling and dispatch the train |
-| [Curtea școlii](./play.html?level=school) | Score goals and baskets, run the relay and reach the podium |
-| [Satul lui Moș Crăciun](./play.html?level=village) | Lead the reindeer, assemble toys and deliver presents by sleigh |
+| Level | First three missions | Final mission |
+| --- | --- | --- |
+| [Camera de Crăciun](./play.html?level=room) | Return gifts, climb to the star and start the toy train | Push blocks off the rug to free a teddy bear |
+| [Laboratorul de informatică](./play.html?level=lab) | Catch a mouse, draw a card and send it | Enter the monitor and jump across a floating keyboard |
+| [Bucătăria](./play.html?level=kitchen) | Mix dough, decorate biscuits, bake and serve | Roll yarn through the kitchen for the kitten |
+| [Casa bunicilor](./play.html?level=house) | Repeat a melody, open the chest and light lanterns | Accompany the carolers with bells |
+| [Curtea înzăpezită](./play.html?level=yard) | Roll a snowman, clear a path and steer a sled | Duck behind walls and throw snowballs |
+| [Pădurea fermecată](./play.html?level=forest) | Reunite a rabbit family, cross the stream and follow fireflies | Photograph an owl, a fox and a deer |
+| [Târgul de Crăciun](./play.html?level=market) | Hit targets, shop at stalls and repair the carousel | Steer a balloon through hoops for golden snowflakes |
+| [Gara de munte](./play.html?level=station) | Match bags to cars, repair a coupling and dispatch the train | Operate points and drive a miniature train |
+| [Curtea școlii](./play.html?level=school) | Score goals and baskets, run the relay and reach the podium | Skate a star on the ice |
+| [Satul lui Moș Crăciun](./play.html?level=village) | Lead the reindeer, assemble toys and deliver presents by sleigh | Crown and diploma |
 
 ## Play
 
 - Walk with WASD, arrows or the touch stick. Drag to look around or turn with Q and R.
 - Use Space or the jump button to jump. Use E or the on-screen E to interact.
-- Tap the direction arrow to face the objective. H toggles hints. Select the bonus to track it.
+- Tap the direction arrow to face the objective. H toggles hints or activates extra help in a finale.
 - Esc opens the pause menu. Its help button assists with the current step.
 - Use the top left arrow to return to the menu. Fullscreen is available in supported browsers.
 - Use the [wardrobe](./wardrobe.html) to combine accessories. Items in the same slot replace one another.
+
+Finish all nine final missions for the magic wings. Hold the jump button
+or Space to glide for up to 2.5 seconds after reaching the top of a jump.
+Toggle the wings in the wardrobe. The wings work in free exploration across
+all maps. Each finale has its own controls.
+
+The game saves the checkpoint immediately before a finale. Returning to the
+map during a finale restarts that activity on the next attempt. Pause after
+finishing a level to replay its finale independently. Players who finished a
+three-mission level in a previous version keep its star and accessory and
+can go straight to the new finale. The wings require the nine new finales.
 
 Progress, outfits and preferences use browser-local storage under
 `bubu-christmas:v2:`. Replay keeps earned rewards. The original gift hunt's
@@ -52,6 +63,9 @@ never sent or saved by the game.
 - `game.js` handles physics, third-person camera, input and rendering.
 - `missions/core.js` handles checkpoints, actions and hints. Each level has
   a script under `missions/` with the same ID as its catalog entry.
+- `finales/session.js` isolates the temporary scene and its camera, using the
+  same renderer as the main level. Each finale lives under `finales/`.
+  The forest album uses only frames from the game canvas and is discarded on exit.
 - `shared/bubu.js` builds Bubu using smooth geometry based on the plush toy.
   Bubu is about 13.5 cm tall including the antennae.
 - `shared/art.js` provides geometry, textures and draw batching.
@@ -63,8 +77,8 @@ With Python Playwright and its Chromium installed, run `python3 tests/browser.py
 The test serves local files under a simulated subdirectory and uses a fresh
 browser context. It advances the mission clock and uses assisted positioning
 for most objectives. It also tests unassisted jumps, a wrong wagon, sled
-boarding, touch layouts, a quality change, the five-star gate, rewards and
-the PNG download. Test instrumentation is only added by Playwright.
+boarding, all nine finale controllers, cancellation and replay, touch layouts,
+a quality change, the five-star gate, gliding and the PNG download. Test instrumentation is only added by Playwright.
 
 ## Graphics quality
 

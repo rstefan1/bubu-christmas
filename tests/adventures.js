@@ -39,6 +39,7 @@ window.testLevel=async function(){
       interact();
       renderer.render(round.scene,round.camera);
       playFinale();
+      if(selected.id==='forest')check($('#album').childElementCount===3,'missing photographs');
       check(round.done&&save.finalCleared&&save.finished,'unfinished finale');
       for(let i=0;i<110&&round;i++)round.update(.06,{x:0,z:0});
       check(!round&&save.step===before+1,'return from finale');
@@ -101,7 +102,15 @@ function playFinale(){
   }
   function followTarget(targets,photo=false){
     for(let i=0;i<4200&&!round.done;i++){
-      if(photo&&!$('#viewfinder').hidden){interact();steer(0,0,15);continue}
+      if(photo&&!$('#viewfinder').hidden){
+        const index=round.points;
+        interact();steer(0,0,15);
+        if(round.points!==index){
+          renderer.render(round.scene,round.camera);
+          round.afterRender(canvas);
+        }
+        continue;
+      }
       const [x,z]=targets[round.points],p=round.position;
       const dx=x-p.x,dz=z-p.z,len=Math.max(.01,Math.hypot(dx,dz));
       steer(dx/len,dz/len,2);

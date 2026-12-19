@@ -36,7 +36,7 @@ def verify(page):
     for i, key in enumerate(LEVELS):
         page.set_viewport_size({'width': 390, 'height': 820} if i % 2 else
                                {'width': 740, 'height': 360})
-        assert bool(page.locator('.bonus').get_attribute('href')) == (i >= 5)
+        assert bool(page.locator('.village').get_attribute('href')) == (i >= 5)
         card = page.locator('nav a').nth(i)
         assert f'level={key}' in card.get_attribute('href')
         card.click()
@@ -78,6 +78,20 @@ def verify(page):
     page.wait_for_function('document.querySelector("#guide span").textContent === "Du cadoul la brad"')
     progress = page.evaluate("JSON.parse(localStorage.getItem('bubu-christmas:v2:room'))")
     assert progress['step'] == 1 and progress['finished'] and progress['finalCleared']
+    # A previous release awarded the star immediately after the toy train.
+    page.evaluate("""localStorage.setItem('bubu-christmas:v2:room',
+        JSON.stringify({step:15, finished:true, data:{}}))""")
+    page.reload()
+    page.wait_for_function('document.querySelector("#count")?.textContent === "Salvează ursulețul"')
+    page.locator('#pause').tap()
+    page.locator('#assist').tap()
+    page.locator('#action').tap()
+    page.locator('#finaleControls').wait_for()
+    page.locator('#leaveFinale').tap()
+    page.locator('#back').tap()
+    page.wait_for_url('**/index.html*')
+    assert '9/9 steluțe' in page.locator('#collection').inner_text()
+    assert '8/9 finale' in page.locator('#collection').inner_text()
     assert not errors, errors
     print('Finales, wings, wardrobe and diploma OK')
 
