@@ -35,8 +35,8 @@ function texture(name, index, onLoad, onError) {
   return map;
 }
 
-export function loadMaps(index) {
-  return Promise.all(['oak','rug'].map(name=>
+export function loadMaps(index,names=['oak','rug']) {
+  return Promise.all(names.map(name=>
     new Promise((resolve,reject)=>texture(name,index,resolve,reject))
   ));
 }
@@ -132,7 +132,7 @@ export function releaseModel(root) {
   const resources=new Set();
   root.traverse(obj=>{
     if(obj.shadow)resources.add(obj.shadow);
-    if(!obj.isMesh)return;
+    if(!obj.isMesh && !obj.isPoints)return;
     const {geometry,material}=obj;
     resources.add(geometry);
     resources.add(material);

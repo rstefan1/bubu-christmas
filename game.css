@@ -79,3 +79,13 @@ dialog,dialog *{touch-action:pan-y}
  dialog h1{font-size:20px;margin:0}
  dialog p,#graphics{margin:8px 0}
 }
+#place{color:var(--gold);font-size:.87rem}
+dialog a{display:block;color:var(--gold);padding:12px 0 0;text-underline-offset:4px}
+#next{margin-bottom:14px;padding-top:0}
+@media(max-height:440px){
+ #place{display:none}
+ dialog{padding:10px 16px}
+ dialog h1{margin:0}
+ dialog p{line-height:1.28}
+ dialog a{padding-top:7px}
+}

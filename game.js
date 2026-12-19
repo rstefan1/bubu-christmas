@@ -2,11 +2,17 @@ import {profiles,steps,baseStep,FrameMonitor,startingProfile} from './shared/qua
 import * as T from './vendor/three.module.min.js';
 import {createBubu} from './shared/bubu.js';
 import {beginScene,loadMaps,releaseModel,glow,shadow,star,light,group} from './shared/art.js';
-import {buildRoom,room} from './room/room.js';
+import {levels,playUrl} from './levels/catalog.js';
 import {present} from './room/christmas.js';
 
 const $=s=>document.querySelector(s);
 const canvas=$('#world'), message=$('#message'), guide=$('#guide'), dialog=$('dialog');
+const selectedId=new URLSearchParams(location.search).get('level');
+const selected=levels.find(l=>l.id===selectedId) || levels[0];
+const {room,buildRoom}=await selected.load();
+document.title=selected.title+' • Bubu';
+const nextLevel=levels[levels.indexOf(selected)+1];
+if(nextLevel)$('#next').href=playUrl(nextLevel);
 const firstProfile=startingProfile(navigator);
 const gl=canvas.getContext('webgl2',{antialias:firstProfile!==0,alpha:false});
 if(!gl){
@@ -18,8 +24,8 @@ const renderer=new T.WebGLRenderer({canvas,context:gl});
 renderer.shadowMap.type=T.PCFShadowMap;
 renderer.shadowMap.autoUpdate=false;
 
-const scene=new T.Scene(), camera=new T.PerspectiveCamera(57,1,.045,72);
-scene.fog=new T.FogExp2(0x5e3030,.017);
+const scene=new T.Scene(), camera=new T.PerspectiveCamera(57,1,.045,145);
+scene.fog=new T.FogExp2(room.fog ?? 0x5e3030,room.density ?? .017);
 // Only children of these groups change with quality. Game state and world
 // transforms stay on their parents, including the gift on Bubu's back.
 const environment=group(scene),player=group(scene),model=group(player),pos=player.position;
@@ -58,7 +64,7 @@ async function setQuality(next){
     loading=true;
     let maps;
     try{
-      maps=await loadMaps(index);
+      maps=await loadMaps(index,room.maps);
     }catch{
       if(token!==request)return;
       loading=false;
@@ -169,6 +175,8 @@ function togglePause(){
   }
   paused=true;
   $('#graphics').hidden=won;
+  $('#next').hidden=!won || !nextLevel;
+  $('#place').textContent=selected.title;
   clearInput();
   $('h1').textContent=won?'Crăciun fericit!':'Pauză';
   $('dialog p').textContent=won?'Bravo! Tu și Bubu ați pus toate cadourile sub brad. Acum poate începe sărbătoarea!':
@@ -196,6 +204,7 @@ function jump(){
   vertical=9.7;
   bell(440);
 }
+const jumpTip=room.jumpTip || 'Sari pe cărți!';
 const distance=(x,z)=>Math.hypot(pos.x-x,pos.z-z);
 function closest(){
   let target=null,range=Infinity;
@@ -245,7 +254,7 @@ function interact(){
   const g=closest();
   if(!nearGift(g)){
     hints=true;
-    announce(g&&distance(g.x,g.z)<2.5?'Sari pe cărți!':'Apropie-te de un cadou!');
+    announce(g&&distance(g.x,g.z)<2.5?jumpTip:'Apropie-te de un cadou!');
     return;
   }
   held=g;
@@ -370,7 +379,7 @@ function follow(dt=1/90){
   // Raise the view at walls so a corner never hides the player.
   for(let d=.15;d<=length;d+=.13){
     const x=pos.x+d*dx,z=pos.z+d*dz;
-    if(Math.abs(x)>17.34||Math.abs(z)>15.48||surface(x,z,.35)>base+d*Math.tan(pitch)){
+    if(Math.abs(x)>room.width/2-.66||Math.abs(z)>room.depth/2-.52||surface(x,z,.35)>base+d*Math.tan(pitch)){
       length=d-.12;
       break;
     }
@@ -380,7 +389,7 @@ function follow(dt=1/90){
     length=cameraDistance+(length-cameraDistance)*(1-Math.exp(-dt*5));
   }
   cameraDistance=length;
-  const height=Math.sqrt(radius*radius-length*length);
+  const height=Math.min(Math.sqrt(radius*radius-length*length),(room.cameraCeiling ?? 20)-base);
   camera.position.set(pos.x+dx*length,base+height,pos.z+dz*length);
   camera.rotation.order='YXZ';
   camera.rotation.set(-Math.atan2(height,length)+(portrait?.14:.18)*length/radius,yaw,0);
@@ -392,7 +401,7 @@ function updateUI(){
   const prefix=touch?'':'E  ·  ';
   let text=time<expiry?notice:'';
   if(ready)text=prefix+(held?'Lasă cadoul sub brad':'Ia cadoul');
-  else if(gift&&!held&&distance(gift.x,gift.z)<2.55&&gift.y-pos.y>.93)text=touch?'Sari pe cărți!':'Spațiu  ·  Sari pe cărți!';
+  else if(gift&&!held&&distance(gift.x,gift.z)<2.55&&gift.y-pos.y>.93)text=(touch?'':'Spațiu  ·  ')+jumpTip;
   if(message.textContent!==text)message.textContent=text;
   message.hidden=!text;
   $('#action').classList.toggle('active',!!ready);
@@ -401,9 +410,11 @@ function updateUI(){
   if(bulb.getAttribute('aria-pressed')!==String(hints))bulb.setAttribute('aria-pressed',String(hints));
   if(!guide.hidden){
     const x=held?treeX:gift.x,z=held?treeZ:gift.z;
-    const angle=Math.atan2(x-pos.x,pos.z-z)+yaw;
+    const waypoint=room.waypoint?.(pos,x,z);
+    const [tx,tz]=waypoint || [x,z];
+    const angle=Math.atan2(tx-pos.x,pos.z-tz)+yaw;
     $('#guide svg').style.transform='rotate('+angle+'rad)';
-    const clue=held?'Du cadoul la brad':'Caută '+gift.clue;
+    const clue=waypoint ? waypoint[2] : held?'Du cadoul la brad':'Caută '+gift.clue;
     if($('#guide span').textContent!==clue)$('#guide span').textContent=clue;
   }
 }
