@@ -1,7 +1,7 @@
 import {ball,box,cylinder,group,glow,light,line,mat,shadow} from '../shared/art.js';
 import {garland} from '../room/christmas.js';
 import {presents} from './scene.js';
-import {winter,fir,sled,bark,snow} from './winter.js';
+import {winter,fir,bark,snow} from './winter.js';
 
 export const room={
   width:52,depth:48,start:[0,8],tree:[6.5,-8.6],maps:['oak'],outside:true,
@@ -44,36 +44,11 @@ function cottage(p,solid,wood){
   }
 }
 
-function snowman(p,solid){
-  const g=group(p,-7.3,0,-3.7);
-  g.rotation.y=.39;
-  solid(-7.3,-3.7,4.04,4.04,7);
-  shadow(g,0,0,0,8,6,.47);
-  ball(g,snow,0,1.79,0,2.19,2.04,2.19);
-  ball(g,snow,0,4.43,0,1.76);
-  ball(g,snow,0,6.8,0,1.43);
-  const black=0x202335, scarf=0xd51d32;
-  cylinder(g,black,0,7.94,0,1.77,1.77,.25);
-  cylinder(g,black,0,8.86,0,1.06,1.18,1.8);
-  cylinder(g,scarf,0,8.34,0,1.19,1.2,.43);
-  cylinder(g,scarf,0,5.79,0,1.31,1.45,.62);
-  box(g,scarf,.83,4.92,1.48,.67,2.26,.28,.13).rotation.z=.28;
-  for(const s of [-1,1]){
-    ball(g,black,.55*s,7.14,1.28,.177);
-    line(g,bark,[[s*1.22,4.55,0],[s*2.36,5.15,0],[s*3.43,5.97,0]],.12);
-    line(g,bark,[[s*2.76,5.44,0],[s*2.85,6.35,0]],.088);
-  }
-  for(let i=-2;i<=2;i++)ball(g,black,i*.28,6.24+i*i*.053,1.29,.087);
-  for(const y of [3.7,4.44,5.11])ball(g,black,0,y,1.71,.17);
-  cylinder(g,0xff7214,0,6.83,1.92,.025,.286,1.24).rotation.x=Math.PI/2;
-}
-
 export function buildRoom(scene,[map]){
   const {p,solid,finish}=winter(scene,room,false);
   const wood=mat(0xe4b781,map);
   cottage(p,solid,wood);
-  snowman(p,solid);
-  sled(p,solid,18,6);
+
   for(let i=0;i<4;i++){
     const side=group(p);
     side.rotation.y=i*Math.PI/2;

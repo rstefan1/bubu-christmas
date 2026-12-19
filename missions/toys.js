@@ -104,3 +104,43 @@ export function hoop(p,at,r,color){
   mesh(g,color,new T.TorusGeometry(r,.085,6,36)).rotation.x=Math.PI/2;
   return g;
 }
+
+export function northernLights(p){
+  const g=group(p);
+  for(let i=0;i<3;i++){
+    const map=paint(512,128,c=>{
+      const fade=c.createLinearGradient(0,0,0,128);
+      const color=['88ffd7','859aff','d0a4ff'][i];
+      for(const [t,a] of [[0,'00'],[.68,'45'],[.83,'aa'],[1,'00']])fade.addColorStop(t,'#'+color+a);
+      c.fillStyle=fade;
+      for(let x=0;x<512;x++){
+        c.globalAlpha=.6+.4*Math.sin(x*11);
+        c.fillRect(x,-25+16*Math.sin(x*.022+i),1,128);
+      }
+    });
+    const m=new T.MeshBasicMaterial({map,transparent:true,side:T.DoubleSide,depthWrite:false,blending:T.AdditiveBlending});
+    mesh(g,m,new T.PlaneGeometry(125,29),0,25+i*4,-38-i*2).rotation.z=i*.13-.11;
+  }
+  return g;
+}
+
+export function fireworks(p){
+  const points=new Float32Array(180*3),geometry=new T.BufferGeometry();
+  const colors=[];
+  for(let i=0;i<180;i++)colors.push(...new T.Color([0xffc457,0xff658c,0x68fdff][i%3]).toArray());
+  geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+  const attr=new T.BufferAttribute(points,3);
+  geometry.setAttribute('position',attr);
+  const sparks=new T.Points(geometry,new T.PointsMaterial({vertexColors:true,size:.32}));
+  sparks.frustumCulled=false;
+  p.add(sparks);
+  return t=>{
+    sparks.visible=t!=null;
+    if(!sparks.visible)return;
+    for(let i=0;i<180;i++){
+      const n=i%3,f=(t*.58+n/3)%1,r=Math.sin(f*2.35)*(7+i%4),a=i*2.4;
+      attr.setXYZ(i,(n-1)*15+Math.cos(a)*r,18+n%2*4+Math.sin(a)*r-11*f*f,-20+Math.sin(i)*r*.58);
+    }
+    attr.needsUpdate=true;
+  };
+}

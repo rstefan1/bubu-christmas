@@ -59,10 +59,6 @@ export function buildRoom(scene){
   }
   box(p,snow,-24,2.91,-20,8.56,.36,1.35,.17);
   solid(-24,-20,8.6,3.3,3.09);
-  for(let i=0;i<36;i++){
-    const z=11-i*.88,x=2.1*Math.sin(z*.26)+.26*(i%2?1:-1);
-    shadow(p,x,0,z,.47,.73,.32);
-  }
   for(const [x,z,fox] of [[22,20,true],[-24,22,false]]){
     animal(p,x,z,fox);
     solid(x,z,2.1,2.1,3.1);
