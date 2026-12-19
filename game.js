@@ -3,13 +3,22 @@ import {profiles,steps,baseStep,FrameMonitor,startingProfile} from './shared/qua
 import * as T from './vendor/three.module.min.js';
 import {createBubu} from './shared/bubu.js';
 import {beginScene,loadMaps,releaseModel,glow,shadow,star,light,group} from './shared/art.js';
-import {levels,playUrl} from './levels/catalog.js';
 import {present} from './room/christmas.js';
+
+const release=new URL(import.meta.url).search;
+const {levels,playUrl}=await import('./levels/catalog.js'+release);
 
 const $=s=>document.querySelector(s);
 const canvas=$('#world'), message=$('#message'), guide=$('#guide'), dialog=$('dialog');
 const selectedId=new URLSearchParams(location.search).get('level');
-const selected=levels.find(l=>l.id===selectedId) || levels[0];
+const selected=levels.find(l=>l.id===selectedId);
+const homeUrl='./index.html'+release;
+// Never start a different level or write progress to the wrong save.
+if(!selected){
+  location.replace(homeUrl);
+  throw new Error('Missing or unknown level');
+}
+$('#home').href=homeUrl;
 const {room,buildRoom}=await selected.load();
 document.title=selected.title+' • Bubu';
 const nextLevel=levels[levels.indexOf(selected)+1];

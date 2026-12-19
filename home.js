@@ -1,12 +1,13 @@
 import {loadProgress} from './shared/progress.js';
-import {levels,playUrl} from './levels/catalog.js';
+const release=new URL(import.meta.url).search;
+const {levels,playUrl}=await import('./levels/catalog.js'+release);
 
 const nav=document.querySelector('nav');
 for(const [i,level] of levels.entries()){
   const link=document.createElement('a');
   link.href=playUrl(level);
   link.innerHTML=`
-    <div class="picture"><img src="./assets/previews/${level.id}.webp" width="800" height="480" alt=""></div>
+    <div class="picture"><img src="./assets/previews/${level.id}.webp${release}" width="800" height="480" alt=""></div>
     <span class="number" aria-hidden="true">${i+1}</span>
     <div class="title">${level.title}
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
