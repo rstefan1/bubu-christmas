@@ -1,4 +1,4 @@
-import {canEnter} from './shared/journal.js';
+import {canEnter} from './shared/journal.js?v=20261219-3';
 
 const release=new URL(import.meta.url).search;
 const {levels}=await import('./levels/catalog.js'+release);

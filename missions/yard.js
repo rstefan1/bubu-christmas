@@ -1,8 +1,8 @@
 import * as T from '../vendor/three.module.min.js';
 import {ball,box,cylinder,group,batch,line,light,star,shadow} from '../shared/art.js';
 import {sled,snow} from '../levels/winter.js';
-import {task} from './core.js';
-import {red,blue,ink,wood,green,prop} from './toys.js';
+import {task} from './core.js?v=20261219-3';
+import {red,blue,ink,wood,green,prop} from './toys.js?v=20261219-3';
 
 export function create(c){
   const center=[-7,-3.5],man=prop(c.p,center),tasks=[];
@@ -100,12 +100,13 @@ export function create(c){
       c.animate(1.7,t=>{c.player.rotation.x=-1.52*Math.sin(Math.PI*t);angel.scale.x=.8+.23*Math.cos(17*t)});
     }
   });
-  let level;
+  let level,baseCollider;
   return {tasks,names:['Omul de zăpadă','Drum prin zăpadă','La săniuș'],ends:[9,13,14],secret,
     update(){
       if(level!==c.level){
         level=c.level;
-        level.obstacles.push({x:-7,z:-3.5,w:1.55,d:1.55,h:6});
+        baseCollider={x:-7,z:-3.5,w:1.55,d:1.55,h:0};
+        level.obstacles.push(baseCollider);
         level.obstacles.push({x:16,z:17,w:1.35,d:3.2,h:1.46});
       }
       balls.forEach((g,i)=>{
@@ -127,6 +128,10 @@ export function create(c){
       }
       snowdrifts.forEach((g,i)=>g.visible=c.step<=10+i);
       base.visible=c.step>=2;
+      if(base.visible&&!baseCollider.h){
+        if(Math.abs(c.pos.x+7)<2.12&&Math.abs(c.pos.z+3.5)<2.12)c.place(-7,-.55);
+        baseCollider.h=6;
+      }
       face.visible=c.step>=6;nose.visible=c.step>=7;
       nose.scale.y=c.data.nose?1.33:.74;
       scarf.visible=c.step>=8;hat.visible=c.step>=9||c.step===8&&c.busy;

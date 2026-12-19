@@ -1,8 +1,8 @@
 import * as T from '../vendor/three.module.min.js';
-import {ball,cylinder,box,gold,group,glow,mat,shadow,paint,batch} from '../shared/art.js';
+import {ball,cylinder,box,gold,group,shadow,paint,batch} from '../shared/art.js';
 import {print} from '../levels/scene.js';
-import {animal,prop,arc,blue,cream,cookie,followBack,red,green,wood,ink} from './toys.js';
-import {task,world} from './core.js';
+import {animal,prop,arc,blue,cream,cookie,followBack,red,green,wood,ink} from './toys.js?v=20261219-3';
+import {task,world} from './core.js?v=20261219-3';
 
 function ingredient(p,at,i,name){
   const g=prop(p,at);

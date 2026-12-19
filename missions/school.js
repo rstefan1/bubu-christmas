@@ -1,6 +1,6 @@
 import {box,ball,cylinder,group,gold,star,light,paint} from '../shared/art.js';
-import {task,world} from './core.js';
-import {red,blue,ink,green,prop,arc,hoop,bellModel} from './toys.js';
+import {task,world} from './core.js?v=20261219-3';
+import {red,blue,ink,green,prop,arc,hoop,bellModel} from './toys.js?v=20261219-3';
 import {print} from '../levels/scene.js';
 
 export function create(c){

@@ -1,7 +1,7 @@
-import {soundscape} from './shared/soundscape.js';
-import {equip} from './shared/accessories.js';
-import {read,write,record,prizes,canEnter,outfit} from './shared/journal.js';
-import {adventure} from './missions/core.js';
+import {soundscape} from './shared/soundscape.js?v=20261219-3';
+import {equip} from './shared/accessories.js?v=20261219-3';
+import {read,write,record,prizes,canEnter,outfit} from './shared/journal.js?v=20261219-3';
+import {adventure} from './missions/core.js?v=20261219-3';
 import {profiles,steps,baseStep,FrameMonitor,startingProfile} from './shared/quality.js';
 import * as T from './vendor/three.module.min.js';
 import {createBubu} from './shared/bubu.js';
@@ -12,7 +12,7 @@ const release=new URL(import.meta.url).search;
 const {levels,playUrl}=await import('./levels/catalog.js'+release);
 
 const $=s=>document.querySelector(s);
-const canvas=$('#world'), message=$('#message'), guide=$('#guide'), dialog=$('dialog');
+const canvas=$('#world'), message=$('#message'), dialog=$('dialog');
 const selectedId=new URLSearchParams(location.search).get('level');
 const selected=levels.find(l=>l.id===selectedId);
 const homeUrl='./index.html'+release;
@@ -156,7 +156,7 @@ function resize(){
 onresize=resize;
 
 function unlock(){
-  audio.enable(sound&&!paused);
+  if(sound&&!paused)audio.enable(true);
 }
 let cameraDistance=Infinity;
 function place(x,z){
@@ -228,6 +228,7 @@ $('#resume').onclick=$('#pause').onclick=togglePause;
 dialog.oncancel=e=>{e.preventDefault();togglePause()};
 $('#audio').onclick=()=>{
   sound=!sound;
+  if(!sound)audio.enable(false);
   write('sound',sound);
   $('#audio use').setAttribute('href',sound?'#sound':'#muted');
   unlock();bell(784);
@@ -395,7 +396,7 @@ function updateUI(){
   const text=time<expiry?notice:prompt;
   if(message.textContent!==text)message.textContent=text;
   message.hidden=!text;
-  $('#hint').setAttribute('aria-pressed',String(hints));
+  if($('#hint').getAttribute('aria-pressed')!==String(hints))$('#hint').setAttribute('aria-pressed',String(hints));
 }
 setQuality(step);
 let previous=performance.now(),due=0;

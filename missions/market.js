@@ -1,6 +1,6 @@
 import {ball,box,cylinder,group,line,gold,batch,light} from '../shared/art.js';
-import {task,world} from './core.js';
-import {red,cream,green,blue,wood,prop,arc,hoop,followBack,fireworks} from './toys.js';
+import {task,world} from './core.js?v=20261219-3';
+import {red,cream,green,blue,wood,prop,arc,hoop,followBack,fireworks} from './toys.js?v=20261219-3';
 
 export function create(c){
   const tasks=[],targets=[];

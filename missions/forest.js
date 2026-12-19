@@ -1,6 +1,6 @@
 import {ball,box,cylinder,group,glow,light,batch} from '../shared/art.js';
-import {task} from './core.js';
-import {animal,prop,ink,wood,cream,northernLights} from './toys.js';
+import {task} from './core.js?v=20261219-3';
+import {animal,prop,ink,wood,cream,northernLights} from './toys.js?v=20261219-3';
 
 export function create(c){
   const bunny=animal(c.p,[-13,14],'rabbit');

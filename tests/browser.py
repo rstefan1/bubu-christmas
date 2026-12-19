@@ -40,7 +40,7 @@ def verify(page):
         card = page.locator('nav a').nth(i)
         assert f'level={key}' in card.get_attribute('href')
         card.click()
-        page.wait_for_function('window.testLevel && document.querySelector("#count").textContent !== "Se încarcă…"')
+        page.wait_for_function('window.testLevel && document.querySelector("#count")?.textContent !== "Se încarcă…"')
         print(key, page.evaluate('testLevel()'))
         page.locator('#back').click()
         page.wait_for_url('**/index.html*')
@@ -59,6 +59,21 @@ def verify(page):
         page.locator('#download').click()
     assert download.value.path().read_bytes().startswith(b'\x89PNG')
     assert 'Ștefan' not in page.evaluate('JSON.stringify(localStorage)')
+    # Exercise replay and return through the actual touch controls.
+    page.locator('.home-back').click()
+    page.locator('nav a').first.click()
+    page.wait_for_function('document.querySelector("#count")?.textContent === "Planșă terminată"')
+    page.locator('#pause').tap()
+    page.locator('#replay').tap()
+    page.wait_for_function('document.querySelector("#count")?.textContent === "Cadourile pierdute"')
+    page.locator('#audio').tap()
+    page.locator('#pause').tap()
+    page.locator('#assist').tap()
+    page.locator('#action').tap()
+    page.reload()
+    page.wait_for_function('document.querySelector("#guide span").textContent === "Du cadoul la brad"')
+    progress = page.evaluate("JSON.parse(localStorage.getItem('bubu-christmas:v2:room'))")
+    assert progress['step'] == 1 and progress['finished'] and progress['secret']
     assert not errors, errors
     print('Wardrobe, badges and diploma OK')
 

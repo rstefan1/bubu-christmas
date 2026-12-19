@@ -1,6 +1,6 @@
 import {ball,box,cylinder,group,gold,light,star,glow} from '../shared/art.js';
-import {task} from './core.js';
-import {red,green,ink,blue,prop,followBack,railway} from './toys.js';
+import {task} from './core.js?v=20261219-3';
+import {red,green,ink,blue,prop,followBack,railway} from './toys.js?v=20261219-3';
 
 export function create(c){
   const tasks=[],bags=[],signs=[];
@@ -57,7 +57,7 @@ export function create(c){
   const loose=glow(connectors[1],0,.44,.47,2.5);
   tasks.push(task([-9,-1],'Găsește piesa de legătură','Ia cupla','⚙'),
     task(joints[1],'Repară legătura care scânteiază','Fixează cupla','⚙',{
-      sites:joints,range:2.45,hideMarker:true,act(i){
+      sites:joints,guideAt:[14,-11],range:2.45,hideMarker:true,act(i){
         if(i!==1){c.say('Aici vagoanele sunt deja legate.');return false}
         c.bell(220,330);c.burst();
       }

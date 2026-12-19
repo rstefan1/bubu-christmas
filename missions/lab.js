@@ -1,6 +1,6 @@
 import {box,ball,line,paint,glow,group} from '../shared/art.js';
-import {prop,blue,ink,cream} from './toys.js';
-import {task} from './core.js';
+import {prop,blue,ink,cream} from './toys.js?v=20261219-3';
+import {task} from './core.js?v=20261219-3';
 
 function postcard({scene=0,sky=0,trim=0}){
   return paint(1024,512,g=>{

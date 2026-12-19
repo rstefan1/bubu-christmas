@@ -1,7 +1,7 @@
 import * as T from '../vendor/three.module.min.js';
 import {box,ball,line,gold,group,glow,light,star,cylinder} from '../shared/art.js';
-import {task} from './core.js';
-import {prop,blue,green,ink,cream,red,wood,bellModel,hoop,followBack} from './toys.js';
+import {task} from './core.js?v=20261219-3';
+import {prop,blue,green,ink,cream,red,wood,bellModel,hoop,followBack} from './toys.js?v=20261219-3';
 
 export function create(c){
   const at=[-24,0],notes=[523,659,784],order=[0,2,1];
@@ -27,7 +27,7 @@ export function create(c){
         c.say('Ascultă și privește încă o dată.',1.4);
         replay=c.time;return false;
       }
-      cue=note;until=c.time+.42;c.bell(notes[note]);
+      replay=-10;cue=note;until=c.time+.42;c.bell(notes[note]);
     }
   })));
   let replay=-10;

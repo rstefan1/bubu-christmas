@@ -1,6 +1,6 @@
 import * as T from '../vendor/three.module.min.js';
 import {group,ball,glow,light,star,detail,paint} from '../shared/art.js';
-import {write,prizes,stars} from '../shared/journal.js';
+import {write,prizes,stars} from '../shared/journal.js?v=20261219-3';
 
 const $=s=>document.querySelector(s);
 const distance=(pos,[x,z])=>Math.hypot(pos.x-x,pos.z-z);
@@ -70,7 +70,9 @@ export function adventure(api,create){
   const optional=()=>save.secret?null:secret;
   const focus=()=>bonus?optional():current()||optional();
   const bonusButton=$('#bonus');
-  bonusButton.onclick=()=>{bonus=!bonus;api.hint(true);age=0;say("",0)};
+  bonusButton.onclick=()=>{
+    bonus=!bonus;api.hint(true);age=0;say('',0);
+  };
   const count=script.names.length;
   const which=()=>script.ends.findIndex(i=>save.step<i);
   const action=$('#action'),panel=$('#choices');
@@ -100,7 +102,7 @@ export function adventure(api,create){
         write(id,save);
         burst();
         bell(523,659,784,1047,784,1047,1319);
-        say('Bravo! Ai câștigat '+prizes[id][1].toLowerCase()+'!',3);
+        say('Bravo! Ai câștigat accesoriul „'+prizes[id][1]+'”!',3);
         api.effect('finish');
         script.finish?.();
         animate(script.duration||4,script.finale||(()=>{}),()=>api.win(stars()));
@@ -173,6 +175,7 @@ export function adventure(api,create){
       say(misses>1?'În pauză poți cere ajutor.':'Urmează săgeata luminoasă!',1.7);
       return;
     }
+    if(t.auto)return;
     if(t.options)choose(t);
     else run(t,site(t));
   }
@@ -251,7 +254,8 @@ export function adventure(api,create){
     const text=clip?'★':'E';
     if(action.textContent!==text)action.textContent=text;
     action.classList.toggle('active',!!near&&!clip);
-    action.setAttribute('aria-label',near?.label||'Interacționează');
+    const label=near?.label||'Interacționează';
+    if(action.getAttribute('aria-label')!==label)action.setAttribute('aria-label',label);
     const guide=$('#guide');
     guide.hidden=!target||!!clip||!!choice||!!near||(!api.hints&&age<12&&misses<2);
     if(!guide.hidden){
@@ -267,6 +271,7 @@ export function adventure(api,create){
     if(clip)return script.prompt?.()||'';
     if(near?.aim)return near.label+' • E când acul e la mijloc';
     if(near?.auto)return near.text;
+    if(near?.sites)return near.text+' • E pentru a încerca';
     if(near)return (api.touch?'Apasă E · ':'E  ·  ')+(near===secret?'Bonus · ':'')+near.label;
     if(t?.at[2] && distance(pos,t.at)<2.7 && pos.y<t.at[2]-.88)
       return (api.touch?'':'Spațiu · ')+(t.tip||'Sari!');
