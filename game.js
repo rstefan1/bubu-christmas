@@ -174,7 +174,10 @@ function startAdventure(){
     win(count){
       won=true;
       const bonus=levels.find(l=>l.id==='village');
-      if(bonus&&count>=5&&selected!==bonus)$('#next').href=playUrl(bonus);
+      if(bonus&&count>=5&&selected!==bonus&&!record('village').finished){
+        $('#next').href=playUrl(bonus);
+        $('#next').textContent='Spre Satul lui Moș Crăciun →';
+      }
       if(!paused)togglePause();
     }
   },create);
@@ -199,7 +202,7 @@ function togglePause(){
   }
   paused=true;
   $('#graphics').hidden=won||!!quest?.locked;
-  $('#next').hidden=!won || !nextLevel || !canEnter(nextLevel.id) && !$('#next').href.includes('village');
+  $('#next').hidden=!won || !nextLevel || !canEnter(nextLevel.id);
   $('#place').textContent=selected.title;
   $('#replay').href=playUrl(selected)+'&replay';
   $('#diploma').hidden=selected.id!=='village'||!save.finished;

@@ -1,0 +1,176 @@
+import * as T from '../vendor/three.module.min.js';
+import {ball,box,cylinder,gold,group,glow,star,light,shadow} from '../shared/art.js';
+import {chimneys} from '../levels/village.js';
+import {present} from '../room/christmas.js';
+import {task,world} from './core.js';
+import {prop,red,green,blue,wood,cream,ink,arc,followBack,fireworks,northernLights} from './toys.js';
+import {helper,reindeer,sleigh} from './north.js';
+
+function piece(p,i,color){
+  if(i===0)cylinder(p,color,0,0,0,.51,.51,.27).rotation.x=Math.PI/2;
+  if(i===1)box(p,color,0,0,0,.88,.88,.24,.04);
+  if(i===2)cylinder(p,color,0,0,0,.71,.71,.25,3).rotation.x=Math.PI/2;
+}
+
+export function create(c){
+  const tasks=[],deer=[],carrots=[],parts=[],gifts=[],benches=[];
+  const ride=sleigh(c.p,[0,20]);
+  const ground=shadow(c.p,0,0,20,7.8,9,.75);
+  helper(c.p,[5,23],true).rotation.y=-.7;
+  for(const [i,at] of [[-18,19],[-26,24]].entries()){
+    const food=[-10-i*7,27];
+    const carrot=prop(c.p,food);
+    cylinder(carrot,0xff6821,0,.69,0,.34,.01,1.42);
+    for(const s of [-1,0,1])ball(carrot,green,.14*s,1.59,0,.11,.44,.12).rotation.z=-s*.52;
+    carrots.push(carrot);
+    const g=reindeer(c.p,at);
+    deer.push(g);
+    tasks.push(task(food,'Caută un morcov pentru renul '+(i+1),'Ia morcovul','🥕'),
+      task(at,'Oferă morcovul renului flămând','Hrănește renul','🥕',{range:3,
+        act(){c.animate(1,t=>g.rotation.x=.4*Math.sin(t*Math.PI))}
+      }));
+  }
+  tasks.push(task([0,24],'Condu renii la sanie','Înhamă renii','🦌',{range:3,act(){c.burst()}}));
+  const sites=[[15,22],[22,22],[29,22]];
+  for(const [i,[x,z]] of sites.entries()){
+    const bench=prop(c.p,[x,z-2.6]);
+    box(bench,wood,0,.77,0,4,.28,2.1);
+    for(const s of [-1,1])box(bench,red,s*1.52,.38,0,.31,.76,1.9);
+    helper(c.p,[x+1.33,z-4.1]);
+    const toy=group(bench,0,.98,0);
+    if(i===0){
+      box(toy,red,0,.77,0,3.15,.88,1.55,.16);
+      box(toy,blue,0,1.52,0,1.69,.75,1.24,.15);
+      piece(group(toy,-.91,.54,.79),0,ink);
+    }else if(i===1){
+      box(toy,green,0,1,0,1.81,1.89,1.35,.17);
+      box(toy,blue,0,2.54,0,1.62,1.14,1.36,.19);
+      for(const s of [-1,1])ball(toy,cream,s*.39,2.6,.68,.17);
+    }else{
+      box(toy,0xeb993c,0,.33,0,2.64,.52,1.41,.2);
+      cylinder(toy,wood,0,1.39,0,.07,.07,2.17);
+    }
+    const socket=group(toy,...[[.91,.54,.79],[0,1,.76],[.55,1.59,.18]][i]);
+    piece(socket,i,ink);
+    const cap=group(socket,0,0,.12);
+    piece(cap,i,gold);
+    benches.push({toy,cap});
+    const gift=present(c.p,[blue,red,green][i]);
+    gifts.push(gift);
+  }
+  for(const [j,i] of [2,0,1].entries()){
+    const at=[[11,30],[27,33],[19,28]][j];
+    const part=prop(c.p,[...at,1]);
+    piece(part,i,gold);
+    parts.push(part);
+    tasks.push(task(at,'Găsește piesa aurie din atelier','Ia piesa','🧩'),
+      task(sites[i],'Potrivește piesa cu forma lipsă de pe o jucărie','Montează piesa','🧩',{
+        sites,guideAt:sites[1],range:2.65,hideMarker:true,
+        act(n){
+          if(i!==n){c.say('Privește locul întunecat de pe jucărie.');return false}
+          const {toy,cap}=benches[i];cap.visible=true;
+          const start=world([sites[i][0],19.4,1]);
+          c.animate(3,t=>{
+            toy.rotation.y=t*6.28;
+            toy.scale.setScalar(Math.max(0,1-t*2.35));
+            gifts[i].visible=t>.37;
+            arc(gifts[i],start,world([i-1,21.29,1.12]),Math.max(0,(t-.4)/.6),6);
+          },c.burst);
+        }
+      }));
+  }
+  const sky=northernLights(c.p),sparks=fireworks(c.p);
+  const houses=chimneys.map(([x,z])=>{
+    const beacon=group(c.p,x,15,z);
+    star(beacon,light(0xffdb64),0,0,0,.96);
+    glow(beacon,0,0,.24,7);
+    const shine=group(c.p,x,4.42,z+4.91);
+    for(const s of [-1,1]){
+      box(shine,light(0xffca61),s*3.76,0,0,2.36,3.1,.12);
+      glow(shine,s*3.76,0,.22,7);
+    }
+    return {beacon,shine};
+  });
+  const targets=chimneys.map(([x,z])=>[x,z+4.7]);
+  let airborne=false,side=0,flyingTo=0,dropping=false;
+  const cruise=(i,t,axis,dt)=>{
+    airborne=true;flyingTo=i;
+    const [x,z]=i?targets[i-1]:[0,20];
+    const [tx,tz]=targets[i];
+    side=T.MathUtils.clamp(side+axis.x*dt*6,-4,4);
+    const ease=t*t*(3-2*t);
+    ride.position.set(x+(tx-x)*ease+side*Math.sin(t*Math.PI),
+      19*(i?1:Math.min(1,t*2.3))+.36*Math.sin(10*t),z+(tz-z)*ease);
+    c.player.rotation.y=Math.PI;
+  };
+  tasks.push(task([0,24],'Întoarce-te la sania Moșului','Pornește în zbor','🛷',{range:4,act(){
+    c.say('Stânga și dreapta • Zboară spre stea!',3);
+    c.animate(7,(t,axis,dt)=>cruise(0,t,axis,dt));
+  }}));
+  chimneys.forEach((at,i)=>tasks.push(task(targets[i],'Coșul luminos '+(i+1)+'/3','Lasă cadoul în coș','🎁',{
+    range:5,hideMarker:true,act(){
+      dropping=true;
+      const start=gifts[i].position.clone();
+      c.animate(i===2?2:8,(t,axis,dt)=>{
+        const f=t*(i===2?1:4);
+        arc(gifts[i],start,world([...at,13.43]),Math.min(1,f),2.6);
+        if(f>=1){
+          if(dropping){c.bell(784,1047);dropping=false}
+          gifts[i].visible=false;
+          if(i<2)cruise(i+1,(f-1)/3,axis,dt);
+        }
+      },()=>{
+        if(i===2){airborne=false;c.place(0,24);ride.position.set(0,.03,20)}
+      });
+    }
+  })));
+  const loaded=[1,2,0];
+  return {tasks,names:['Renii Moșului','Atelierul de jucării','Zborul de Ajun'],ends:[5,11,15],duration:6,
+    update(dt){
+      ground.visible=!airborne;
+      if(c.step>=12&&c.step<15&&!airborne)cruise(c.step-12,1,{x:0},0);
+      if(airborne){
+        c.pos.copy(ride.position);c.pos.y+=1.09;
+      }
+      deer.forEach((g,i)=>{
+        const food=carrots[i];
+        food.visible=c.step<=1+2*i;
+        if(c.step===1+2*i)followBack(food,c.player);
+        if(c.step>=5){
+          g.position.copy(ride.position);
+          g.position.z-=5.9;g.position.x+=i?1.44:-1.44;g.rotation.y=Math.PI;
+        }else if(c.step>=2+2*i){
+          const dx=c.pos.x+(i?1.5:-1.5)-g.position.x,dz=c.pos.z+3.1-g.position.z;
+          g.rotation.y=Math.atan2(dx,dz);
+          g.position.x+=dx*dt*2;g.position.z+=dz*dt*2;
+        }
+      });
+      parts.forEach((part,j)=>{
+        part.visible=c.step<=5+2*j||c.step===6+2*j&&!c.busy;
+        if(c.step===6+2*j){followBack(part,c.player,1.57);part.rotation.y=c.yaw}
+      });
+      benches.forEach(({toy,cap},i)=>{
+        const mounted=6+2*loaded[i];
+        toy.visible=c.step<=mounted;
+        if(!c.busy)cap.visible=false;
+        if(!(c.step===mounted&&c.busy)&&!(c.step===12+i&&c.busy)){
+          gifts[i].visible=c.step>mounted&&c.step<=12+i;
+          gifts[i].position.copy(ride.position);gifts[i].position.x+=i-1;
+          gifts[i].position.y+=1.09;gifts[i].position.z+=1.26;
+        }
+        houses[i].beacon.visible=airborne&&flyingTo===i;
+        houses[i].beacon.rotation.y=c.time;
+        houses[i].shine.visible=c.step>12+i||airborne&&flyingTo>i;
+      });
+      sky.visible=c.step===15||airborne;
+      sky.rotation.y=.19*Math.sin(c.time*.4);
+      sparks(c.step===15&&c.busy?c.time:null);
+    },
+    view(){
+      if(airborne)return [[c.pos.x,26,c.pos.z+9],[c.pos.x,17,c.pos.z-4],true];
+      if(c.busy&&c.step===15)return [[3,7,33],[0,14,-3]];
+      if(c.busy&&c.step>=6)return [[20,9,36],[16,2,17]];
+    },
+    driving:()=>airborne
+  };
+}

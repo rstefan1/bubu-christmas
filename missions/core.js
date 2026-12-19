@@ -273,7 +273,7 @@ export function adventure(api,create){
     return '';
   }
   return {update,ui,interact,help,closeChoices,
-    get choosing(){return !!choice},get locked(){return !!choice||!!clip},
+    get choosing(){return !!choice},get locked(){return !!choice||!!clip||!!script.driving?.()},
     get task(){return current()},get secret(){return optional()},
     get view(){return choice?.view || script.view?.()},
     get objective(){return focus()?.text||'Ai terminat toate misiunile!'}};
