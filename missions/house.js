@@ -7,11 +7,11 @@ export function create(c){
   const at=[-24,0],notes=[523,659,784],order=[0,2,1];
   const labels=['1 • roșu','2 • verde','3 • albastru'];
   const bells=[red,green,blue].map((color,i)=>{
-    const g=bellModel(c.p,[-26+i*2,-1],color);
+    const g=bellModel(c.p,[-27+i*3,0],color);
     for(let j=0;j<=i;j++)ball(g,cream,(j-i*.5)*.24,.57,.6,.095);
     return glow(g,0,.7,.5,3.8,color,.95);
   });
-  const view=[[-24,2.4,5],[-24,1,0]];
+  const view=[[-24,3.8,9],[-24,1,0]];
   let cue=-1,last=-1,until=0;
   const tasks=[task(at,'Ascultă clopoțeii','Arată-mi ordinea','🔔',{act(){
     c.animate(3,t=>{
@@ -19,12 +19,18 @@ export function create(c){
       if(i!==last){last=i;cue=order[i];c.bell(notes[cue]);c.say(labels[cue],.95)}
     },()=>cue=-1);
   }})];
-  order.forEach((note,i)=>tasks.push(task(at,'Repetă melodia','Sună clopoțelul '+(i+1),'🔔',{
-    options:labels,question:'Repetă 1 → 3 → 2  •  Acum '+labels[note],view,act(n){
-      if(n!==note&&!c.assisted){c.say('Încearcă '+labels[note],1.4);return false}
-      cue=note;until=c.time+.8;c.bell(notes[note]);
+  const sites=[[-27,0],[-24,0],[-21,0]];
+  order.forEach((note,i)=>tasks.push(task(sites[note],'Repetă melodia pe clopoței ('+(i+1)+'/3)','Sună clopoțelul','🔔',{
+    sites,range:1.55,hideMarker:true,guideAt:at,tip:'Mergi la clopoțelul luminat.',
+    act(n){
+      if(n!==note){
+        c.say('Ascultă și privește încă o dată.',1.4);
+        replay=c.time;return false;
+      }
+      cue=note;until=c.time+.42;c.bell(notes[note]);
     }
   })));
+  let replay=-10;
   const key=prop(c.p,[31,-4,1]);
   hoop(key,[0,0],.46,gold).rotation.x=Math.PI/2;
   box(key,gold,.99,0,0,1.26,.2,.17);
@@ -46,7 +52,22 @@ export function create(c){
   }
   const lamp=new T.PointLight(0xffba57,0,28);
   jewels.add(lamp);lamp.position.y=3;
-  tasks.push(task([28,9.5],'Caută lada bunicilor','Deschide lada','🔑'));
+  tasks.push(task([28,9.5],'Caută lada bunicilor','Deschide lada','🔑',{act(){c.animate(2,t=>lid.rotation.x=1.28*t)}}));
+  const windows=[ [33,4],[0,-9],[-26,11] ];
+  const lanterns=windows.map(([x,z],i)=>{
+    const g=prop(c.p,[x,z]);
+    box(g,wood,0,.17,0,1.42,.34,1.42);
+    cylinder(g,cream,0,.81,0,.32,.37,1.22);
+    for(const s of [-1,1])box(g,wood,s*.61,.95,0,.092,1.9,.26);
+    cylinder(g,red,0,2.16,0,.18,1.17,.73,4).rotation.y=.785;
+    const flame=group(g,0,1.48,0);
+    ball(flame,light(0xffcd6b),0,0,0,.16,.28,.16);
+    glow(flame,0,0,.12,3);
+    const bulb=new T.PointLight(0xff9632,12,8);flame.add(bulb);
+    tasks.push(task([x,z],['Aprinde felinarul din camera mare','Du lumina prin tindă','Luminează camera bunicilor'][i],
+      'Aprinde felinarul','🕯',{act(){c.burst()}}));
+    return flame;
+  });
   const clock=prop(c.p,[-31,-8]);
   box(clock,wood,0,2,0,2.61,4,1.42);
   for(const s of [-1,1])box(clock,red,.81*s,4.24,0,2.1,.21,1.78).rotation.z=-s*.51;
@@ -56,25 +77,32 @@ export function create(c){
   ball(bird,blue,0,0,0,.41);
   ball(bird,gold,0,-.08,.41,.13,.11,.21);
   for(const s of [-1,1])ball(bird,ink,.17*s,.12,.35,.06);
-  const secret=task([-31,-8],'Caută ceasul din lemn','Cheamă cucul','🐦',{
+  const secret=task([-31,-8],'Cheamă cucul din ceas','Cheamă cucul','🐦',{
     badge:'Cucul din ceas',act(){
       c.bell(880,659,880,659);
       c.animate(2,t=>bird.position.z=.42+1.24*Math.abs(Math.sin(t*6.28)));
     }
   });
-  return {tasks,names:['Clopoțeii colindători','Cheia fermecată'],ends:[4,7],secret,
+  return {tasks,names:['Clopoțeii colindători','Cheia fermecată','Lumina de Ajun'],ends:[4,7,10],secret,
     update(){
       if(c.step>0&&c.time>until)cue=-1;
-      bells.forEach((g,i)=>g.visible=i===cue||cue<0&&c.step>0&&c.step<4&&order[c.step-1]===i);
+      const repeat=c.time-replay;
+      if(c.step>0&&c.step<4&&repeat<2.4){
+        const note=order[Math.floor(repeat/.8)];
+        if(last!==note){last=note;c.bell(notes[note])}
+        cue=note;
+      }
+      bells.forEach((g,i)=>g.visible=cue===i||c.step>0&&c.step<4&&(c.assisted||c.age>11)&&order[c.step-1]===i);
+      lanterns.forEach((g,i)=>g.visible=c.step>=8+i);
       key.visible=c.step>=4&&c.step<7;
       if(c.step===6)followBack(key,c.player);
       else key.rotation.y=c.time;
       trail.visible=c.step===4||c.step===5;
-      jewels.visible=c.step===7;
+      jewels.visible=c.step>=7;
       if(jewels.visible){lamp.intensity=92;if(!c.busy)lid.rotation.x=1.28}
     },
     finish(){c.bell(659,659,659,659,659,659,659,784,523,587,659)},
-    finale(t){lid.rotation.x=Math.min(1,t*2)*1.28},
-    view:()=>c.busy&&c.step===0?view:c.busy&&c.step===7?[[26,8,2],[28,4,14]]:null
+
+    view:()=>c.busy&&c.step===0?view:c.busy&&c.step===6?[[26,8,2],[28,4,14]]:null
   };
 }

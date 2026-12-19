@@ -71,7 +71,7 @@ export function buildRoom(scene,[map]){
     box(well,wood,s*2,8.16,0,5.14,.33,7.8).rotation.z=-s*.55;
   }
   cylinder(well,wood,0,6.23,0,.49,.49,7).rotation.z=Math.PI/2;
-  for(const [x,z,h] of [[-21,0,16],[20,-10,20],[13,17,14],[-9,19,12]])
+  for(const [x,z,h] of [[-21,0,16],[20,-10,20],[6,20,14],[-9,19,12]])
     fir(p,x,z,h,solid);
   return finish();
 }

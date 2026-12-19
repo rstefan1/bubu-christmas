@@ -1,8 +1,8 @@
 import * as T from '../vendor/three.module.min.js';
-import {box,glow,group,light,mat,star,cloth} from '../shared/art.js';
+import {group,mesh,batch,cylinder,box,glow,light,mat,star,cloth} from '../shared/art.js';
 import {present} from '../room/christmas.js';
 import {task} from './core.js';
-import {animal,blue,green,railway,red,prop,followBack,hoop} from './toys.js';
+import {animal,blue,green,railway,red,prop,followBack} from './toys.js';
 
 export function create(c){
   const {p,player,room}=c;
@@ -15,7 +15,7 @@ export function create(c){
   }
   const toy=animal(p,[8.25,8],'bear');
   toy.rotation.y=-1.52;
-  const secret=task([6.7,8],'Privește sub pat','Salută ursulețul','🧸',{
+  const secret=task([6.7,8],'Salută ursulețul de sub pat','Salută ursulețul','🧸',{
     badge:'Prietenul de sub pat',act:()=>{c.animate(1,t=>{toy.position.x=8.25-2.5*t;toy.position.y=Math.sin(t*Math.PI)})}
   });
   const plush=mat(0xbd4248,cloth);
@@ -30,11 +30,30 @@ export function create(c){
   ])tasks.push(task(at,text,text,'⬆️',{auto:true,tip:text,range:1.95}));
   tasks.push(task([-5.7,1.75,4],'Urcă pe perna roșie','Ia steaua','⭐',{tip:'Sari pe perna roșie!'}),
     task([x,z],'Întoarce-te la brad','Pune steaua în vârf','⭐',{range:4.88,reach:3.85}));
-  const train=railway(p,[0,0]);
-  const rail=hoop(p,[x,z],4.37,0x765033);
+  const cars=[0,1,2].map(i=>railway(p,[0,0],i));
+  const rail=group(p,x,.105,z);
+  for(const r of [3.79,4.71])mesh(rail,0x705048,new T.TorusGeometry(r,.052,6,56)).rotation.x=Math.PI/2;
+  for(let i=0;i<36;i++){
+    const tie=group(rail);
+    tie.rotation.y=i*Math.PI/18;
+    box(tie,0x673420,0,-.046,4.25,.25,.082,1.31);
+  }
+  batch(rail);
+  const battery=group(p,-14,.45,10);
+  cylinder(battery,blue,0,0,0,.39,.39,1.65).rotation.z=Math.PI/2;
+  cylinder(battery,0xffa231,.7,0,0,.4,.4,.42).rotation.z=Math.PI/2;
+  cylinder(battery,0xdddddd,.94,0,0,.19,.19,.12).rotation.z=Math.PI/2;
+  box(battery,0xffffff,.48,0,.39,.32,.067,.041);
+  box(battery,0xffffff,.48,0,.39,.066,.32,.041);
+  tasks.push(task([-14,10],'Trenulețul nu pornește. Caută bateria!','Ia bateria','🔋'),
+    task([x,z+4.25],'Găsește locomotiva','Pune bateria','🚂'),
+    task([x+4.25,z],'Cuplăm vagonul albastru','Leagă vagonul','🚃',{act(){c.bell(330,523)}}),
+    task([x-4.25,z],'Leagă ultimul vagon','Închide cupla','🚃',{act(){c.bell(440,659)}}),
+    task([x,z+4.25],'Totul e gata de plecare!','Pornește trenul','🚂'));
+  let launch=0;
   const shine=new T.PointLight(0xffb042,0,12);
   p.add(shine);shine.position.set(x,5,z+2);
-  return {tasks,names:['Cadourile pierdute','Steaua buclucașă'],ends:[6,10],secret,
+  return {tasks,names:['Cadourile pierdute','Steaua buclucașă','Micul mecanic'],ends:[6,10,15],secret,
     update(){
       for(let i=0;i<3;i++){
         const g=gifts[i];
@@ -49,14 +68,20 @@ export function create(c){
       if(c.step>=10)top.position.set(x,9.5,z);
       if(c.step===9)followBack(top,player,1.88);
       const done=c.step>=10;
-      train.visible=rail.visible=done;
+      cars.forEach(g=>g.visible=done);
+      rail.visible=done;
+      battery.visible=done&&c.step<12;
+      if(c.step===11)followBack(battery,player,1.37);
       shine.intensity=done?33:0;
       if(done){
-        const a=-c.time*.82;
-        train.position.set(x+4.37*Math.sin(a),.12,z+4.37*Math.cos(a));
-        train.rotation.y=a+Math.PI/2;
+        cars.forEach((g,i)=>{
+          const a=(c.step===15?-(c.time-launch)*.91:0)+(i&&c.step<12+i?(i===1?1:-1)*Math.PI/2:.424*i);
+          g.position.set(x+4.25*Math.sin(a),.13,z+4.25*Math.cos(a));
+          g.rotation.y=a+Math.PI/2;
+        });
       }
     },
-    view:()=>c.step===10&&c.busy?[[x-7,5,z+14],[x,4,z]]:null
+    finish(){launch=c.time;c.bell(784,784,1047)},
+    view:()=>c.step===15&&c.busy?[[x-7,5,z+14],[x,4,z]]:null
   };
 }

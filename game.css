@@ -133,3 +133,5 @@ dialog a{display:block;color:var(--gold);padding:12px 0 0;text-underline-offset:
 @media(max-width:670px) and (orientation:landscape){
  #guide{top:68px;left:51%}
 }
+#aim{pointer-events:none;position:fixed;left:50%;transform:translateX(-50%);width:min(54vw,270px);top:35%;height:17px;border-radius:20px;border:2px solid white;background:linear-gradient(to right,#a73225 23%,#1a884f 23% 77%,#a73225 77%);box-shadow:0 2px 6px #0007}
+#aim i{position:absolute;height:29px;top:-8px;width:7px;background:#ffe096;border:1px solid #562d11;border-radius:4px;transform:translateX(-50%)}

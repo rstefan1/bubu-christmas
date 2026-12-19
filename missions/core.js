@@ -111,6 +111,11 @@ export function adventure(api,create){
     write(id,save);
   }
   function run(t,value){
+    if(t.aim&&!assist&&Math.abs(Math.sin(age*2))>.57){
+      if(++misses>=2)assist=true;
+      say(assist?'Încercăm împreună! Apasă E.':'Aproape! Apasă E când ajunge la mijloc.',1.8);
+      return;
+    }
     const ok=t.act?.(value);
     if(ok===false){
       misses++;
@@ -176,7 +181,7 @@ export function adventure(api,create){
     assist=true;
     api.hint(true);
     if(t.help)t.help();
-    else if(!close(t)){
+    else if(!close(t)||t.sites&&distance(pos,t.at)>(t.range||2.12)){
       const [x,z]=t.at;
       const candidates=[...Array.from({length:16},(_,i)=>[x+(t.reach||1.24)*Math.sin(i*Math.PI/8),z+(t.reach||1.24)*Math.cos(i*Math.PI/8)]),[x,z]];
       const target=candidates.find(([a,b])=>Math.abs(a)<room.width/2-1 && Math.abs(b)<room.depth/2-1 &&
@@ -231,6 +236,9 @@ export function adventure(api,create){
       if(bonusButton.textContent!==label)bonusButton.textContent=label;
       bonusButton.classList.toggle('selected',bonus||!t);
     }
+    const meter=$('#aim');
+    meter.hidden=!near?.aim||!!clip||!!choice;
+    if(!meter.hidden)meter.firstElementChild.style.left=(50+(assist?0:47*Math.sin(age*2)))+'%';
     const idx=which();
     const title=idx<0?'Planșă terminată':script.names[idx];
     if(lastTitle!==title){
@@ -255,6 +263,7 @@ export function adventure(api,create){
     $('#assist').hidden=!target||!!clip||!!choice;
     if(choice)return '';
     if(clip)return script.prompt?.()||'';
+    if(near?.aim)return near.label+' • E când acul e la mijloc';
     if(near?.auto)return near.text;
     if(near)return (api.touch?'Apasă E · ':'E  ·  ')+(near===secret?'Bonus · ':'')+near.label;
     if(t?.at[2] && distance(pos,t.at)<2.7 && pos.y<t.at[2]-.88)

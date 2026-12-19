@@ -41,10 +41,11 @@ export function animal(p,at,type){
   return g;
 }
 
-export function railway(p,at){
+export function railway(p,at,single){
   const g=prop(p,at);
   for(let i=0;i<3;i++){
-    const car=group(g,0,0,i*1.72);
+    if(single!==undefined&&i!==single)continue;
+    const car=group(g,0,0,single===undefined?i*1.72:0);
     box(car,red,0,.28,0,.95,.18,1.62);
     box(car,[green,blue,0xee902d][i],0,.63,0,.82,.59,1.4,.09);
     for(const s of [-1,1]){

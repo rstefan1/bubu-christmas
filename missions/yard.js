@@ -34,41 +34,54 @@ export function create(c){
     ['nose','Alege morcovul',['Mic','Lung']],
     ['scarf','Alege fularul',['Roșu','Verde','Albastru']],
     ['hat','Alege pălăria',['Neagră','Albastră','Roșie']]
-  ])tasks.push(task(center,'Îmbracă omul de zăpadă',text,'⛄',{range:3.7,question:text,options,view,
+  ])tasks.push(task(center,'Îmbracă omul de zăpadă',text,'⛄',{range:3.7,reach:3.2,question:text,options,view,
     act(i){
       c.data[key]=i;
       if(key==='hat')c.animate(3,t=>man.rotation.z=.16*Math.sin(t*19));
     }
   }));
-  const slope=prop(c.p,[16,6.34]);
-  const height=z=>.22+(z+6)*.16;
-  const ramp=box(slope,snow,0,height(6)-2.15,0,9,4.23,24.3);
-  ramp.rotation.x=-Math.atan(.16);
+  const shovel=prop(c.p,[-12,10]);
+  box(shovel,red,0,.58,0,1.35,1.02,.16,.08);
+  cylinder(shovel,wood,0,1.73,0,.077,.08,1.62);
+  box(shovel,green,0,2.6,0,.69,.19,.15);
+  tasks.push(task([-12,10],'Caută lopata de lângă fântână','Ia lopata','❄'));
+  const snowdrifts=[[-1,11],[4,15],[9,18]].map(([x,z],i)=>{
+    const snowbank=group(c.p,x,0,z);
+    for(const s of [-1,0,1])ball(snowbank,snow,s*.81,.18,s*.22,1.35,1.57-.4*Math.abs(s),1.26);
+    tasks.push(task([x,z],'Deschide drumul spre sanie • '+(i+1)+'/3','Dă zăpada la o parte','❄',{
+      range:3,act(){c.animate(1.6,t=>{
+        shovel.position.set(x,1,1.43+z);
+        shovel.rotation.x=-1.24+.56*Math.sin(16*t);
+        snowbank.scale.y=1-t;
+      },c.burst)}
+    }));
+    return snowbank;
+  });
   const ride=group(c.p);
   sled(ride,()=>{},0,0);
   batch(ride);ride.rotation.y=Math.PI/2;
-  const gates=[1.25,-1.2,.9,-1].map((x,i)=>{
+  const gates=[1.9,-1.8,1.9,-1.8].map((x,i)=>{
     const z=12-i*5;
     for(const s of [-1,1]){
-      const pole=prop(c.p,[16+x+2*s,z,height(z)]);
+      const pole=prop(c.p,[16+x+2*s,z]);
       cylinder(pole,wood,0,1,0,.052,.061,2.4);
       box(pole,s>0?blue:red,.39*s,1.95,0,.8,.54,.06);
     }
-    const token=group(c.p,16+x,height(z)+1.2,z);
+    const token=group(c.p,16+x,1.2,z);
     star(token,light(0xffc336),0,0,0,.55);
     return token;
   });
   let driving=false,points=0;
-  tasks.push(task([15,19.5],'Urcă pe sanie','Pornește la vale','🛷',{act(){
+  tasks.push(task([16,17],'Apropie-te de sanie','Pornește sania','🛷',{range:4.6,reach:4.15,act(){
     driving=true;
     c.say('Stânga și dreapta • Prinde steluțele!',3);
     c.animate(8,(f,axis,dt)=>{
       const z=17-23*(.5*f+.5*f*f);
-      ride.position.z=z;ride.position.y=height(z);
+      ride.position.z=z;
       ride.position.x=T.MathUtils.clamp(ride.position.x+axis.x*dt*5,13,19);
       c.pos.copy(ride.position);c.pos.y+=1.46;c.player.rotation.y=Math.PI;
       gates.forEach(g=>{
-        if(g.visible&&Math.abs(g.position.z-z)<.8&&Math.abs(g.position.x-c.pos.x)<1.65){
+        if(g.visible&&Math.abs(g.position.z-z)<.8&&Math.abs(g.position.x-c.pos.x)<1.55){
           g.visible=false;points++;c.bell(880,1109);c.burst();
         }
       });
@@ -80,21 +93,19 @@ export function create(c){
     ball(angel,0xa6c2dd,.41*s,.02,.87,.61,.06,.72);
   }
   ball(angel,0xa6c2dd,0,.03,-.83,.5,.06,.52);
-  const secret=task([-4,15],'Caută zăpada pufoasă','Fă un îngeraș','❄️',{
+  const secret=task([-4,15],'Fă un îngeraș în zăpada de lângă poartă','Fă un îngeraș','❄️',{
     badge:'Aripi de zăpadă',act(){
       c.place(-4,15);
       c.animate(1.7,t=>{c.player.rotation.x=-1.52*Math.sin(Math.PI*t);angel.scale.x=.8+.23*Math.cos(17*t)});
     }
   });
   let level;
-  return {tasks,names:['Omul de zăpadă','La săniuș'],ends:[9,10],secret,
+  return {tasks,names:['Omul de zăpadă','Drum prin zăpadă','La săniuș'],ends:[9,13,14],secret,
     update(){
       if(level!==c.level){
         level=c.level;
-        for(let i=0;i<100;i++){
-          const z=-6+i*.24;
-          level.obstacles.push({x:16,z,w:4.5,d:.12,h:height(z)});
-        }
+        level.obstacles.push({x:-7,z:-3.5,w:1.55,d:1.55,h:6});
+        level.obstacles.push({x:16,z:17,w:1.35,d:3.2,h:1.46});
       }
       balls.forEach((g,i)=>{
         if(c.step>i*2+1){
@@ -109,6 +120,11 @@ export function create(c){
         }
       });
       previous.copy(c.pos);
+      shovel.visible=c.step>=9&&c.step<13;
+      if(c.step>9&&!c.busy){
+        shovel.rotation.x=0;shovel.position.copy(c.pos);shovel.position.x+=1;
+      }
+      snowdrifts.forEach((g,i)=>g.visible=c.step<=10+i);
       face.visible=c.step>=6;nose.visible=c.step>=7;
       nose.scale.y=c.data.nose?1.33:.74;
       scarf.visible=c.step>=8;hat.visible=c.step>=9||c.step===8&&c.busy;
@@ -116,8 +132,8 @@ export function create(c){
       tail.material.color.copy(band.material.color);
       brim.material.color.setHex([ink,blue,red][c.data.hat||0]);
       crown.material.color.copy(brim.material.color);
-      if(!driving)ride.position.set(16,height(17),17);
-      angel.visible=c.save.secret||c.busy&&!driving;
+      if(!driving)ride.position.set(16,.025,17);
+      angel.visible=c.save.secret||c.busy&&c.pos.x===-4;
     },
     view:()=>driving?[[c.pos.x, c.pos.y+3.4,c.pos.z+6],[c.pos.x,c.pos.y-.38,c.pos.z-3],true]:
       c.busy&&c.step===8?view:null,

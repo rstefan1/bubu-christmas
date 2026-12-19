@@ -1,4 +1,4 @@
-import {box,ball,line,paint,glow} from '../shared/art.js';
+import {box,ball,line,paint,glow,group} from '../shared/art.js';
 import {prop,blue,ink,cream} from './toys.js';
 import {task} from './core.js';
 
@@ -35,13 +35,30 @@ export function create(c){
   box(disk,ink,0,.66,0,1.47,1.35,.17);
   box(disk,cream,0,.43,.09,1,.66,.03);
   box(disk,0xabccee,0,1.12,.09,.8,.44,.04);
-  const secret=task([-16,11],'Caută în sertarul albastru','Deschide sertarul','💾',{
+  const secret=task([-16,11],'Deschide sertarul albastru','Deschide sertarul','💾',{
     badge:'Discheta fermecată',act(){c.animate(1,t=>disk.position.y=1+1.6*t)}
   });
   const view=[[-3,13,-8],[-3,13,-27],true];
   const tasks=[task(at,'Prinde mouse-ul când se oprește','Prinde mouse-ul','🖱️',{range:2.7,
     act(){c.burst();c.bell(1047,1319)}
   })];
+  const pads=[[-5,9],[5,4],[-5,-4],[2,-13]];
+  const buttons=pads.map(([x,z],i)=>{
+    const g=prop(c.p,[x,z]);
+    box(g,ink,0,.24,0,2.32,.48,2.31,.16);
+    box(g,blue,0,.54,0,1.99,.23,1.98,.11);
+    for(let k=0;k<=i;k++)ball(g,cream,(k-i/2)*.37,.68,0,.127);
+    const led=glow(g,0,.73,0,3.46,0x66ff9e);
+    return {g,led};
+  });
+  const wire=group(c.p);
+  for(let i=1;i<pads.length;i++){
+    const [x,z]=pads[i-1],[u,v]=pads[i];
+    line(wire,ink,[[x,.12,z],[(x+u)/2,.12,(z+v)/2],[u,.12,v]],.074);
+  }
+  pads.forEach((at,i)=>tasks.push(task([...at,.65],'Sari pe tasta '+(i+1)+' pentru a trimite felicitarea',
+    'Sari pe tastă','⬆',{auto:true,range:1.5,help(){c.place(...at)}})));
+  let level;
   const cards=[];
   for(const [key,text,options] of [
     ['scene','Alege desenul',['🎄 Brad','☃️ Om de zăpadă','⭐ Stea']],
@@ -52,8 +69,14 @@ export function create(c){
   }));
   const path=[[-3,10],[4,10],[4,0],[-4,0],[-4,-11],[-16,-12],[-17,-2],[-17,9]];
   let index=0,wait=1.6;
-  return {tasks,names:['Mouse-ul fermecat','Felicitarea'],ends:[1,4],secret,
+  return {tasks,names:['Mouse-ul fermecat','Felicitarea','Tastele uriașe'],ends:[1,4,8],secret,
     update(dt){
+      if(c.step>=4&&level!==c.level){
+        level=c.level;
+        for(const [x,z] of pads)level.obstacles.push({x,z,w:1.16,d:1.16,h:.65});
+      }
+      wire.visible=c.step>=4;
+      buttons.forEach(({g,led},i)=>{g.visible=c.step>=4;led.visible=c.step>4+i});
       disk.visible=c.save.secret||c.busy;
       mouse.visible=c.step===0;
       if(mouse.visible){
@@ -70,9 +93,9 @@ export function create(c){
       }else{
         if(!cards.length)cards.push(postcard(c.data));
         c.level.board.map=cards.at(-1);
-        if(c.step===4)c.level.screen.map=c.level.board.map;
+        if(c.step===8)c.level.screen.map=c.level.board.map;
       }
     },
-    view:()=>c.busy&&c.step===4&&c.age===0?[[0,11,15],[0,11,-14]]:null
+    view:()=>c.busy&&c.step===8&&c.age===0?[[0,11,15],[0,11,-14]]:null
   };
 }

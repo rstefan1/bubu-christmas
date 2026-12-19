@@ -30,6 +30,16 @@ export function create(c){
     }));
   }
   batch(stream);
+  const wisps=[[-6,2],[-13,-5],[-10,-11],[-3,-16],[4,-13]];
+  const lights=wisps.map(([x,z],i)=>{
+    const g=group(c.p,x,1.4,z);
+    ball(g,light(0x61ffd7),0,0,0,.22);
+    glow(g,0,0,.11,3.86,0x68ffcf);
+    tasks.push(task([x,z],'Urmează licuriciul printre brazi','Atinge lumina','✨',{
+      auto:true,range:2.26,hideMarker:true
+    }));
+    return g;
+  });
   tasks.push(task([0,-4],'Caută singurul brad împodobit','Cheamă prietenii','🎄',{range:3}));
   const owl=prop(c.p,[24,-8,1.42]);
   ball(owl,wood,0,1.14,0,.86,1.12,.8);
@@ -40,7 +50,7 @@ export function create(c){
   }
   ball(owl,0xffad33,0,1,.98,.12,.19,.15);
   const shine=glow(owl,0,1,1.14,4);
-  const secret=task([24,-8],'Caută bufnița pe buturugă','Trezește bufnița','🦉',{
+  const secret=task([24,-8],'Trezește bufnița de pe buturugă','Trezește bufnița','🦉',{
     range:3.75,reach:3.2,badge:'Raza bufniței',act(){
       c.bell(392,294,392,294);
       c.animate(1.7,t=>owl.rotation.y=.85*Math.sin(t*12));
@@ -48,7 +58,7 @@ export function create(c){
   });
   const sky=northernLights(c.p);
   let level,falls=0;
-  return {tasks,names:['Iepurașul rătăcit','Pârâul înghețat'],ends:[3,7],secret,
+  return {tasks,names:['Iepurașul rătăcit','Pârâul înghețat','Dansul licuricilor'],ends:[3,6,12],secret,
     update(dt){
       if(level!==c.level){
         level=c.level;
@@ -62,7 +72,15 @@ export function create(c){
           else{c.place(...(rocks[c.step-4]||[0,18]));c.say('Mai încearcă o săritură!')}
         }
       }
-      shine.visible=c.save.secret||c.busy&&c.step<7;
+      lights.forEach((g,i)=>{
+        const lit=c.step>6+i;
+        g.visible=lit||c.step===6+i;
+        if(lit){
+          const a=c.time+i*1.257;
+          g.position.set(Math.sin(a)*3.3,4+Math.sin(2*a)*1.5,-8+3.3*Math.cos(a));
+        }else g.position.y=1.41+.36*Math.sin(4*c.time);
+      });
+      shine.visible=c.save.secret||c.busy&&c.step<12;
       paw.visible=c.step<2;
       if(c.step===2){
         bunny.position.x+=(x+1-bunny.position.x)*dt*3;
@@ -70,12 +88,12 @@ export function create(c){
         bunny.rotation.y=Math.atan2(x-bunny.position.x,z-bunny.position.z);
         bunny.position.y=.12+.41*Math.abs(Math.sin(c.time*6));
       }else if(c.step>=3){
-        const z=c.step===7?-4.6:22;
+        const z=c.step===12?-4.6:22;
         bunny.position.set(0,.08,z+.63);bunny.rotation.y=0;
         parents.forEach(g=>g.position.z=z);
       }
-      sky.visible=c.step===7;sky.rotation.y=.18*Math.sin(c.time*.7);
+      sky.visible=c.step===12;sky.rotation.y=.18*Math.sin(c.time*.7);
     },
-    view:()=>c.busy&&c.step===7?[[0,3,12],[0,8,-9]]:null
+    view:()=>c.busy&&c.step===12?[[0,3,12],[0,8,-9]]:null
   };
 }

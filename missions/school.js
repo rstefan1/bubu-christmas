@@ -21,7 +21,7 @@ export function create(c){
     }
     const target=world(basket?[-9,-4.59,7.3]:[i?5:-5,23,1.3]);
     tasks.push(task(at,basket?'Aruncă la coș '+(i-1)+'/2':'Dă un gol '+(i+1)+'/2',
-      basket?'Aruncă la coș':'Șutează',basket?'🏀':'⚽',{act(){
+      basket?'Aruncă la coș':'Șutează',basket?'🏀':'⚽',{aim:true,act(){
         shot=i;
         c.animate(1.65,t=>{
           arc(g,world(at),target,t,basket?5.8:1.6);
@@ -29,6 +29,23 @@ export function create(c){
         },()=>{shot=-1;c.say(basket?'Coș!':'Gooool!',1);c.burst()});
       }}));
   }
+  // The torch changes hands at each relay gate.
+  const torch=prop(c.p,[-19,7]);
+  cylinder(torch,blue,0,.81,0,.13,.09,1.56);
+  cylinder(torch,gold,0,1.55,0,.39,.11,.44);
+  const flame=ball(torch,light(0xff9b16),0,1.99,0,.26,.42,.25);
+  tasks.push(task([-19,7],'Caută torța lângă teren','Ridică torța','🔥'));
+  const flags=[[-21,0],[-15,-10],[-3,-11],[10,-3]].map(([x,z],i)=>{
+    const g=group(c.p,x,0,z);
+    for(const s of [-1,1]){
+      cylinder(g,blue,2.4*s,2,0,.07,.07,4);
+      box(g,i%2?red:green,2.95*s,3.54,0,1.2,.84,.09);
+    }
+    const lights=group(g);
+    for(let n=-2;n<=2;n++)star(lights,light(0xffe98a),n,3.6,0,.32);
+    tasks.push(task([x,z],'Treci cu torța printre steaguri • '+(i+1)+'/4','Treci printre steaguri','🔥',{auto:true,range:2.33}));
+    return lights;
+  });
   for(const [i,at] of [[2,5],[9,9],[14,4],[19,0]].entries()){
     const g=prop(c.p,at);
     for(const s of [-1,1]){
@@ -59,14 +76,20 @@ export function create(c){
     g.fillText('Vacanță frumoasă!',384,89);
   }),16,7.5,-15,12,2);
   const bell=bellModel(c.p,[-11,-16],gold);
-  const secret=task([-11,-16],'Caută clopoțelul școlii','Sună de vacanță','🔔',{
+  const secret=task([-11,-16],'Sună clopoțelul de lângă școală','Sună de vacanță','🔔',{
     badge:'Clopoțelul vacanței',act(){c.bell(880,659,880,659);c.animate(1,t=>bell.rotation.z=.45*Math.sin(t*19))}
   });
   let level;
-  return {tasks,names:['Goluri și coșuri','Cursa de vacanță'],ends:[4,tasks.length],secret,
+  return {tasks,names:['Goluri și coșuri','Ștafeta cu torța','Cursa de vacanță'],ends:[4,9,tasks.length],secret,
     update(){
       if(level!==c.level){level=c.level;level.obstacles.push(...obstacles)}
       balls.forEach((g,i)=>g.visible=c.step<=i);
+      torch.visible=c.step>=4&&c.step<9;
+      if(c.step>4){
+        torch.position.set(.84,0,.07).applyQuaternion(c.player.quaternion).add(c.pos);
+        flame.scale.y=.39+.09*Math.sin(c.time*9);
+      }
+      flags.forEach((g,i)=>g.visible=c.step>5+i);
       banner.visible=c.step===tasks.length;
       medal.rotation.y=c.time;
     },

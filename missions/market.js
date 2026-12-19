@@ -13,7 +13,7 @@ export function create(c){
     cylinder(g,wood,0,1.4,0,.12,.17,2.8);
     for(let k=0;k<4;k++)cylinder(g,k%2?cream:[red,green,blue][i],0,3.3,k*.11,1.48-k*.36,1.48-k*.36,.16).rotation.x=Math.PI/2;
     hoop(c.p,[x,z],1.45,0xf9b636);
-    tasks.push(task([x,z],'Intră în cercul '+(i+1),'Aruncă bulgărele','❄️',{act(){
+    tasks.push(task([x,z],'Intră în cercul '+(i+1),'Aruncă bulgărele','❄️',{aim:true,act(){
       throwing=i;
       const start=c.pos.clone();start.y=1.38;
       c.animate(1.3,t=>{
@@ -29,9 +29,29 @@ export function create(c){
   const balloon=prop(c.p,[-21,-19,11]);
   ball(balloon,red,0,2,0,1.1,1.47,1.1);
   line(balloon,cream,[[0,.61,0],[.4,-.54,0],[0,-1.7,0]],.04);
-  const secret=task([-21,-17],'Privește deasupra căsuței','Eliberează balonul','🎈',{
+  const secret=task([-21,-17],'Eliberează balonul deasupra tarabei de turtă dulce','Eliberează balonul','🎈',{
     badge:'Balonul roșu',act(){c.animate(3,t=>balloon.position.y=11+t*16)}
   });
+  const stalls=[[-21,-16],[0,-17],[21,-16],[18,16],[-19,16]];
+  const ribbon=group(c.p);
+  const recipe=[3,0,4];
+  for(const [i,n] of recipe.entries()){
+    const item=['ceai cald','turtă dulce','cozonac'][i];
+    tasks.push(task(stalls[n],'Caută la tarabe '+item,'Ridică bunătățile','🎁',{
+      hideMarker:true,sites:stalls,guideAt:[0,0],range:4.2,tip:'Citește firmele căsuțelor.',
+      act(j){
+        if(n!==j){c.say('Încearcă altă tarabă. Caută '+item+'!',2);return false}
+        c.burst();
+      }
+    }));
+  }
+  box(ribbon,wood,0,.31,0,1.74,.61,1.28,.14);
+  line(ribbon,wood,[[-.82,.33,0],[0,1.68,0],[.82,.33,0]],.088);
+  cylinder(ribbon,red,-.4,.87,0,.3,.22,.61);
+  ball(ribbon,0xe29b45,.41,.76,0,.33,.31,.52);
+  tasks.push(task([0,17],'Du coșul la masa de sărbătoare','Așază coșul','🎁'));
+  box(c.p,wood,0,1.41,19,6,.26,2.31);
+  for(const x of [-2.46,2.46])box(c.p,green,x,.66,19,.32,1.35,2);
   let riding=false,angle=0;
   const lights=fireworks(c.p);
   tasks.push(task([20,-14],'Caută rotița aurie','Ia rotița','⚙️'),
@@ -48,21 +68,24 @@ export function create(c){
         },()=>{riding=false;c.place(-10.6,-2)});
       }
     }));
-  return {tasks,names:['Țintele de la târg','Caruselul'],ends:[3,6],secret,
+  return {tasks,names:['Țintele de la târg','Masa de sărbători','Caruselul'],ends:[3,7,10],secret,
     update(){
-      c.level.ride.rotation.y=riding?angle:c.step===6?c.time*.32:0;
+      c.level.ride.rotation.y=riding?angle:c.step===10?c.time*.32:0;
+      ribbon.visible=c.step>3;
+      if(c.step>=7)ribbon.position.set(0,1.55,19);
+      else followBack(ribbon,c.player);
       snowball.visible=throwing>=0;
       targets.forEach((g,i)=>{if(throwing!==i)g.rotation.x=c.step>i?-1.56:0});
-      if(c.step===4)followBack(wheel,c.player);
-      else if(c.step>4){wheel.position.set(-10.6,.68,-3.48);wheel.rotation.z=c.time}
+      if(c.step===8)followBack(wheel,c.player);
+      else if(c.step>8){wheel.position.set(-10.6,.68,-3.48);wheel.rotation.z=c.time}
       else wheel.rotation.y=c.time;
       balloon.visible=!c.save.secret;
-      lights(c.step===6&&c.busy?c.time:null);
+      lights(c.step===10&&c.busy?c.time:null);
     },
     view(){
       if(riding)return [[c.pos.x+5*Math.sin(angle+.5),6,c.pos.z+5*Math.cos(angle+.5)],c.pos.toArray(),true];
       if(throwing>=0)return [[c.pos.x,4,c.pos.z+5],[c.pos.x,2,0]];
-      if(c.busy&&c.step===6)return [[0,5,21],[0,12,-10]];
+      if(c.busy&&c.step===10)return [[0,5,21],[0,12,-10]];
       if(c.busy)return [[-19,10,-4],[-21,16,-19]];
     }
   };
