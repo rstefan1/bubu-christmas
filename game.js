@@ -1,3 +1,4 @@
+import {soundscape} from './shared/soundscape.js';
 import {equip} from './shared/accessories.js';
 import {read,write,record,prizes,canEnter,outfit} from './shared/journal.js';
 import {adventure} from './missions/core.js';
@@ -81,7 +82,9 @@ scene.add(fill);
 const contact=shadow(scene,0,0,0,2.4,3.8,.93);
 let time=0,paused=false,won=false,hints=true;
 let yaw=0,tilt=room.tilt??0,vertical=0,grounded=true,notice='',expiry=0;
-let sound=read('sound',true),audio;
+let sound=read('sound',true);
+const audio=soundscape(selected.id);
+const {bell}=audio;
 $('#audio use').setAttribute('href',sound?'#sound':'#muted');
 const touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
 document.body.classList.toggle('touch',touch);
@@ -157,23 +160,7 @@ function resize(){
 onresize=resize;
 
 function unlock(){
-  if(!sound||!window.AudioContext)return;
-  audio??=new AudioContext();
-  if(audio.state==='suspended')audio.resume();
-}
-function bell(...notes){
-  if(!audio||!sound)return;
-  notes.forEach((f,i)=>{
-    const start=audio.currentTime+i*.13;
-    const oscillator=audio.createOscillator(),gain=audio.createGain();
-    oscillator.frequency.value=f;
-    gain.gain.setValueAtTime(.0001,start);
-    gain.gain.exponentialRampToValueAtTime(.095,start+.015);
-    gain.gain.exponentialRampToValueAtTime(.0001,start+.71);
-    oscillator.connect(gain).connect(audio.destination);
-    oscillator.start(start);
-    oscillator.stop(start+.75);
-  });
+  audio.enable(sound&&!paused);
 }
 let cameraDistance=Infinity;
 function place(x,z){
@@ -187,7 +174,7 @@ function startAdventure(){
   place(...room.start);
   player.rotation.y=-.45;
   quest=adventure({
-    id:selected.id,scene,room,pos,player,bell,save,touch,say:announce,place,surface,
+    id:selected.id,scene,room,pos,player,bell,effect:audio.event,save,touch,say:announce,place,surface,
     clear:clearInput,hint, resume:togglePause,
     get yaw(){return yaw},get level(){return level},get grounded(){return grounded},
     get hints(){return hints},
@@ -219,9 +206,11 @@ function togglePause(){
     won=false;
     monitor.reset();
     paused=false;
+    unlock();
     return;
   }
   paused=true;
+  audio.enable(false);
   $('#graphics').hidden=won||!!quest?.locked;
   $('#next').hidden=!won || !nextLevel || !canEnter(nextLevel.id);
   $('#place').textContent=selected.title;
@@ -436,7 +425,9 @@ renderer.setAnimationLoop(now=>{
     for(let left=dt;left>0;left-=1/90)move(Math.min(left,1/90));
   }else bubu.animate(time,0,false);
   level.animate(time);
-  quest.update(dt,axes());
+  const axis=axes();
+  quest.update(dt,axis);
+  audio.update(time,save.step,!quest.locked&&grounded&&(axis.x||axis.z),quest.locked);
   contact.visible=!quest.locked;
   follow(dt);
   updateUI();

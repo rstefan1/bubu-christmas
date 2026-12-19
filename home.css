@@ -119,3 +119,9 @@ dialog .start{font-size:18px;background:#ffcf74;color:#142f50;padding:12px 35px}
  .skip{position:absolute;right:6px;top:6px}
  dialog p{margin:8px auto;font-size:15px}
 }
+.status small{display:block;color:#a6f5dc;margin-top:3px;font-size:12px}
+.all-stars h1{color:#ffe197;text-shadow:0 0 18px #ffa72b99}
+.all-stars header::before,.all-stars header::after{content:'✦  ✶  ✧  ✶  ✦';display:block;color:#ffdf76;font-size:22px}
+@media(prefers-reduced-motion:no-preference){
+ .all-stars header::before,.all-stars header::after{animation:drift 2s ease-in-out infinite alternate}
+}

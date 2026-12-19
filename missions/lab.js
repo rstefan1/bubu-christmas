@@ -13,9 +13,49 @@ function postcard({scene=0,sky=0,trim=0}){
     g.textAlign='center';
     g.font='bold 65px sans-serif';g.fillStyle='#ffe2a1';
     g.fillText('Crăciun fericit!',512,99);
-    for(const x of [180,512,844]){
-      g.font='205px sans-serif';
-      g.fillText(x===512?['🎄','☃️','⭐'][scene]:['🎁','❄️','🔔'][trim],x,357);
+    function circle(x,y,r,color){
+      g.fillStyle=color;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();
+    }
+    function star(x,y,r){
+      g.fillStyle='#ffcb55';g.beginPath();
+      for(let j=0;j<10;j++){
+        const a=j*Math.PI/5,d=j%2?r*.41:r;
+        g.lineTo(x+d*Math.sin(a),y-d*Math.cos(a));
+      }
+      g.fill();
+    }
+    if(scene===0){
+      g.fillStyle='#964632';g.fillRect(491,329,42,62);
+      for(let i=2;i>=0;i--){
+        const r=73+i*25,y=134+i*57;
+        g.fillStyle=['#56c990','#229d76','#0c7752'][i];
+        g.beginPath();g.moveTo(512,y);g.lineTo(512-r,y+115);g.lineTo(512+r,y+115);g.fill();
+        for(const s of [-1,1])circle(512+s*r*.47,y+89,12,s>0?'#ffd678':'#d52938');
+      }
+      star(512,149,31);
+    }else if(scene===1){
+      circle(512,310,88,'#e1f4ff');circle(512,194,61,'white');
+      for(const s of [-1,1])circle(512+22*s,185,7,'#162340');
+      circle(512,207,11,'#ff8521');
+      g.fillStyle='#d93238';g.fillRect(445,234,134,25);
+      g.fillStyle='#161e2d';g.fillRect(443,139,138,13);g.fillRect(466,100,92,42);
+    }else star(512,255,140);
+    for(const x of [193,831]){
+      if(trim===0){
+        g.fillStyle='#d73236';g.fillRect(x-76,202,152,146);
+        g.fillStyle='#fecb58';g.fillRect(x-12,202,24,146);g.fillRect(x-76,231,152,26);
+        for(const s of [-1,1])circle(x+23*s,185,24,'#fecb58');
+      }else if(trim===1){
+        g.save();g.translate(x,267);g.fillStyle='white';
+        for(let i=0;i<6;i++){
+          g.rotate(Math.PI/3);g.fillRect(-6,0,12,95);g.fillRect(-24,60,48,9);
+        }
+        g.restore();
+      }else{
+        circle(x,332,22,'#ffa240');circle(x,179,17,'#ffe493');
+        circle(x,246,61,'#ffcc42');g.fillStyle='#ffcc42';
+        g.fillRect(x-61,244,122,75);g.fillRect(x-77,308,154,21);
+      }
     }
     g.font='italic 46px serif';g.fillStyle='white';g.fillText('Cu drag, Bubu',512,474);
   });
@@ -61,9 +101,9 @@ export function create(c){
   let level;
   const cards=[];
   for(const [key,text,options] of [
-    ['scene','Alege desenul',['🎄 Brad','☃️ Om de zăpadă','⭐ Stea']],
+    ['scene','Alege desenul',['Brad','Om de zăpadă','Stea']],
     ['sky','Alege cerul',['Albastru','Mov','Verde']],
-    ['trim','Adaugă podoabe',['🎁 Cadouri','❄ Fulgi','🔔 Clopoței']]
+    ['trim','Adaugă podoabe',['Cadouri','Fulgi','Clopoței']]
   ])tasks.push(task([-3,-13.6],'Mergi la catedră',text,'🎨',{question:text,options,view,
     act(i){c.data[key]=i;cards.push(postcard(c.data))}
   }));
@@ -96,6 +136,6 @@ export function create(c){
         if(c.step===8)c.level.screen.map=c.level.board.map;
       }
     },
-    view:()=>c.busy&&c.step===8&&c.age===0?[[0,11,15],[0,11,-14]]:null
+    view:()=>c.busy&&c.step===8?[[0,11,15],[0,11,-14]]:null
   };
 }

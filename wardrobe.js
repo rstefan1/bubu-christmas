@@ -42,11 +42,11 @@ function update(){
   render();
 }
 for(const {id,title} of levels){
-  const [slot,name,icon]=prizes[id];
+  const [slot,name]=prizes[id];
   const b=document.createElement('button');
   b.disabled=!record(id).finished;
   b.id=id;b.dataset.slot=slot;
-  b.innerHTML=icon+' '+name+'<small>'+(b.disabled?'🔒 ':'✓ ')+title+'</small>';
+  b.innerHTML=name+'<small>'+(b.disabled?'Din planșa ':'✓ ')+title+'</small>';
   b.onclick=()=>{
     if(selected[slot]===id)delete selected[slot];
     else selected[slot]=id;

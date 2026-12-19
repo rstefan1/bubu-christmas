@@ -83,7 +83,8 @@ export function adventure(api,create){
   }
   function complete(t){
     if(t===secret){
-      save.secret=true;bonus=false;
+      save.secret=true;bonus=false;api.effect('bonus');
+      save.badge=secret.badge;
       say('Insignă secretă • '+secret.badge,3.8);
       bell(784,1047,1319);
       burst();
@@ -100,6 +101,7 @@ export function adventure(api,create){
         burst();
         bell(523,659,784,1047,784,1047,1319);
         say('Bravo! Ai câștigat '+prizes[id][1].toLowerCase()+'!',3);
+        api.effect('finish');
         script.finish?.();
         animate(script.duration||4,script.finale||(()=>{}),()=>api.win(stars()));
       }else if(before!==which()){
@@ -162,7 +164,7 @@ export function adventure(api,create){
     if(close(current()))return current();
   }
   function interact(){
-    if(clip){script.action?.();return}
+    if(clip)return;
     if(choice)return;
     const t=available();
     if(!t){
@@ -246,7 +248,7 @@ export function adventure(api,create){
       $('#progress').innerHTML=Array.from({length:count},(_,i)=>'<i class="'+(idx<0||i<idx?'done':i===idx?'active':'')+'"></i>').join('');
       lastTitle=title;
     }
-    const text=clip?(script.actionLabel?.()||'★'):(near?.auto?'↑':'E');
+    const text=clip?'★':'E';
     if(action.textContent!==text)action.textContent=text;
     action.classList.toggle('active',!!near&&!clip);
     action.setAttribute('aria-label',near?.label||'Interacționează');

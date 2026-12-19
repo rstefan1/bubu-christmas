@@ -1,4 +1,4 @@
-import {read,write,record,stars,secrets,canEnter,prizes} from './shared/journal.js';
+import {read,write,record,stars,secrets,canEnter} from './shared/journal.js';
 const release=new URL(import.meta.url).search;
 const {levels,playUrl}=await import('./levels/catalog.js'+release);
 const $=s=>document.querySelector(s);
@@ -24,10 +24,11 @@ const cards=levels.map((level,i)=>{
 function refresh(){
   const count=stars(),found=secrets();
   const sound=read('sound',true);
-  $('#sound').textContent=sound?'🔊 Sunet':'🔇 Sunet';
+  $('#sound').textContent=sound?'Sunet pornit':'Sunet oprit';
   $('#sound').setAttribute('aria-pressed',String(sound));
-  $('#collection').textContent='⭐ '+count+'/9  ·  🏅 '+found+'/9  ·  '+
+  $('#collection').textContent='★ '+count+'/9 steluțe  ·  '+found+'/9 insigne  ·  '+
     (found===9?'Marele explorator':count===9?'Ai adunat toate steluțele!':count>=5?'Drumul spre Moșul e deschis!':'Cu 5 steluțe ajungi la Moșul');
+  document.body.classList.toggle('all-stars',count===9);
   $('#diploma').hidden=!record('village').finished;
   for(const {link,level} of cards){
     const {id}=level;
@@ -35,10 +36,15 @@ function refresh(){
     if(locked)link.removeAttribute('href');
     else link.href=playUrl(level);
     link.classList.toggle('locked',locked);
-    link.querySelector('.progress').textContent=locked?'🔒 '+count+'/5':
-      (saved.finished?prizes[id][2]+(id==='village'?'':' ⭐'):'')+(saved.secret?' 🏅':'');
+    link.querySelector('.progress').textContent=locked?'★ '+count+'/5':
+      (saved.finished?(id==='village'?'Coroană':'★'):'')+(saved.secret?' ✓ Bonus':'');
     link.querySelector('.status').textContent=locked?'Ai nevoie de 5 steluțe':
       saved.objective?'Continuă • '+saved.objective:saved.finished?'Explorează din nou':id==='village'?'Spre atelierul Moșului':'';
+    if(saved.badge){
+      const badge=document.createElement('small');
+      badge.textContent='✦ '+saved.badge;
+      link.querySelector('.status').append(badge);
+    }
   }
 }
 $('#sound').onclick=()=>{write('sound',!read('sound',true));refresh()};

@@ -18,6 +18,7 @@ export function record(id){
     data:data.data && typeof data.data==='object'?data.data:{},
     finished:!!data.finished, secret:!!data.secret,
     objective:typeof data.objective==="string"?data.objective:"",
+    badge:typeof data.badge==='string'?data.badge:'',
     position:data.position
   };
 }
