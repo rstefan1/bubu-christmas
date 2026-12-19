@@ -35,7 +35,7 @@ export function create(c){
   line(balloon,cream,[[0,.61,0],[.4,-.54,0],[0,-1.7,0]],.04);
   const gate=task([-21,-17],'Găsește balonul de la turta dulce','Zboară cu balonul','★');
   const stalls=[[-21,-16],[0,-17],[21,-16],[18,16],[-19,16]];
-  const ribbon=group(c.p);
+  const shoppingStart=tasks.length;
   const recipe=[3,0,4];
   for(const [i,n] of recipe.entries()){
     const item=['ceai cald','turtă dulce','cozonac'][i];
@@ -47,11 +47,8 @@ export function create(c){
       }
     }));
   }
-  box(ribbon,wood,0,.31,0,1.74,.61,1.28,.14);
-  line(ribbon,wood,[[-.82,.33,0],[0,1.68,0],[.82,.33,0]],.088);
-  cylinder(ribbon,red,-.4,.87,0,.3,.22,.61);
-  ball(ribbon,0xe29b45,.41,.76,0,.33,.31,.52);
-  tasks.push(task([0,17],'Du coșul la masa de sărbătoare','Așază coșul','🎁'));
+  const delivery=tasks.length;
+  tasks.push(task([0,17],'Du tava la masa de sărbătoare','Așază tava','🎁'));
   box(c.p,wood,0,1.41,19,6,.26,2.31);
   for(const x of [-2.46,2.46])box(c.p,green,x,.66,19,.32,1.35,2);
   let riding=false,angle=0;
@@ -74,9 +71,18 @@ export function create(c){
   return {tasks,names:['Țintele de la târg','Masa de sărbători','Caruselul'],ends:[3,7,10],gate,
     update(){
       c.level.ride.rotation.y=c.choosing?-(c.data.saddle||0)*Math.PI/3:riding?angle:c.step===10?c.time*.32:0;
-      ribbon.visible=c.step>3;
-      if(c.step>=7)ribbon.position.set(0,1.55,19);
-      else followBack(ribbon,c.player);
+      const {tray,items,steam}=c.level.serving;
+      tray.visible=c.step>=shoppingStart;
+      items.forEach((item,i)=>item.visible=c.step>shoppingStart+i);
+      steam.rotation.y=.4*Math.sin(c.time*2);
+      steam.scale.y=1+.14*Math.sin(c.time*3);
+      if(c.step>delivery){
+        tray.position.set(0,1.54,19);
+        tray.rotation.y=0;
+      }else if(tray.visible){
+        tray.position.set(0,1.11,-.59).applyQuaternion(c.player.quaternion).add(c.pos);
+        tray.rotation.y=c.player.rotation.y;
+      }
       snowball.visible=throwing>=0;
       targets.forEach((g,i)=>{if(throwing!==i)g.rotation.x=c.step>i?-1.56:0});
       if(c.step===8)followBack(wheel,c.player);

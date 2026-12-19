@@ -1,3 +1,4 @@
+import {marketTray} from './market-tray.js?v=20261219-8';
 import {pony} from '../shared/animals.js?v=20261219-6';
 import * as T from '../vendor/three.module.min.js';
 import {ball,batch,box,cylinder,group,glow,gold,light,line,mat,mesh,shadow,star} from '../shared/art.js?v=20261219-6';
@@ -115,5 +116,5 @@ export function buildRoom(scene,[map]){
   }
   const ride=carousel(scene,p,solid);
   const level=finish();
-  return {...level,ride};
+  return {...level,ride,serving:marketTray(scene,wood)};
 }

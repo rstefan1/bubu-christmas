@@ -69,6 +69,16 @@ window.testLevel=async function(){
   let steps=0;
   while(quest.task&&steps++<45){
     const before=save.step,t=quest.task;
+    if(selected.id==='market'&&before<=7){
+      const {tray,items}=level.serving;
+      const correctItems=()=>items.every((item,i)=>item.visible===(before>3+i));
+      check(tray.visible===(before>=3)&&correctItems(),'wrong tray contents');
+      if(before>=3&&before<6){
+        place(0,-17);tick();interact();tick();
+        check(save.step===before&&correctItems(),'wrong stall added food');
+      }
+      if(before===7)check(tray.position.z===19,'tray missing from table');
+    }
     if(quest.atFinale){
       check(!save.finished&&!save.finalCleared,'premature award');
       approach();interact();
