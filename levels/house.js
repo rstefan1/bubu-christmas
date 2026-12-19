@@ -157,7 +157,6 @@ export function buildRoom(scene,[map]){
     solid(x,-10,8.5,3.33,1.45);
   }
   box(p,blue,28,2.16,13.8,12,4.32,4.95,.23);
-  box(p,wood,28,4.58,13.8,12.54,.59,5.22,.19);
   for(let i=0;i<5;i++)box(p,textile,23.5+i*2.26,2,11.29,1.84,3.44,.14);
   solid(28,13.8,12.5,5.23,4.88);
   return finish(flicker);

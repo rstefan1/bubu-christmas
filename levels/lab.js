@@ -32,11 +32,11 @@ function display(board){
       c.fillStyle='#ffcb59';c.font='bold 43px sans-serif';
       c.fillText('01    /    INFORMATICĂ',55,87);
       c.fillStyle='white';c.font='bold 77px sans-serif';
-      c.fillText('Codul lui Bubu',53,192);
+      c.fillText('Felicitarea lui Bubu',53,192);
       c.font='bold 40px monospace';
-      c.fillStyle='#6bffdf';c.fillText('repetă de 6 ori',194,287);
-      c.fillStyle='#ffffff';c.fillText('  caută un cadou',194,354);
-      c.fillText('  du-l la brad',194,418);
+      c.fillStyle='#6bffdf';c.fillText('Un șoricel magic',194,287);
+      c.fillStyle='#ffffff';c.fillText('  a scăpat printre',194,354);
+      c.fillText('  calculatoare!',194,418);
     }else{
       c.fillStyle='#94eaff';c.font='bold 122px monospace';c.fillText('</>',81,239);
       for(let i=0;i<5;i++){
@@ -103,7 +103,7 @@ export function buildRoom(scene,[map]){
   const [front,left,back,right]=walls(p,room,0xd4e7ef,0x297487,0x0e4662);
   for(const x of [-18,-5,8,21])windowPane(left,x,10,9,10);
   box(front,ink,-3,13.4,.48,23.4,11.86,.62,.22);
-  print(front,display(true),-3,13.4,.815,22.58,11.23);
+  const board=print(front,display(true),-3,13.4,.815,22.58,11.23);
   garland(front,-3,19.5,.87,23);
   for(const x of [-22,17]){
     box(front,blue,x,5,.9,6.5,10,1.8);
@@ -125,5 +125,5 @@ export function buildRoom(scene,[map]){
       mesh(panel,screen,screenPlane,i*9,11,.36).scale.set(1.25,1.44,1);
     }
   }
-  return finish();
+  return {...finish(),screen,board:board.material};
 }
