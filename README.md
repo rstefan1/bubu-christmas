@@ -22,7 +22,7 @@ back to the homepage. A victory also offers the next level when available.
 | Camera de Crăciun | [Room](./play.html?level=room) | Books |
 | Laboratorul de informatică | [Lab](./play.html?level=lab) | Cable box |
 | Bucătăria | [Kitchen](./play.html?level=kitchen) | Biscuit tin |
-| Casa din Bucovina | [House](./play.html?level=house) | Bench in the second room |
+| Casa bunicilor | [House](./play.html?level=house) | Bench in the second room |
 | Curtea înzăpezită | [Yard](./play.html?level=yard) | Sled |
 | Pădurea fermecată | [Forest](./play.html?level=forest) | Tree stump |
 
