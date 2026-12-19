@@ -4,7 +4,7 @@ import {garland} from '../room/christmas.js?v=20261219-4';
 import {stage,print,walls,windowPane,tiledFloor,platform} from './scene.js';
 
 export const room={
-  width:58,depth:56,start:[0,16],tree:[7.4,-10],maps:['oak'],
+  width:58,depth:56,start:[0,16],tree:[7.4,-10],treeHeight:1.75,maps:['oak'],
   fog:0x587dab,density:.011,cameraCeiling:6.42,
 };
 

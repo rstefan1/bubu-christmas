@@ -21,7 +21,7 @@ export function adventure(api,create){
   p.add(caption);
   let captionText;
   function showCaption(t){
-    const text=t.name||t.label;
+    const text=t.instruction?.()||t.name||t.label;
     if(captionText!==text){
       captionText=text;
       const ctx=captionMap.image.getContext('2d');
@@ -178,7 +178,7 @@ export function adventure(api,create){
       return;
     }
     if(t===gate){api.enterFinale(finishLevel);return}
-    if(t.auto)return;
+    if(t.auto||t.onLand)return;
     if(t.options)choose(t);
     else run(t,site(t));
   }
@@ -249,7 +249,8 @@ export function adventure(api,create){
     }
     const text=clip?'★':'E';
     if(action.textContent!==text)action.textContent=text;
-    action.classList.toggle('active',!!near&&!clip);
+    action.classList.toggle('active',!!near&&!clip&&!near.onLand);
+    $('#leap').classList.toggle('ready',!!t?.onLand&&!clip);
     const label=near?.label||'Interacționează';
     if(action.getAttribute('aria-label')!==label)action.setAttribute('aria-label',label);
     const guide=$('#guide');
@@ -266,6 +267,7 @@ export function adventure(api,create){
     if(choice)return '';
     if(clip)return script.prompt?.()||'';
     if(near?.aim)return near.label+' • E când acul e la mijloc';
+    if(near?.onLand)return (api.touch?'↑':'Spațiu')+' · '+near.instruction();
     if(near?.auto)return near.text;
     if(near?.sites)return near.text+' • E pentru a încerca';
     if(near)return (api.touch?'Apasă E · ':'E  ·  ')+near.label;
@@ -275,6 +277,10 @@ export function adventure(api,create){
     return '';
   }
   return {update,ui,interact,help,closeChoices,
+    land(){
+      const t=available();
+      if(!clip&&!choice&&t?.onLand&&Math.abs(pos.y-t.at[2])<.05&&t.onLand())complete();
+    },
     get props(){return p.children.filter(o=>o!==marker&&o!==trail&&o!==caption&&!o.isLight)},
     get choosing(){return !!choice},get locked(){return !!choice||!!clip||!!script.driving?.()},
     get task(){return current()},get atFinale(){return !!gate&&current()===gate},

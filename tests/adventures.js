@@ -66,6 +66,15 @@ window.testLevel=async function(){
     if(selected.id==='room'&&before>=6&&before<=8||
        selected.id==='forest'&&before>=3&&before<=5){
       jumpTo(...t.at);
+    }else if(t.onLand){
+      quest.help();interact();tick();
+      check(save.step===before,'key activated without jumping');
+      for(let j=0;j<before-3;j++){
+        check(save.step===before,'key advanced too early');
+        jump();
+        for(let i=0;i<90;i++)move(1/90);
+        tick();
+      }
     }else if(selected.id==='station'&&before===1){
       place(8,-11.8);interact();tick();
       check(!quest.locked&&save.step===before,'wrong wagon accepted');

@@ -31,6 +31,7 @@ kbd{font:800 13px system-ui;color:#302336;background:#fff2cf;padding:3px 7px;bor
 .touch footer{display:none}
 #touch button{width:64px;height:64px;background:#1a2037c4}
 #touch #leap{margin-left:auto;margin-right:12px}
+#leap.ready{background:#127260;border-color:#94ffe5;box-shadow:0 0 16px #59ffd1}
 #leap svg{width:32px;height:32px}
 #touch #action{align-self:flex-start;width:75px;height:75px}
 #touch #action.active{background:#9e342b}

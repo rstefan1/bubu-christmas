@@ -88,8 +88,9 @@ export function stage(scene,room){
   }
   function finish(animate=()=>{}){
     const [x,z]=room.tree;
-    tree(p,x,z);
-    solid(x,z,5.1,5.1,10);
+    const height=room.treeHeight??1;
+    tree(p,x,z).scale.y=height;
+    solid(x,z,5.1,5.1,10*height);
     const cover=visibility(p);
     batchGlows(p,cover);
     batch(p,cover);

@@ -1,4 +1,5 @@
-import {box,ball,line,paint,glow,group,star,light} from '../shared/art.js';
+import * as T from '../vendor/three.module.min.js';
+import {mesh,mat,shadow,batch,cylinder,box,ball,line,paint,glow,group,star,light} from '../shared/art.js';
 import {prop,blue,ink,cream} from './toys.js?v=20261219-4';
 import {task} from './core.js?v=20261219-4';
 
@@ -61,11 +62,71 @@ function postcard({scene=0,sky=0,trim=0}){
   });
 }
 
+function computerMouse(mouse){
+  const shell=mat(0xeaf0ff,null,.31),black=mat(0x161b2c,null,.14),led=light(0x3deaff);
+  // A rounded palm rest that slopes down towards two independent buttons.
+  function shellPart(from,to,side,material){
+    const geometry=new T.PlaneGeometry(1,1,16,16);
+    const points=geometry.attributes.position;
+    for(let i=0;i<points.count;i++){
+      const z=from+(to-from)*(.5-points.getY(i));
+      const a=(points.getX(i)+.5)*Math.PI/2;
+      const r=Math.pow(Math.max(.001,1-z**4),.38);
+      points.setXYZ(i,side*(.018+r*(.79+.065*z)*Math.sin(a)),
+        .24+r*(.54+.185*z)*Math.cos(a),z*1.24);
+    }
+    geometry.computeVertexNormals();
+    material.side=T.DoubleSide;
+    mesh(mouse,material,geometry);
+  }
+  for(const s of [-1,1]){
+    shellPart(-1,-.04,s,shell);
+    shellPart(-.012,1,s,shell);
+  }
+  for(const [material,y,h,size] of [[black,.111,.19,.99],[led,.223,.036,1]]){
+    const base=cylinder(mouse,material,0,y,0,1,.97,h,48);
+    const points=base.geometry.attributes.position;
+    for(let i=0;i<points.count;i++){
+      const z=points.getZ(i);
+      points.setXYZ(i,points.getX(i)*(.81+.065*z)*size*Math.pow(1+z*z,.46),points.getY(i),z*1.24);
+    }
+    base.geometry.computeVertexNormals();
+  }
+  box(mouse,black,0,.68,-.46,.24,.14,.67,.07);
+  cylinder(mouse,black,0,.736,-.47,.208,.208,.165,24).rotation.z=Math.PI/2;
+  for(let i=-5;i<=5;i++){
+    const a=i*.26;
+    box(mouse,0x596378,0,.736+.208*Math.cos(a),-.47+.208*Math.sin(a),.154,.02,.031).rotation.x=a;
+  }
+  box(mouse,led,0,.764,.51,.28,.041,.087).rotation.x=.24;
+  line(mouse,black,[[0,.17,-1],[0,.12,-1.62],[.55,.07,-2.16],[.73,.075,-2.72],[.48,.08,-3.18]],.044,30);
+  const usb=group(mouse,.45,.09,-3.21);
+  usb.rotation.y=.55;
+  box(usb,black,0,0,0,.31,.173,.4,.05);
+  box(usb,0xc0c9d2,0,0,-.31,.24,.107,.24);
+  batch(mouse);
+  shadow(mouse,0,0,0,3.8,5,.64);
+}
+
+function keycap(p,at,count){
+  const g=prop(p,at);
+  const lamp=light(0x67efff);
+  box(g,ink,0,.14,0,3.16,.28,3.16,.13);
+  box(g,lamp,0,.3,0,3.06,.12,3.06,.06);
+  box(g,blue,0,.45,0,2.91,.37,2.91,.18);
+  const face=paint(256,256,ctx=>{
+    ctx.fillStyle='#153868';ctx.fillRect(0,0,256,256);
+    ctx.strokeStyle='#91ceff';ctx.lineWidth=7;ctx.strokeRect(4,4,248,248);
+    ctx.fillStyle='#fff5cf';ctx.font='bold 160px sans-serif';ctx.textAlign='center';
+    ctx.fillText(String(count),128,182);
+  });
+  mesh(g,new T.MeshBasicMaterial({map:face}),new T.PlaneGeometry(2.57,2.57),0,.64,0).rotation.x=-Math.PI/2;
+  return {g,lamp};
+}
+
 export function create(c){
-  const at=[-3,10],mouse=prop(c.p,at);
-  ball(mouse,cream,0,.37,0,.67,.41,.88);
-  box(mouse,ink,0,.74,.3,.16,.17,.44,.05);
-  line(mouse,ink,[[0,.15,-.68],[.5,.15,-1.3],[0,.09,-2]],.06);
+  const at=[-5,11],mouse=prop(c.p,at);
+  computerMouse(mouse);
   glow(mouse,0,.6,-.6,1.3,0x68dfff);
   const drawer=prop(c.p,[-16,11]);
   box(drawer,blue,0,.8,0,2.4,1.6,1.6);
@@ -76,25 +137,16 @@ export function create(c){
   star(drawer,light(0xffe691),0,2.64,.33,.74);
   const gate=task([-16,11],'Caută monitorul magic','Intră în calculator','★');
   const view=[[-3,13,-8],[-3,13,-27],true];
-  const tasks=[task(at,'Prinde mouse-ul când se oprește','Prinde mouse-ul','🖱️',{range:2.7,
+  const tasks=[task(at,'Urmărește mouse-ul și prinde-l cu E','Prinde mouse-ul','🖱️',{range:1.75,
     act(){c.burst();c.bell(1047,1319)}
   })];
-  const pads=[[-5,9],[5,4],[-5,-4],[2,-13]];
-  const buttons=pads.map(([x,z],i)=>{
-    const g=prop(c.p,[x,z]);
-    box(g,ink,0,.24,0,2.32,.48,2.31,.16);
-    box(g,blue,0,.54,0,1.99,.23,1.98,.11);
-    for(let k=0;k<=i;k++)ball(g,cream,(k-i/2)*.37,.68,0,.127);
-    const led=glow(g,0,.73,0,3.46,0x66ff9e);
-    return {g,led};
-  });
+  const pads=[[-3,-9],[3,-4],[-3,3],[-5,10]];
+  const buttons=pads.map((at,i)=>keycap(c.p,at,i+1));
   const wire=group(c.p);
   for(let i=1;i<pads.length;i++){
     const [x,z]=pads[i-1],[u,v]=pads[i];
     line(wire,ink,[[x,.12,z],[(x+u)/2,.12,(z+v)/2],[u,.12,v]],.074);
   }
-  pads.forEach((at,i)=>tasks.push(task([...at,.65],'Sari pe tasta '+(i+1)+' pentru a trimite felicitarea',
-    'Sari pe tastă','⬆',{auto:true,range:1.5,help(){c.place(...at)}})));
   let level;
   const cards=[];
   for(const [key,text,options] of [
@@ -104,28 +156,51 @@ export function create(c){
   ])tasks.push(task([-3,-13.6],'Mergi la catedră',text,'🎨',{question:text,options,view,
     act(i){c.data[key]=i;cards.push(postcard(c.data))}
   }));
-  const path=[[-3,10],[4,10],[4,0],[-4,0],[-4,-11],[-16,-12],[-17,-2],[-17,9]];
-  let index=0,wait=1.6;
+  // Previous saves placed the keys before the three postcard choices.
+  if(c.save.objective.startsWith('Sari pe tasta '))c.save.step=1;
+  else if(c.save.objective==='Mergi la catedră'&&c.save.step>=5)c.save.step-=4;
+  pads.forEach((at,i)=>{
+    const count=i+1;
+    const left=()=>count-(c.step===4+i?c.data.presses||0:0);
+    tasks.push(task([...at,.67],'Sari pe tasta '+count,'Sari pe tastă','⬆',{
+      range:2.16,help(){c.place(...at)},
+      instruction:()=> 'Tasta '+count+' · '+(left()===1?'o săritură':left()+' sărituri'),
+      onLand(){
+        c.burst();
+        if(left()<=1){delete c.data.presses;return true}
+        c.data.presses=(c.data.presses||0)+1;
+        c.checkpoint();
+        c.bell(523+110*c.data.presses);
+        return false;
+      }
+    }));
+  });
+  const path=[[5,11],[5,1],[-5,1],[-5,-10],[2,-10],[2,-3],[-5,-3],[-5,11]];
+  let index=0,wait=0;
   return {tasks,names:['Mouse-ul fermecat','Felicitarea','Tastele uriașe'],ends:[1,4,8],gate,
     update(dt){
       if(c.step>=4&&level!==c.level){
         level=c.level;
-        for(const [x,z] of pads)level.obstacles.push({x,z,w:1.16,d:1.16,h:.65});
+        for(const [x,z] of pads)level.obstacles.push({x,z,w:1.58,d:1.58,h:.67});
       }
       wire.visible=c.step>=4;
-      buttons.forEach(({g,led},i)=>{g.visible=c.step>=4;led.visible=c.step>4+i});
+      buttons.forEach(({g,lamp},i)=>{
+        g.visible=c.step>=4;
+        lamp.color.setHex(c.step>4+i?0x49ff94:c.step===4+i?0xffcc34:0x6292be);
+      });
       mouse.visible=c.step===0;
       if(mouse.visible){
         wait-=dt;
-        if(!c.assisted&&c.age<19&&wait<=0){
+        if(!c.assisted&&c.age<32&&wait<=0){
           const [x,z]=path[index],dx=x-at[0],dz=z-at[1],d=Math.hypot(dx,dz);
-          if(d<.32){index=(index+1)%path.length;wait=2.1}
+          if(d<.32){index=(index+1)%path.length;wait=index%2?0:c.age<18?.95:1.9}
           else{
-            mouse.rotation.y=Math.atan2(dx,dz);
-            at[0]+=dx*dt*4/d;at[1]+=dz*dt*4/d;
+            mouse.rotation.y=Math.atan2(-dx,-dz);
+            const stride=Math.min(1,dt*(c.age<18?5.55:3.85)/d);
+            at[0]+=dx*stride;at[1]+=dz*stride;
           }
         }
-        mouse.position.set(at[0],.07+.065*Math.sin(c.time*6),at[1]);
+        mouse.position.set(at[0],.025,at[1]);
       }else{
         if(!cards.length)cards.push(postcard(c.data));
         c.level.board.map=cards.at(-1);

@@ -73,7 +73,7 @@ scene.fog=new T.FogExp2(room.fog ?? 0x5e3030,room.density ?? .017);
 // transforms stay on their parents, including the gift on Bubu's back.
 const environment=group(scene),player=group(scene),model=group(player),pos=player.position;
 let level,bubu,quest,round,wings;
-let glideLeft=0,jumpPointer=null;
+let jumped=false,glideLeft=0,jumpPointer=null;
 const fill=new T.DirectionalLight(0xffeee0,.73);
 fill.position.set(1,3,5);
 scene.add(fill);
@@ -165,7 +165,7 @@ function unlock(){
 }
 function place(x,z){
   pos.set(x,surface(x,z,.56),z);
-  grounded=true;
+  grounded=true;jumped=false;
   vertical=yaw=glideLeft=0;
   tilt=room.tilt??0;
 }
@@ -278,7 +278,7 @@ $('#hint').onclick=hint;
 function jump(){
   if(round&&!paused){round.jump();return}
   if(!level||!grounded||paused||quest?.locked)return;
-  grounded=false;
+  grounded=false;jumped=true;
   vertical=9.7;glideLeft=2.5;
   bell(440);
 }
@@ -403,7 +403,10 @@ function move(dt){
   wings?.(time,gliding);
   pos.y+=vertical*dt;
   grounded=pos.y<=floor;
-  if(grounded){pos.y=floor;vertical=glideLeft=0}
+  if(grounded){
+    pos.y=floor;vertical=glideLeft=0;
+    if(jumped){jumped=false;quest.land()}
+  }
   contact.position.set(pos.x,floor+.008,pos.z);
   contact.rotation.z=player.rotation.y;
   contact.material.opacity=.93/(1+pos.y-floor);
