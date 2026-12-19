@@ -67,7 +67,7 @@ export function create(c){
       beat.scale.setScalar(1.56-.68*phase);
       if(phase===1)beat.position.y+=.13*Math.abs(Math.sin(c.time*6));
     },
-    view(){c.view(0,1,-1.18,15.2,14.7,.74)},
+    view(){c.view(0,1.36,-.23,12.5,12,.74)},
     finale(f){for(const {g,spot} of bells){spot.visible=true;g.rotation.z=Math.sin(f*19)*.36}}
   };
 }

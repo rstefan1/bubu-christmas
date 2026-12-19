@@ -65,7 +65,10 @@ export function create(c){
       }
       c.score(index,route.length);
     },
-    view(){c.view(0,0,-.67,19.5,23.2,1.17)},
+    view(){
+      if(c.done)c.view(0,0,-.67,18,21,1.17);
+      else c.track(target.position,1.17);
+    },
     finale(f){c.hero.rotation.y=f*12.566;c.mark(0,1.3,0)}
   };
 }

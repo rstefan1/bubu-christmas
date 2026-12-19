@@ -92,6 +92,6 @@ export function create(c){
       }
       shade.position.set(p.x,.02,p.z);
     },
-    view(){c.view(0,.23,-.52,17.2,20.3,1.04)}
+    view(){c.track(returning?cat.position:ring.position)}
   };
 }

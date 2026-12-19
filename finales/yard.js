@@ -82,7 +82,7 @@ export function create(c){
         }
       }
     },
-    view(){c.view(0,1.52,-.58,17.4,19,.78)},
+    view(){c.view(pos.x*.14,1.93,-.16,16.4,16.7,.67)},
     finale(t){man.rotation.z=.2*Math.sin(t*21);man.position.y=Math.abs(Math.sin(t*12.56))}
   };
 }

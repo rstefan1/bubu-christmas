@@ -105,8 +105,8 @@ export function create(c){
     },
     view(){
       const camera=c.camera;
-      camera.position.set(pos.x*.48,camera.aspect<1?17:11,pos.z+(camera.aspect<1?10:7));
-      camera.lookAt(pos.x*.33,0,pos.z-5.3);
+      camera.position.set(pos.x*.48,camera.aspect<1?12:7,pos.z+(camera.aspect<1?9:7));
+      camera.lookAt(pos.x*.33,1.42,pos.z-4.1);
     },
     finale(){c.mark(0,4,end)}
   };

@@ -67,10 +67,13 @@ export function create(c){
       teddy.position.y=.04+.09*Math.sin(c.time*3)**2;
       c.score(index,blocks.length);
     },
-    view(){c.view(0,.35,-.57,16.9,20.8,1.03)},
+    view(){
+      const block=blocks[index];
+      c.track(block?{x:block.dir*4.05,z:block.z}:teddy.position,1.03);
+    },
     finale(f){
       const t=Math.min(1,f*1.55);
-      teddy.position.set(pos.x*t,.06+Math.abs(Math.sin(t*9.42))*.4,-5.7+t*2.55);
+      teddy.position.set(pos.x*t,.06+Math.abs(Math.sin(t*9.42))*.4,-5.7+t*1.72);
       teddy.rotation.x=t*.31;
       if(t===1)c.mark(pos.x,2.5,-2.61);
     }

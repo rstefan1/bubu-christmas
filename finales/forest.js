@@ -101,9 +101,9 @@ export function create(c){
       const {x,z}=g.position;
       const d=distance(pos,x,z);
       const t=focus;
-      c.view((x+pos.x)*.5,.89,(z+pos.z)*.5,Math.max(14,d+6),Math.max(14,d+7),.97);
+      c.track(g.position,.97);
       if(t>0){
-        const radius=Math.max(6.7,5.7/camera.aspect);
+        const radius=Math.max(5.5,4.2/camera.aspect);
         camera.position.x+=(x+(pos.x-x)*radius/d-camera.position.x)*t;
         camera.position.z+=(z+(pos.z-z)*radius/d-camera.position.z)*t;
         camera.position.y+=(2.3-camera.position.y)*t;

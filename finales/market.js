@@ -71,9 +71,9 @@ export function create(c){
     },
     view(){
       const cam=c.camera;
-      const back=cam.aspect<1?17:10;
-      cam.position.set(pos.x*.6,pos.y+4.4,pos.z+back);
-      cam.lookAt(pos.x*.66,pos.y+1.14,pos.z-3.6);
+      const back=cam.aspect<1?12:8.4;
+      cam.position.set(pos.x*.7,pos.y+4.1,pos.z+back);
+      cam.lookAt(pos.x*.66,pos.y+1.28,pos.z-2.8);
     },
     finale(f){balloon.position.y=pos.y=12+f*3}
   };

@@ -34,6 +34,7 @@ export function session({model,bell,touch,complete,leave},finale){
     album.append(photo);
     pendingPhoto='';
   }
+  let frame,lastView=0;
   const ctx={scene,camera,fixed,hero,pos,bell,touch,
     capture(name){pendingPhoto=name},
     get time(){return time},
@@ -53,6 +54,20 @@ export function session({model,bell,touch,complete,leave},finale){
     mark(x,y,z){
       guide.visible=true;guide.position.set(x,y+.13*Math.sin(time*4),z);
       guide.rotation.y=time*2;
+    },
+    // Ease toward the action without losing the destination on narrow phones.
+    track(target,angle=1.04){
+      const x=(pos.x+target.x)/2,z=(pos.z+target.z)/2-.42;
+      const w=Math.max(7.5,Math.abs(pos.x-target.x)+5.4);
+      const h=Math.max(10,Math.abs(pos.z-target.z)*1.25+6.6);
+      if(!frame)frame={x,z,w,h};
+      const blend=1-Math.exp(-7*(time-lastView));
+      lastView=time;
+      frame.x+=(x-frame.x)*blend;
+      frame.z+=(z-frame.z)*blend;
+      frame.w+=(w-frame.w)*blend;
+      frame.h+=(h-frame.h)*blend;
+      ctx.view(frame.x,.52,frame.z,frame.w,frame.h,angle);
     },
     // Frame a play area in both orientations, with space for the HUD.
     view(x,y,z,width,height,angle=.91){

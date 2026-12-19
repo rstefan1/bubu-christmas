@@ -72,7 +72,7 @@ export function create(c){
       }
     },
     view(){
-      c.view(pos.x*.6,0,pos.z-3.1,10.6,14,.74);
+      c.view(pos.x*.82,pos.y*.45+.29,pos.z-2.21,7.9,10.3,.77);
     }
   };
 }
