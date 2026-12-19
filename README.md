@@ -20,9 +20,9 @@ the village unlocks a crown and [a printable diploma](./diploma.html).
 | Level | First three missions | Final mission |
 | --- | --- | --- |
 | [Camera de Crăciun](./play.html?level=room) | Return gifts, climb to the star and start the toy train | Push blocks off the rug to free a teddy bear |
-| [Laboratorul de informatică](./play.html?level=lab) | Catch a mouse, draw a card and send it | Enter the monitor and jump across a floating keyboard |
-| [Bucătăria](./play.html?level=kitchen) | Mix dough, decorate biscuits, bake and serve | Roll yarn through the kitchen for the kitten |
-| [Casa bunicilor](./play.html?level=house) | Repeat a melody, open the chest and light lanterns | Accompany the carolers with bells |
+| [Laboratorul de informatică](./play.html?level=lab) | Catch the mouse, design a card and land on the keys 1, 2, 3 and 4 times | Enter the monitor and jump across a floating keyboard |
+| [Bucătăria](./play.html?level=kitchen) | Jump onto the table to fill the bowl, decorate biscuits, bake and serve | Roll yarn through the kitchen for the kitten |
+| [Casa bunicilor](./play.html?level=house) | Repeat a melody, open the chest and light lanterns | Play eight phrases of “Astăzi s-a născut Hristos” and hear the concert |
 | [Curtea înzăpezită](./play.html?level=yard) | Roll a snowman, clear a path and steer a sled | Duck behind walls and throw snowballs |
 | [Pădurea fermecată](./play.html?level=forest) | Reunite a rabbit family, cross the stream and follow fireflies | Photograph an owl, a fox and a deer |
 | [Târgul de Crăciun](./play.html?level=market) | Hit targets, shop at stalls and repair the carousel | Steer a balloon through hoops for golden snowflakes |
@@ -55,6 +55,19 @@ Progress, outfits and preferences use browser-local storage under
 `bubu-gift:v1:` data is separate. The diploma name is drawn locally and is
 never sent or saved by the game.
 
+## Music and cameras
+
+Five instrumental arrangements play locally after the first input. The sound
+button controls music and effects together. Opening the pause menu suspends
+the audio clock. In the house the backing music falls silent during the bell
+exercises so the player can hear each cue. The final song plays in full once
+the eight fragments are complete.
+
+The main camera keeps the player's chosen orbit. Static scenery retains
+per-object index ranges inside the material batches, so an obstructing wall
+or piece of furniture can disappear without hiding unrelated objects.
+Each finale frames the relevant play area separately.
+
 ## Project structure
 
 - `start.js` validates the route before loading the renderer.
@@ -75,8 +88,9 @@ never sent or saved by the game.
 
 With Python Playwright and its Chromium installed, run `python3 tests/browser.py`.
 The test serves local files under a simulated subdirectory and uses a fresh
-browser context. It advances the mission clock and uses assisted positioning
-for most objectives. It also tests unassisted jumps, a wrong wagon, sled
+browser context. It advances the mission clock and finds free positions
+near objectives. It also tests audio output, live previews, keyboard and
+touch jumps, saving partial progress, a wrong wagon, sled
 boarding, all nine finale controllers, cancellation and replay, touch layouts,
 a quality change, the five-star gate, gliding and the PNG download. Test instrumentation is only added by Playwright.
 

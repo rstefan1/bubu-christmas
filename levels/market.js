@@ -1,9 +1,9 @@
-import {pony} from '../shared/animals.js?v=20261219-4';
+import {pony} from '../shared/animals.js?v=20261219-5';
 import * as T from '../vendor/three.module.min.js';
-import {ball,batch,box,cylinder,group,glow,gold,light,line,mat,mesh,shadow,star} from '../shared/art.js';
-import {platform} from './scene.js';
-import {winter,snow,bark} from './winter.js';
-import {lampPost,sign} from './town.js';
+import {ball,batch,box,cylinder,group,glow,gold,light,line,mat,mesh,shadow,star} from '../shared/art.js?v=20261219-5';
+import {platform} from './scene.js?v=20261219-5';
+import {winter,snow,bark} from './winter.js?v=20261219-5';
+import {lampPost,sign} from './town.js?v=20261219-5';
 
 export const room={
   width:64,depth:56,start:[0,16],tree:[5.5,-8.5],maps:['oak'],outside:true,

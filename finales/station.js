@@ -1,8 +1,8 @@
 import * as T from '../vendor/three.module.min.js';
-import {box,ball,group,light,cylinder,star,glow} from '../shared/art.js';
-import {railway,red,green,ink,wood} from '../missions/toys.js?v=20261219-4';
-import {sign,clamp} from './world.js';
-import {fir,snow} from '../levels/winter.js';
+import {box,ball,group,light,cylinder,star,glow} from '../shared/art.js?v=20261219-5';
+import {railway,red,green,ink,wood} from '../missions/toys.js?v=20261219-5';
+import {sign,clamp} from './world.js?v=20261219-5';
+import {fir,snow} from '../levels/winter.js?v=20261219-5';
 
 export const title='Micul mecanic';
 const length=22;

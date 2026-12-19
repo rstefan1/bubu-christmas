@@ -1,4 +1,4 @@
-import {canEnter,record,finals} from './shared/journal.js?v=20261219-4';
+import {canEnter,record,finals} from './shared/journal.js?v=20261219-5';
 
 const $=s=>document.querySelector(s);
 if(!record('village').finished||!canEnter('village')){

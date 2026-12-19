@@ -1,7 +1,7 @@
-import {followFriend,separate} from '../shared/companions.js?v=20261219-4';
-import {ball,box,cylinder,group,glow,light,batch} from '../shared/art.js';
-import {task} from './core.js?v=20261219-4';
-import {animal,northernLights} from './toys.js?v=20261219-4';
+import {followFriend,separate} from '../shared/companions.js?v=20261219-5';
+import {ball,box,cylinder,group,glow,light,batch} from '../shared/art.js?v=20261219-5';
+import {task} from './core.js?v=20261219-5';
+import {animal,northernLights} from './toys.js?v=20261219-5';
 
 export function create(c){
   const bunny=animal(c.p,[-13,14],'rabbit');

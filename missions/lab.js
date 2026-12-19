@@ -1,7 +1,7 @@
 import * as T from '../vendor/three.module.min.js';
-import {mesh,mat,shadow,batch,cylinder,box,ball,line,paint,glow,group,star,light} from '../shared/art.js';
-import {prop,blue,ink,cream} from './toys.js?v=20261219-4';
-import {task} from './core.js?v=20261219-4';
+import {mesh,mat,shadow,batch,cylinder,box,ball,line,paint,glow,group,star,light} from '../shared/art.js?v=20261219-5';
+import {prop,blue,ink,cream} from './toys.js?v=20261219-5';
+import {task} from './core.js?v=20261219-5';
 
 function postcard({scene=0,sky=0,trim=0}){
   return paint(1024,512,g=>{

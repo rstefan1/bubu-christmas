@@ -1,6 +1,6 @@
-import {ball,box,cylinder,group,line,mat,shadow,gold,light} from '../shared/art.js';
-import {garland} from '../room/christmas.js?v=20261219-4';
-import {stage,tiledFloor,walls,windowPane,platform} from './scene.js';
+import {ball,box,cylinder,group,line,mat,shadow,gold,light} from '../shared/art.js?v=20261219-5';
+import {garland} from '../room/christmas.js?v=20261219-5';
+import {stage,tiledFloor,walls,windowPane,platform} from './scene.js?v=20261219-5';
 
 export const room={
   width:46,depth:42,cameraCeiling:6.9,start:[0,9],tree:[8,-7.2],maps:['oak'],

@@ -1,12 +1,12 @@
-import {session} from './finales/session.js?v=20261219-4';
-import {soundscape} from './shared/soundscape.js?v=20261219-4';
-import {equip,magicWings} from './shared/accessories.js?v=20261219-4';
-import {read,write,record,prizes,canEnter,outfit,stars,wingsEnabled} from './shared/journal.js?v=20261219-4';
-import {adventure} from './missions/core.js?v=20261219-4';
-import {profiles,steps,baseStep,FrameMonitor,startingProfile} from './shared/quality.js';
+import {session} from './finales/session.js?v=20261219-5';
+import {soundscape} from './shared/soundscape.js?v=20261219-5';
+import {equip,magicWings} from './shared/accessories.js?v=20261219-5';
+import {read,write,record,prizes,canEnter,outfit,stars,wingsEnabled} from './shared/journal.js?v=20261219-5';
+import {adventure} from './missions/core.js?v=20261219-5';
+import {profiles,steps,baseStep,FrameMonitor,startingProfile} from './shared/quality.js?v=20261219-5';
 import * as T from './vendor/three.module.min.js';
-import {createBubu} from './shared/bubu.js';
-import {beginScene,loadMaps,releaseModel,shadow,group} from './shared/art.js';
+import {createBubu} from './shared/bubu.js?v=20261219-5';
+import {beginScene,loadMaps,releaseModel,shadow,group} from './shared/art.js?v=20261219-5';
 
 
 const release=new URL(import.meta.url).search;

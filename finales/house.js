@@ -1,8 +1,8 @@
-import {concert} from '../shared/carols.js?v=20261219-4';
-import {box,ball,group,glow,light,star,gold} from '../shared/art.js';
-import {bellModel,red,green,blue,cream,wood,hoop} from '../missions/toys.js?v=20261219-4';
-import {interior,sign} from './world.js';
-import {helper} from '../missions/north.js?v=20261219-4';
+import {concert} from '../shared/carols.js?v=20261219-5';
+import {box,ball,group,glow,light,star,gold} from '../shared/art.js?v=20261219-5';
+import {bellModel,red,green,blue,cream,wood,hoop} from '../missions/toys.js?v=20261219-5';
+import {interior,sign} from './world.js?v=20261219-5';
+import {helper} from '../missions/north.js?v=20261219-5';
 
 export const musical=true;
 export const title='Colindătorii';

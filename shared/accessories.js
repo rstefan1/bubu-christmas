@@ -1,5 +1,5 @@
 import * as T from '../vendor/three.module.min.js';
-import {ball,box,cylinder,group,line,mesh,star,batch,mat,cloth,gold} from './art.js';
+import {ball,box,cylinder,group,line,mesh,star,batch,mat,cloth,gold} from './art.js?v=20261219-5';
 
 export function equip(root,items,antennae){
   antennae.visible=!items.some(id=>['room','kitchen','yard','station','village'].includes(id));

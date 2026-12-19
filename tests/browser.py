@@ -15,7 +15,7 @@ def serve(route):
     name = url.path.removeprefix('/bubu-gift/')
     path = (ROOT / name).resolve()
     assert ROOT in path.parents and path.is_file(), name
-    if name in ('home.js', 'start.js', 'game.js', 'levels/catalog.js'):
+    if name.endswith('.js') and not name.startswith('vendor/'):
         assert 'v=' in url.query, 'Unversioned script ' + name
     if name == 'game.js':
         script = path.read_text() + '\n' + (ROOT / 'tests/adventures.js').read_text()

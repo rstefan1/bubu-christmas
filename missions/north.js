@@ -1,6 +1,6 @@
-import {wildlife} from '../shared/animals.js?v=20261219-4';
-import {group,ball,cylinder,box,gold,line,batch,shadow} from '../shared/art.js';
-import {prop,red,ink,green,wood,cream} from './toys.js?v=20261219-4';
+import {wildlife} from '../shared/animals.js?v=20261219-5';
+import {group,ball,cylinder,box,gold,line,batch,shadow} from '../shared/art.js?v=20261219-5';
+import {prop,red,ink,green,wood,cream} from './toys.js?v=20261219-5';
 
 export function helper(p,at,santa=false){
   const g=prop(p,at,santa?1.52:.89);

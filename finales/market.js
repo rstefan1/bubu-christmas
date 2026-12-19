@@ -1,8 +1,8 @@
 import * as T from '../vendor/three.module.min.js';
-import {group,ball,box,cylinder,line,light,star,gold,glow} from '../shared/art.js';
-import {red,cream,wood,green,blue,hoop} from '../missions/toys.js?v=20261219-4';
-import {fir,snow} from '../levels/winter.js';
-import {clamp} from './world.js';
+import {group,ball,box,cylinder,line,light,star,gold,glow} from '../shared/art.js?v=20261219-5';
+import {red,cream,wood,green,blue,hoop} from '../missions/toys.js?v=20261219-5';
+import {fir,snow} from '../levels/winter.js?v=20261219-5';
+import {clamp} from './world.js?v=20261219-5';
 
 export const title='Zborul cu balonul';
 export function create(c){

@@ -1,5 +1,5 @@
 import * as T from '../vendor/three.module.min.js';
-import {detail, ball, cloth, group, line, mat, paint, random, batch} from './art.js';
+import {detail, ball, cloth, group, line, mat, paint, random, batch} from './art.js?v=20261219-5';
 
 const dark = mat(0x231b25,cloth);
 const peach = mat(0xffd5cd,cloth);
