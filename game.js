@@ -1,53 +1,103 @@
+import {profiles,steps,FrameMonitor,startingProfile} from './shared/quality.js';
 import * as T from './vendor/three.module.min.js';
 import {createBubu} from './shared/bubu.js';
-import {glow,shadow,star,light,group} from './shared/art.js';
+import {beginScene,loadMaps,releaseModel,glow,shadow,star,light,group} from './shared/art.js';
 import {buildRoom,room} from './room/room.js';
 import {present} from './room/christmas.js';
 
 const $=s=>document.querySelector(s);
 const canvas=$('#world'), message=$('#message'), guide=$('#guide'), dialog=$('dialog');
-const gl=canvas.getContext('webgl2',{antialias:true,alpha:false});
+const firstProfile=startingProfile(navigator);
+const gl=canvas.getContext('webgl2',{antialias:firstProfile!==0,alpha:false});
 if(!gl){
   message.textContent='Jocul are nevoie de WebGL 2. Încearcă un browser actualizat, cu accelerarea grafică activată.';
   throw Error('WebGL 2 unavailable');
 }
 const renderer=new T.WebGLRenderer({canvas,context:gl});
-renderer.shadowMap.enabled=true;
+
 renderer.shadowMap.type=T.PCFShadowMap;
 renderer.shadowMap.autoUpdate=false;
-renderer.shadowMap.needsUpdate=true;
+
 const scene=new T.Scene(), camera=new T.PerspectiveCamera(57,1,.045,72);
-const level=buildRoom(scene);
-const bubu=createBubu(scene), player=bubu.root, pos=player.position;
+scene.fog=new T.FogExp2(0x5e3030,.017);
+// Only children of these groups change with quality. Game state and world
+// transforms stay on their parents, including the gift on Bubu's back.
+const environment=group(scene),player=group(scene),model=group(player),pos=player.position;
+let level,bubu;
 const fill=new T.DirectionalLight(0xffeee0,.73);
 fill.position.set(1,3,5);
 scene.add(fill);
 const contact=shadow(scene,0,0,0,2.4,3.8,.93);
 const [treeX,treeZ]=room.tree;
 const gifts=room.presents.map(([x,y,z,color,ribbon,clue])=>{
-  const box=present(scene,color,ribbon);
+  const box=group(scene);
   const marker=group(scene,x,y,z);
   shadow(marker,0,.022,0,2.2,2.2);
   glow(marker,0,.65,0,2.48,0xffcb43,.45);
   const sparkle=star(marker,light(0xffeb87),0,1.66,0,.17);
   glow(sparkle,0,0,.07,1);
-  return {x,y,z,box,marker,sparkle,clue};
+  return {x,y,z,box,marker,sparkle,clue,color,ribbon};
 });
 let time=0,held=null,total=0,paused=false,won=false,hints=false;
 let yaw=0,tilt=0,vertical=0,grounded=true,notice='',expiry=0;
 let sound=true,audio;
 const touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
 document.body.classList.toggle('touch',touch);
-let resolution=1,slowFrames=0;
+const quality=$('#quality');
+const monitor=new FrameMonitor();
+let step=steps.findIndex(s=>s.profile===firstProfile && s.scale===1);
+let loading=false,request=0;
+function showProfile(){
+  quality.options[0].textContent='Automat ('+profiles[steps[step].profile].name+')';
+}
+async function setQuality(next){
+  const token=++request;
+  const index=steps[next].profile;
+  if(!level || index!==steps[step].profile){
+    loading=true;
+    let maps;
+    try{
+      maps=await loadMaps(index);
+    }catch(error){
+      if(token!==request)return;
+      loading=false;
+      if(index>0)return setQuality(steps.findIndex(s=>s.profile===0 && s.scale===1));
+      if(!level)message.textContent='Nu am putut încărca jocul. Reîncarcă pagina.';
+      return;
+    }
+    if(token!==request)return;
+    beginScene(index);
+    releaseModel(environment);
+    releaseModel(model);
+    for(const g of gifts)releaseModel(g.box);
+    level=buildRoom(environment,maps);
+    bubu=createBubu(model);
+    for(const g of gifts)present(g.box,g.color,g.ribbon);
+    renderer.shadowMap.enabled=index>0;
+    renderer.shadowMap.needsUpdate=true;
+  }
+  loading=false;
+  step=next;
+  showProfile();
+  resize();
+}
+quality.onchange=()=>{
+  const next=quality.value==='auto' ? step :
+    steps.findIndex(s=>s.profile===Number(quality.value) && s.scale===1);
+  setQuality(next);
+};
 function resize(){
   camera.aspect=innerWidth/innerHeight;
   camera.fov=camera.aspect<1?68:57;
   camera.updateProjectionMatrix();
-  renderer.setPixelRatio(resolution*Math.min(devicePixelRatio,1.75,Math.sqrt(2100000/(innerWidth*innerHeight))));
+  const {profile,scale}=steps[step];
+  const {pixels,ratio}=profiles[profile];
+  renderer.setPixelRatio(scale*Math.min(devicePixelRatio,ratio,Math.sqrt(pixels/(innerWidth*innerHeight))));
+  monitor.reset();
   renderer.setSize(innerWidth,innerHeight,false);
 }
 onresize=resize;
-resize();
+setQuality(step);
 
 function unlock(){
   if(!sound||!window.AudioContext)return;
@@ -100,10 +150,12 @@ function togglePause(){
   if(paused){
     dialog.close();
     if(won)reset();
+    monitor.reset();
     paused=false;
     return;
   }
   paused=true;
+  $('#graphics').hidden=won;
   clearInput();
   $('h1').textContent=won?'Crăciun fericit!':'Pauză';
   $('dialog p').textContent=won?'Bravo! Tu și Bubu ați pus toate cadourile sub brad. Acum poate începe sărbătoarea!':
@@ -126,7 +178,7 @@ function hint(){
 }
 $('#hint').onclick=hint;
 function jump(){
-  if(!grounded||paused)return;
+  if(!level||!grounded||paused)return;
   grounded=false;
   vertical=9.7;
   bell(440);
@@ -344,15 +396,13 @@ function updateUI(){
 }
 let previous=performance.now();
 renderer.setAnimationLoop(now=>{
-  const dt=Math.min(.09,Math.max(0,(now-previous)/1000));
+  const elapsed=(now-previous)/1000;
+  const dt=Math.min(.12,Math.max(0,elapsed));
   previous=now;
-  if(paused)return;
-  // Ignore startup costs and occasional dropped frames.
-  slowFrames=dt>.043?slowFrames+1:Math.max(0,slowFrames-2);
-  if(time>2 && slowFrames>48 && resolution>.69){
-    resolution*=.82;
-    slowFrames=0;
-    resize();
+  if(paused||!level)return;
+  if(!loading && quality.value==='auto'){
+    const next=monitor.sample(elapsed,step);
+    if(next!==step)setQuality(next);
   }
   time+=dt;
   for(let left=dt;left>0;left-=1/90)move(Math.min(left,1/90));

@@ -1,5 +1,5 @@
 import * as T from '../vendor/three.module.min.js';
-import {ball,box,cylinder,group,glow,light,line,mat,mesh,paint,random,shadow,star,gold,batch,cloth} from '../shared/art.js';
+import {detail,ball,box,cylinder,group,glow,light,line,mat,mesh,paint,random,shadow,star,gold,batch,cloth} from '../shared/art.js';
 
 const bulb=light(0xfff6bd);
 const pine=paint(512,256,c=>{
@@ -23,10 +23,11 @@ const needles=mat(0xffffff,pine);
 needles.alphaTest=.35;
 needles.side=T.DoubleSide;
 const twig=new T.PlaneGeometry(1,1);
-const small=new T.SphereGeometry(1,10,7);
+const ornaments=[[5,3],[7,5],[10,7]].map(([w,h])=>new T.SphereGeometry(1,w,h));
 const red=mat(0xd40e19,null,.68);
 
 export function tree(parent,x,z){
+  const small=ornaments[detail];
   const tree=group(parent,x,0,z);
   shadow(tree,0,0,0,10,10,.95);
   cylinder(tree,0x522516,0,2,0,.24,.31,4);
@@ -38,10 +39,12 @@ export function tree(parent,x,z){
     const len=r*(.86+random()*.2);
     const y=1.48+8.28*(1-Math.sqrt(1-t))+.27*random();
     for(let j=0;j<3;j++){
+      const angle=-.2+random()*.48+1/(r+.6)*.52;
+      if(j>detail)continue;
       const leaf=mesh(branch,needles,twig,len*.65,y,0);
       leaf.scale.set(len*.8+.38,.65+r*.23,1);
       leaf.rotation.order='ZYX';
-      leaf.rotation.z=-.2+random()*.48+1/(r+.6)*.52;
+      leaf.rotation.z=angle;
       leaf.rotation.x=j*1.04;
     }
   }
@@ -51,13 +54,13 @@ export function tree(parent,x,z){
     const y=1.88+t*8.01+.17*Math.sin(a*3);
     const x=Math.sin(a)*r,z=Math.cos(a)*r;
     wire.push([x,y,z]);
-    ball(tree,bulb,x,y,z,.061,.071,.061,small);
+    if(detail || i%3===0)ball(tree,bulb,x,y,z,.061,.071,.061,small);
     if(i%3===0) glow(tree,x,y,z,.83,0xffae37,.9);
     if(i%3===1 && i<171){
       const size=.13+random()*.14;
       ball(tree,i%2?red:gold,x,y-.34,z,size,size,size,small);
-      cylinder(tree,gold,x,y-.34+size,z,.05,.05,.09,7);
-      ball(tree,bulb,x+size*.22,y-.34+size*.55,z+size*.8,.031,.031,.031,small);
+      if(detail)cylinder(tree,gold,x,y-.34+size,z,.05,.05,.09,7);
+      if(detail)ball(tree,bulb,x+size*.22,y-.34+size*.55,z+size*.8,.031,.031,.031,small);
     }
   }
   line(tree,0x866024,wire,.019,380);
@@ -67,14 +70,17 @@ export function tree(parent,x,z){
 }
 
 export function garland(parent,x,y,z,width){
+  const small=ornaments[detail];
   for(let i=0;i<=60;i++){
     const t=i/60;
     const u=x+(t-.5)*width,v=y-Math.abs(Math.sin(t*Math.PI*2))*.61;
     for(let j=0;j<4;j++){
+      const angle=random()*Math.PI, pitch=random();
+      if(j>detail+1)continue;
       const branch=mesh(parent,needles,twig,u,v,z);
       branch.scale.set(1.38,.63,1);
-      branch.rotation.z=random()*Math.PI;
-      branch.rotation.x=random();
+      branch.rotation.z=angle;
+      branch.rotation.x=pitch;
     }
     if(i%3===0){
       ball(parent,bulb,u,v,z+.26,.069,.069,.069,small);
@@ -94,7 +100,7 @@ export function present(parent,color,ribbon){
     box(band,silk,0,.39,0,.16,.78,.924);
     box(band,silk,0,.796,0,.17,.193,.986);
     for(const s of [-1,1]){
-      const loop=mesh(band,silk,new T.TorusGeometry(.141,.039,6,20),s*.148,1,0);
+      const loop=mesh(band,silk,new T.TorusGeometry(.141,.039,[3,4,6][detail],[9,14,20][detail]),s*.148,1,0);
       loop.rotation.z=s*.48;
       loop.scale.set(1.2,.51,1.15);
     }

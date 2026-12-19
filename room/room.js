@@ -1,7 +1,7 @@
 import {fairyLights,train} from './decor.js';
 import {createFire} from './fire.js';
 import * as T from '../vendor/three.module.min.js';
-import {batchGlows,ball,box,cylinder,group,glow,light,line,mat,mesh,paint,random,shadow,star,gold,batch,cloth,texture} from '../shared/art.js';
+import {detail,batchGlows,ball,box,cylinder,group,glow,light,line,mat,mesh,paint,random,shadow,star,gold,batch,cloth} from '../shared/art.js';
 import {tree,garland} from './christmas.js';
 
 // World units are decimetres.
@@ -17,7 +17,7 @@ export const room={
   ]
 };
 
-const oak=mat(0xbd815c,texture('oak'));
+const oak=mat(0xbd815c);
 const trim=0x663223, ivory=0xffe2ac;
 const red=mat(0xb01e28,cloth), green=mat(0x11615b,cloth);
 const wallPaper=paint(256,256,c=>{
@@ -194,13 +194,16 @@ function furniture(p,solid){
   }
 }
 
-export function buildRoom(scene){
+export function buildRoom(scene,[wood,rugMap]){
+  oak.map=wood;
   const p=group(scene), obstacles=[], flames=[];
   const solid=(x,z,w,d,h)=>obstacles.push({x,z,w:w/2,d:d/2,h});
   box(p,ivory,0,23,0,36,.4,32);
-  const floor=mat(0xffffff,texture('oak',1.8,1.6),.14);
+  const planks=oak.map.clone();
+  planks.repeat.set(1.8,1.6);
+  const floor=mat(0xffffff,planks,.14);
   mesh(p,floor,new T.PlaneGeometry(36,32)).rotation.x=-Math.PI/2;
-  const rug=mesh(p,mat(0xffffff,texture('rug'),.003),new T.CircleGeometry(5.3,96),0,.017,3.7);
+  const rug=mesh(p,mat(0xffffff,rugMap,.003),new T.CircleGeometry(5.3,96),0,.017,3.7);
   rug.rotation.x=-Math.PI/2;
   for(let i=0;i<4;i++){
     const side=i%2, w=side?32:36;
@@ -235,25 +238,25 @@ export function buildRoom(scene){
     scene.add(l);
     return l;
   };
-  scene.add(new T.HemisphereLight(0xffedff,0xd19a89,.66));
+  scene.add(new T.HemisphereLight(0xffedff,0xd19a89,[1.34,.81,.66][detail]));
   const key=new T.DirectionalLight(0xffebc6,.49);
   key.position.set(-5,9,4);
   scene.add(key);
   const ceiling=new T.SpotLight(0xffecc9,350,48,1.03,.62,1.7);
   ceiling.position.set(-5,20,6);
-  ceiling.castShadow=true;
-  ceiling.shadow.mapSize.set(1024,1024);
+  ceiling.castShadow=detail>0;
+  ceiling.shadow.mapSize.setScalar(detail===2?1024:512);
   ceiling.shadow.bias=-.0002;
   ceiling.shadow.normalBias=.036;
   ceiling.shadow.camera.near=7;
   ceiling.shadow.camera.far=40;
   ceiling.shadow.radius=3;
-  scene.add(ceiling);
+  if(detail)scene.add(ceiling);
   const fire=point(0xff882d,-3,2.74,-10.51,45,17);
-  point(0xffb243,4,4,-4.6,34,13);
-  point(0x83baff,14,7,0,68,22);
-  point(0xffb267,-10,7,9,55,18);
-  scene.fog=new T.FogExp2(0x5e3030,.017);
+  if(detail)point(0xffb243,4,4,-4.6,34,13);
+  if(detail===2)point(0x83baff,14,7,0,68,22);
+  if(detail===2)point(0xffb267,-10,7,9,55,18);
+
   return {obstacles,animate(t){
     fire.intensity=46+Math.sin(t*11)*4+Math.sin(t*19)*3;
     flames.forEach(update=>update(t));

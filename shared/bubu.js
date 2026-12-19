@@ -1,14 +1,14 @@
 import * as T from '../vendor/three.module.min.js';
-import {ball, cloth, group, line, mat, paint, random, batch} from './art.js';
+import {detail, ball, cloth, group, line, mat, paint, random, batch} from './art.js';
 
 const dark = mat(0x231b25,cloth);
 const peach = mat(0xffd5cd,cloth);
 const cream = mat(0xfff9df,cloth);
 const eye = mat(0x140d15,null,.17);
 
-const smoothSphere = new T.SphereGeometry(1,48,32);
+const spheres = [[20,14],[28,18],[48,32]].map(([w,h])=>new T.SphereGeometry(1,w,h));
 function plush(parent,material,x,y,z,w,h,d) {
-  return ball(parent,material,x,y,z,w,h,d,smoothSphere);
+  return ball(parent,material,x,y,z,w,h,d,spheres[detail]);
 }
 
 export function createBubu(scene){
@@ -30,7 +30,7 @@ export function createBubu(scene){
       c.ellipse(u*1024,67,48,19,0,0,Math.PI*2);
       c.fill();
     }
-    const pixels=c.getImageData(0,0,1024,512);
+    const pixels=c.getImageData(0,0,c.canvas.width,c.canvas.height);
     for(let i=0;i<pixels.data.length;i+=4){
       const f=(random()-.56)*28;
       for(let j=0;j<3;j++) pixels.data[i+j]+=f;
@@ -45,7 +45,7 @@ export function createBubu(scene){
   const face=group(head,0,.625,.537);
   face.rotation.x=-.28;
   // A single oval, pinched at the forehead and along the centre seam.
-  const cheeks=smoothSphere.clone();
+  const cheeks=spheres[Math.max(1,detail)].clone();
   const pos=cheeks.attributes.position;
   function surface(x,y,z){
     const seam=Math.exp(-Math.abs(x)*8);

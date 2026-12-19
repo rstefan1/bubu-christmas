@@ -1,6 +1,12 @@
 import * as T from '../vendor/three.module.min.js';
 
 let seed = 552;
+// The standalone model viewer uses full detail.
+export let detail = 2;
+export function beginScene(index) {
+  detail = index;
+  seed = 552;
+}
 export function random() {
   seed = (1664525 * seed + 1013904223) >>> 0;
   return seed / 4294967296;
@@ -8,24 +14,34 @@ export function random() {
 
 export function paint(width, height, draw) {
   const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = height;
-  draw(canvas.getContext('2d'), width, height);
+  const scale = detail === 0 ? Math.min(1,512/Math.max(width,height)) : 1;
+  canvas.width = width*scale;
+  canvas.height = height*scale;
+  const context = canvas.getContext('2d');
+  context.scale(scale,scale);
+  draw(context, width, height);
   const texture = new T.CanvasTexture(canvas);
   texture.colorSpace = T.SRGBColorSpace;
   return texture;
 }
 
-export function texture(name, x = 1, y = 1) {
-  const map = new T.TextureLoader().load(new URL('../assets/' + name + '.webp', import.meta.url).href);
+function texture(name, index, onLoad, onError) {
+  const suffix = name==='fabric' ? '' : ['-512','-1024',''][index];
+  const url = new URL('../assets/' + name + suffix + '.webp', import.meta.url);
+  const map = new T.TextureLoader().load(url.href,onLoad,undefined,onError);
   map.wrapS = map.wrapT = T.RepeatWrapping;
-  map.repeat.set(x, y);
   map.colorSpace = T.SRGBColorSpace;
-  map.anisotropy = 4;
+  map.anisotropy = [1,2,4][index];
   return map;
 }
 
-export const cloth = texture('fabric');
+export function loadMaps(index) {
+  return Promise.all(['oak','rug'].map(name=>
+    new Promise((resolve,reject)=>texture(name,index,resolve,reject))
+  ));
+}
+
+export const cloth = texture('fabric',0);
 const colors = new Map();
 export function mat(color, map = null, gloss = 0.02) {
   return new T.MeshPhongMaterial({color, map, specular:new T.Color(gloss,gloss,gloss), shininess:40});
@@ -50,15 +66,17 @@ export function mesh(parent, material, geometry, x=0, y=0, z=0) {
 }
 
 const cube = new T.BoxGeometry();
-const sphere = new T.SphereGeometry(1,20,14);
-export function ball(p,m,x,y,z,w,h=w,d=w,geo=sphere) {
+const spheres = [[7,5],[12,8],[20,14]].map(([w,h])=>new T.SphereGeometry(1,w,h));
+export function ball(p,m,x,y,z,w,h=w,d=w,geo=spheres[detail]) {
   const obj=mesh(p,m,geo,x,y,z);
   obj.scale.set(w,h,d);
   return obj;
 }
 export function box(p,m,x,y,z,w,h,d,r=0) {
   if (!r) return ball(p,m,x,y,z,w,h,d,cube);
-  const geo=new T.BoxGeometry(w,h,d,6,6,6);
+  if(detail===0 && r<.15) return ball(p,m,x,y,z,w,h,d,cube);
+  const segments=[3,4,6][detail];
+  const geo=new T.BoxGeometry(w,h,d,segments,segments,segments);
   const {position,normal}=geo.attributes;
   const bound=new T.Vector3(w/2-r,h/2-r,d/2-r);
   for(let i=0;i<position.count;i++){
@@ -71,12 +89,12 @@ export function box(p,m,x,y,z,w,h,d,r=0) {
   }
   return mesh(p,m,geo,x,y,z);
 }
-export function cylinder(p,m,x,y,z,top,bottom,h,n=24) {
+export function cylinder(p,m,x,y,z,top,bottom,h,n=[9,15,24][detail]) {
   return mesh(p,m,new T.CylinderGeometry(top,bottom,h,n),x,y,z);
 }
 export function line(p,m,points,r,n=16) {
   const curve=new T.CatmullRomCurve3(points.map(v=>new T.Vector3(...v)));
-  return mesh(p,m,new T.TubeGeometry(curve,n,r,6));
+  return mesh(p,m,new T.TubeGeometry(curve,Math.ceil(n*[.5,.75,1][detail]),r,[4,5,6][detail]));
 }
 export function star(p,m,x,y,z,r) {
   const shape=new T.Shape();
@@ -85,7 +103,7 @@ export function star(p,m,x,y,z,r) {
     shape[i?'lineTo':'moveTo'](Math.sin(a)*s,Math.cos(a)*s);
   }
   shape.closePath();
-  return mesh(p,m,new T.ExtrudeGeometry(shape,{depth:.07,bevelSize:.02,bevelThickness:.03,bevelSegments:1}),x,y,z);
+  return mesh(p,m,new T.ExtrudeGeometry(shape,{depth:.07,bevelEnabled:detail>0,bevelSize:.02,bevelThickness:.03,bevelSegments:1}),x,y,z);
 }
 
 export const fade = paint(128,128,c=>{
@@ -106,6 +124,23 @@ export function glow(p,x,y,z,size,color=0xff9529,opacity=.55) {
   })),x,y,z);
   sprite.scale.setScalar(size);
   return sprite;
+}
+
+// Only generated scene resources are released. Persistent maps are shared
+// with the gift markers and the next scene.
+export function releaseModel(root) {
+  const resources=new Set();
+  root.traverse(obj=>{
+    if(obj.shadow)resources.add(obj.shadow);
+    if(!obj.isMesh)return;
+    const {geometry,material}=obj;
+    resources.add(geometry);
+    resources.add(material);
+    const map=material.map;
+    if(map && map!==cloth && map!==fade)resources.add(map);
+  });
+  for(const resource of resources)resource.dispose();
+  root.clear();
 }
 
 // Combine fixed details into one indexed draw per material.

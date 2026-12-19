@@ -70,3 +70,12 @@ dialog button:hover,dialog button:focus-visible{background:var(--gold)}
  #touch #action{width:65px;height:65px}
  #stick{width:102px;height:102px}
 }
+#graphics{display:flex;align-items:center;justify-content:center;gap:12px;margin:15px 0}
+#quality{font:inherit;background:#182338;color:var(--gold);padding:8px;border:1px solid #ffdb8b80;border-radius:10px}
+dialog,dialog *{touch-action:pan-y}
+@media(max-height:440px){
+ dialog{width:min(550px,94%);max-height:95dvh}
+ dialog>svg{display:none}
+ dialog h1{font-size:20px;margin:0}
+ dialog p,#graphics{margin:8px 0}
+}
