@@ -1,3 +1,4 @@
+import {visibility} from '../shared/visibility.js?v=20261219-4';
 import * as T from '../vendor/three.module.min.js';
 import {box,group,mat,mesh,paint,random,shadow,detail,batch,batchGlows} from '../shared/art.js';
 import {tree} from '../room/christmas.js?v=20261219-4';
@@ -89,8 +90,9 @@ export function stage(scene,room){
     const [x,z]=room.tree;
     tree(p,x,z);
     solid(x,z,5.1,5.1,10);
-    batchGlows(p);
-    batch(p);
+    const cover=visibility(p);
+    batchGlows(p,cover);
+    batch(p,cover);
     p.traverse(o=>{
       if(!o.isMesh||o.material.transparent)return;
       o.receiveShadow=true;
@@ -116,7 +118,7 @@ export function stage(scene,room){
       ambient.position.set(room.start[0]-6,7,room.start[1]-9);
       scene.add(ambient);
     }
-    return {obstacles,animate};
+    return {obstacles,cover,animate};
   }
   return {p,solid,finish};
 }

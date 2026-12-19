@@ -112,7 +112,7 @@ export function buildRoom(scene,[map]){
     steam.push(ball(train,material,-17.35,14,-18,1));
   }
   const level=finish();
-  return {train,obstacles:level.obstacles,animate(t){
+  return {...level,train,animate(t){
     level.animate(t);
     steam.forEach((cloud,i)=>{
       const f=(t*.21+i/steam.length)%1;

@@ -163,13 +163,11 @@ onresize=resize;
 function unlock(){
   if(sound&&!paused)audio.enable(true);
 }
-let cameraDistance=Infinity;
 function place(x,z){
   pos.set(x,surface(x,z,.56),z);
   grounded=true;
   vertical=yaw=glideLeft=0;
   tilt=room.tilt??0;
-  cameraDistance=Infinity;
 }
 function enterFinale(complete){
   if(round)return;
@@ -337,7 +335,7 @@ canvas.onpointerdown=e=>{
 canvas.onpointermove=e=>{
   if(e.pointerId!==lookId)return;
   yaw-=(e.clientX-lastX)*.008;
-  tilt=T.MathUtils.clamp(tilt+(e.clientY-lastY)*.005,-.12,.79);
+  tilt=T.MathUtils.clamp(tilt+(e.clientY-lastY)*.005,-.46,1.35);
   lastX=e.clientX;
   lastY=e.clientY;
 };
@@ -414,7 +412,11 @@ function move(dt){
 
 function follow(dt=1/90){
   const view=quest?.view;
+  const props=quest?.props||[];
+  if(level.ride)props.push(level.ride);
+  if(level.train)props.push(level.train);
   if(view){
+    level.cover.update(null,pos,props);
     const target=new T.Vector3(...view[1]);
     camera.position.set(...view[0]);
     if(camera.aspect<.85 && !view[2])camera.position.lerp(target,-.46);
@@ -423,27 +425,14 @@ function follow(dt=1/90){
   }
   const portrait=camera.aspect<.86;
   const radius=portrait?6.25:5.25;
-  const pitch=(portrait ? .38 : .22)+tilt;
-  const dx=Math.sin(yaw),dz=Math.cos(yaw);
   const base=pos.y+.67;
-  let length=radius*Math.cos(pitch);
-  // Raise the view at walls so a corner never hides the player.
-  for(let d=.15;d<=length;d+=.13){
-    const x=pos.x+d*dx,z=pos.z+d*dz;
-    if(Math.abs(x)>room.width/2-.66||Math.abs(z)>room.depth/2-.52||surface(x,z,.35)>base+d*Math.tan(pitch)){
-      length=d-.12;
-      break;
-    }
-  }
-  // Pull in immediately on obstruction, ease back out as the path clears.
-  if(length>cameraDistance){
-    length=cameraDistance+(length-cameraDistance)*(1-Math.exp(-dt*5));
-  }
-  cameraDistance=length;
-  const height=Math.min(Math.sqrt(radius*radius-length*length),(room.cameraCeiling ?? 20)-base);
-  camera.position.set(pos.x+dx*length,base+height,pos.z+dz*length);
+  const minPitch=Math.asin(Math.max(-.95,(.22-base)/radius));
+  const pitch=T.MathUtils.clamp((portrait?.38:.22)+tilt,minPitch,1.52);
+  const length=radius*Math.cos(pitch);
+  camera.position.set(pos.x+Math.sin(yaw)*length,base+radius*Math.sin(pitch),pos.z+Math.cos(yaw)*length);
   camera.rotation.order='YXZ';
-  camera.rotation.set(-Math.atan2(height,length)+(portrait?.14:.18)*length/radius,yaw,0);
+  camera.rotation.set(-pitch+(portrait?.14:.18)*length/radius,yaw,0);
+  level.cover.update(camera,pos,props);
 }
 
 function updateUI(){

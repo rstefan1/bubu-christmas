@@ -275,6 +275,7 @@ export function adventure(api,create){
     return '';
   }
   return {update,ui,interact,help,closeChoices,
+    get props(){return p.children.filter(o=>o!==marker&&o!==trail&&o!==caption&&!o.isLight)},
     get choosing(){return !!choice},get locked(){return !!choice||!!clip||!!script.driving?.()},
     get task(){return current()},get atFinale(){return !!gate&&current()===gate},
     replayFinale(){if(gate&&save.finalCleared&&!current())api.enterFinale(finishLevel)},

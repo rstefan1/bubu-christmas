@@ -144,7 +144,7 @@ export function releaseModel(root) {
 }
 
 // Combine fixed details into one indexed draw per material.
-export function batch(root) {
+export function batch(root,cover) {
   root.updateWorldMatrix(true,true);
   const inverse=root.matrixWorld.clone().invert();
   const buckets=new Map();
@@ -166,6 +166,7 @@ export function batch(root) {
       for(const [key,attr] of Object.entries(geo.attributes))
         attr.array.set(g.attributes[key].array,offset*attr.itemSize);
       const count=g.attributes.position.count;
+      cover?.bind(obj,geo,indices.length,g.index?.count??count);
       if(g.index) for(const i of g.index.array) indices.push(i+offset);
       else for(let i=0;i<count;i++) indices.push(i+offset);
       offset+=count;
@@ -177,15 +178,17 @@ export function batch(root) {
 }
 
 // Render the room's fixed glow sprites together as camera-facing quads.
-export function batchGlows(root){
+export function batchGlows(root,cover){
   root.updateWorldMatrix(true,true);
   const inverse=root.matrixWorld.clone().invert();
+  const geo=new T.BufferGeometry();
   const centers=[],corners=[],colors=[],sprites=[];
   root.traverse(obj=>{
     if(obj.isSprite && obj.material.map===fade)sprites.push(obj);
   });
   const point=new T.Vector3(),scale=new T.Vector3();
   for(const sprite of sprites){
+    cover?.bind(sprite,geo,colors.length,24);
     sprite.getWorldPosition(point).applyMatrix4(inverse);
     sprite.getWorldScale(scale);
     const {color,opacity}=sprite.material;
@@ -196,7 +199,6 @@ export function batchGlows(root){
     }
     sprite.removeFromParent();
   }
-  const geo=new T.BufferGeometry();
   geo.setAttribute('position',new T.Float32BufferAttribute(centers,3));
   geo.setAttribute('corner',new T.Float32BufferAttribute(corners,4));
   geo.setAttribute('tint',new T.Float32BufferAttribute(colors,4));

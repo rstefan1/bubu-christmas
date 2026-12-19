@@ -1,5 +1,6 @@
 import {fairyLights} from './decor.js';
 import {createFire} from './fire.js';
+import {visibility} from '../shared/visibility.js?v=20261219-4';
 import * as T from '../vendor/three.module.min.js';
 import {detail,batchGlows,ball,box,cylinder,group,glow,light,line,mat,mesh,paint,random,shadow,star,gold,batch,cloth} from '../shared/art.js';
 import {tree,garland} from './christmas.js?v=20261219-4';
@@ -218,13 +219,14 @@ export function buildRoom(scene,[wood,rugMap]){
   furniture(p,solid);
   solid(-8,5,3.3,3.2,2.66);
   solid(-5.7,1.75,3.5,3.6,4);
-  batchGlows(p);
+  const cover=visibility(p);
+  batchGlows(p,cover);
   for(const item of p.children){
     if(item.isGroup && item.position.length()>0){
       item.traverse(o=>{if(o.isMesh&&!o.material.transparent)o.castShadow=true});
     }
   }
-  batch(p);
+  batch(p,cover);
   p.traverse(o=>{if(o.isMesh&&!o.material.transparent)o.receiveShadow=true});
   const point=(color,x,y,z,power,range)=>{
     const l=new T.PointLight(color,power,range,1.65);
@@ -251,7 +253,7 @@ export function buildRoom(scene,[wood,rugMap]){
   if(detail===2)point(0x83baff,14,7,0,68,22);
   if(detail===2)point(0xffb267,-10,7,9,55,18);
 
-  return {obstacles,animate(t){
+  return {obstacles,cover,animate(t){
     fire.intensity=46+Math.sin(t*11)*4+Math.sin(t*19)*3;
     flames.forEach(update=>update(t));
   }};

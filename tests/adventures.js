@@ -27,6 +27,22 @@ window.testLevel=async function(){
     }
     check(grounded&&Math.hypot(pos.x-x,pos.z-z)<.55,'jump from '+from.toArray()+' ended at '+pos.toArray());
   }
+  if(selected.id==='room'){
+    place(0,14.7);
+    yaw=Math.PI;follow();
+    const height=camera.position.y;
+    const batches=[];
+    environment.traverse(o=>{
+      if(o.geometry?.index)batches.push(o.geometry.index.array);
+    });
+    const originals=batches.map(a=>a.slice());
+    const changed=()=>batches.some((a,i)=>a.some((v,j)=>v!==originals[i][j]));
+    yaw=0;follow();
+    check(changed()&&camera.position.z>room.depth/2&&camera.position.y===height,'wall camera');
+    yaw=Math.PI;follow();
+    check(!changed(),'wall did not reappear');
+    place(...room.start);
+  }
   let steps=0;
   while(quest.task&&steps++<45){
     const before=save.step,t=quest.task;
