@@ -89,3 +89,29 @@ dialog a{display:block;color:var(--gold);padding:12px 0 0;text-underline-offset:
  dialog p{line-height:1.28}
  dialog a{padding-top:7px}
 }
+#score{max-width:calc(100% - var(--size)*3 - 32px);line-height:1.2}
+#score b{margin:0;font-size:clamp(13px,1.4vw,16px)}
+#progress i.active{background:#ffcb54a8}
+#guide{height:auto;pointer-events:auto;font-weight:650;z-index:2}
+#action{font-size:30px}
+#assist{background:#253851;color:var(--gold);margin:7px 0}
+#assist:hover,#assist:focus-visible{color:#152036}
+#choices{position:fixed;z-index:4;bottom:max(15px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);padding:14px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;width:min(94%,610px)}
+#choices strong{text-align:center;width:100%;margin-bottom:3px}
+#choices button{min-width:40px;width:auto;height:auto;min-height:42px;padding:8px 14px;border-radius:14px;color:#192338;background:#ffdb8d}
+#choices .cancel{background:#263348;color:#fff4d8}
+.choosing footer,.choosing #touch,.choosing #guide{display:none!important}
+#replay,#home,#next,#diploma{display:inline-block;margin:0 6px 9px}
+@media(max-width:700px),(max-height:510px){
+ #score svg{display:none}
+ #guide{top:80px;font-size:13px}
+ #message{font-size:13px}
+ #choices{font-size:13px;padding:9px;gap:5px}
+ #choices button{padding:5px 9px;min-height:36px}
+}
+@media(max-height:510px){
+ #guide{top:10px;max-width:39%;left:53%}
+ #score{max-width:30%}
+ #message{bottom:65px}
+ dialog{max-height:94vh}
+}

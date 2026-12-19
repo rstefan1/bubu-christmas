@@ -34,7 +34,7 @@ export function adventure(api,create){
     get time(){return clock},get age(){return age},
     get step(){return save.step},get assisted(){return assist},
     get busy(){return !!clip},get choosing(){return !!choice},
-    get level(){return api.level},
+    get level(){return api.level},get grounded(){return api.grounded},
     checkpoint(){write(id,save)}
   };
   const script=create(ctx);
@@ -142,7 +142,7 @@ export function adventure(api,create){
     if(t.help)t.help();
     else if(!close(t)){
       const [x,z]=t.at;
-      const candidates=[...Array.from({length:16},(_,i)=>[x+1.24*Math.sin(i*Math.PI/8),z+1.24*Math.cos(i*Math.PI/8)]),[x,z]];
+      const candidates=[...Array.from({length:16},(_,i)=>[x+(t.reach||1.24)*Math.sin(i*Math.PI/8),z+(t.reach||1.24)*Math.cos(i*Math.PI/8)]),[x,z]];
       const target=candidates.find(([a,b])=>Math.abs(a)<room.width/2-1 && Math.abs(b)<room.depth/2-1 &&
         Math.abs(api.surface(a,b,.56)-(t.at[2]||0))<.2);
       if(target)api.place(...target);
@@ -201,6 +201,7 @@ export function adventure(api,create){
     }
     $('#assist').hidden=!target||!!clip||!!choice;
     if(clip||choice)return '';
+    if(near?.auto)return near.text;
     if(near)return (api.touch?'':'E  ·  ')+near.label;
     if(t?.at[2] && distance(pos,t.at)<2.7 && pos.y<t.at[2]-.88)
       return (api.touch?'':'Spațiu · ')+(t.tip||'Sari!');

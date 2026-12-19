@@ -1,0 +1,106 @@
+import * as T from '../vendor/three.module.min.js';
+import {group,ball,box,cylinder,line,mesh,shadow,star,gold,batch,light,paint,mat} from '../shared/art.js';
+import {world} from './core.js';
+
+export const red=0xcf2433,blue=0x235794,green=0x197863,wood=0x894026,cream=0xffebc0,ink=0x241933;
+export function prop(p,at,scale=1){
+  const g=group(p);
+  g.position.copy(world(at,.03));
+  g.scale.setScalar(scale);
+  return g;
+}
+
+export function followBack(g,player,y=1.28){
+  g.position.set(0,y,-.28).applyQuaternion(player.quaternion).add(player.position);
+  g.rotation.y=player.rotation.y;
+}
+
+export function animal(p,at,type){
+  const g=prop(p,at);
+  const bunny=type==='rabbit',bear=type==='bear',cat=type==='cat';
+  const fur=bunny?0xd4e1f1:bear?0xb46a3d:cat?0xf09b3f:wood;
+  ball(g,fur,0,.61,-.14,.55,.68,.59);
+  ball(g,cream,0,.57,.23,.37,.45,.26);
+  ball(g,fur,0,1.31,.1,.69,.59,.56);
+  for(const s of [-1,1]){
+    if(cat)cylinder(g,fur,.44*s,1.84,.12,.02,.28,.59,4);
+    else{
+      const h=bunny?.71:.23,y=bunny?2.16:1.75;
+      ball(g,fur,.39*s,y,.08,.23,h,.19).rotation.z=-s*.18;
+      ball(g,0xffaa99,.39*s,y,.205,.135,h*.74,.1).rotation.z=-s*.18;
+    }
+    ball(g,cream,.17*s,1.22,.58,.21,.17,.14);
+    ball(g,ink,.23*s,1.43,.625,.08);
+    ball(g,fur,.33*s,.15,.26,.23,.17,.29);
+    if(bear)ball(g,fur,.54*s,.76,.01,.17,.34,.19).rotation.z=s*.51;
+  }
+  ball(g,ink,0,1.29,.71,.09,.063,.071);
+  if(cat)line(g,fur,[[0,.44,-.48],[.77,.67,-.66],[.92,1.35,-.67]],.11);
+  if(bunny)ball(g,cream,0,.55,-.71,.27);
+  batch(g);
+  return g;
+}
+
+export function railway(p,at){
+  const g=prop(p,at);
+  for(let i=0;i<3;i++){
+    const car=group(g,0,0,i*1.72);
+    box(car,red,0,.28,0,.95,.18,1.62);
+    box(car,[green,blue,0xee902d][i],0,.63,0,.82,.59,1.4,.09);
+    for(const s of [-1,1]){
+      for(const t of [-1,1]){
+        cylinder(car,ink,s*.46,.22,t*.49,.22,.22,.16).rotation.z=Math.PI/2;
+        box(car,cream,s*.42,.69,t*.34,.04,.3,.43);
+      }
+    }
+    if(!i){
+      cylinder(car,ink,0,1,-.38,.22,.14,.56);
+      box(car,ink,0,1.02,.37,1,.17,.82);
+      ball(car,light(0xffdf8a),0,.7,-.73,.14);
+    }
+  }
+  batch(g);
+  return g;
+}
+
+export function arc(g,start,end,t,height){
+  g.position.lerpVectors(start,end,t);
+  g.position.y+=4*t*(1-t)*height;
+}
+
+export function bellModel(p,at,color){
+  const g=prop(p,at);
+  cylinder(g,color,0,.69,0,.37,.71,1.09);
+  cylinder(g,gold,0,.22,0,.79,.8,.18);
+  ball(g,gold,0,1.28,0,.22);
+  return g;
+}
+
+export function cookie(p,at,shape,icing,topping){
+  const g=prop(p,at);
+  const dough=0xbc6428;
+  if(shape===0){
+    star(g,dough,0,0,0,1.17);
+    star(g,icing,0,0,.14,.97);
+  }else if(shape===1){
+    for(const [color,r,z] of [[dough,1.05,0],[icing,.86,.12]])
+      cylinder(g,color,0,0,z,r,r,.14,28).rotation.x=Math.PI/2;
+  }else{
+    for(const [color,r,z] of [[dough,1,0],[icing,.8,.13]]){
+      for(const s of [-1,1])ball(g,color,s*.42,.31,z,.65*r,.63*r,.1);
+      box(g,color,0,-.17,z,1.42*r,1.42*r,.17,.08).rotation.z=Math.PI/4;
+    }
+  }
+  if(topping)for(let i=0;i<9;i++){
+    const a=2.4*i,r=Math.sqrt(i)*.21;
+    ball(g,topping[i%topping.length],Math.cos(a)*r,Math.sin(a)*r,.265,.093);
+  }
+  batch(g);
+  return g;
+}
+
+export function hoop(p,at,r,color){
+  const g=prop(p,at);
+  mesh(g,color,new T.TorusGeometry(r,.085,6,36)).rotation.x=Math.PI/2;
+  return g;
+}

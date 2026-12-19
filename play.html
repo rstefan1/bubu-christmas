@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>Bubu și cadourile pierdute</title>
+<title>Bubu și magia Crăciunului</title>
 <link rel="stylesheet" href="./game.css?v=20261219-1">
 </head>
 <body>
@@ -26,17 +26,18 @@
 <header>
 <div class="panel" id="score">
 <svg><use href="#gift"/></svg>
-<div><div>Cadouri <b id="count">0 / 6</b></div><div id="progress"></div></div>
+<div><div><b id="count">Se încarcă…</b></div><div id="progress"></div></div>
 </div>
 <button id="hint" title="Indiciu (H)" aria-label="Indiciu"><svg><use href="#bulb"/></svg></button>
 <button id="audio" title="Sunet" aria-label="Sunet"><svg><use href="#sound"/></svg></button>
 <button id="pause" title="Pauză (Esc)" aria-label="Pauză"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="5" y="4" rx="1.5" width="5" height="16"/><rect x="14" y="4" rx="1.5" width="5" height="16"/></svg></button>
 </header>
 <div id="message" class="panel" role="status">Se încarcă planșa…</div>
-<div id="guide" hidden class="panel"><svg><use href="#jump"/></svg><span></span></div>
+<button id="guide" title="Ajutor de la Bubu" hidden class="panel"><svg><use href="#jump"/></svg><span></span></button>
+<section id="choices" class="panel" hidden></section>
 <footer class="panel">
 <span><kbd>WASD</kbd> Mișcare</span><span><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/></svg> Privește</span>
-<span><kbd>Spațiu</kbd> Sari</span><span><kbd>E</kbd> Ia / Lasă</span>
+<span><kbd>Spațiu</kbd> Sari</span><span><kbd>E</kbd> Acțiune</span>
 </footer>
 <div id="touch">
 <div id="stick"><div></div></div>
@@ -55,7 +56,10 @@
 <option value="2">Ridicat</option>
 </select></label>
 <a id="next" hidden>Planșa următoare →</a>
+<a id="diploma" href="./diploma.html" hidden>Diploma mea</a>
 <button id="resume"></button>
+<button id="assist" hidden>Ajută-mă, Bubu!</button>
+<a id="replay">Joacă din nou</a>
 <a id="home" href="./index.html">Toate planșele</a>
 </dialog>
 <script type="module" src="./game.js?v=20261219-1"></script>

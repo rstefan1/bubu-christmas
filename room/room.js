@@ -1,8 +1,8 @@
-import {fairyLights,train} from './decor.js';
+import {fairyLights} from './decor.js';
 import {createFire} from './fire.js';
 import * as T from '../vendor/three.module.min.js';
 import {detail,batchGlows,ball,box,cylinder,group,glow,light,line,mat,mesh,paint,random,shadow,star,gold,batch,cloth} from '../shared/art.js';
-import {tree,garland} from './christmas.js';
+import {tree,garland} from './christmas.js?v=2';
 
 // World units are decimetres.
 export const room={
@@ -146,7 +146,8 @@ function furniture(p,solid){
   solid(-11,-3,7.36,6.6,8.45);
   const bed=group(p,12.5,0,10.95);
   shadow(bed,0,0,0,17,16,.96);
-  box(bed,oak,0,1.77,0,10.6,2.5,9.3,.24);
+  box(bed,oak,0,2.65,0,10.6,.74,9.3,.24);
+  for(const x of [-4.84,4.84])for(const z of [-4.1,4.1])box(bed,oak,x,1.25,z,.55,2.5,.55);
   box(bed,ivory,0,3.48,0,10.8,1.6,9.5,.71);
   box(bed,green,0,4,-1.27,11.24,1.19,7.45,.56);
   box(bed,oak,0,5,4.61,10.86,9.58,.42,.18);
@@ -220,10 +221,11 @@ export function buildRoom(scene,[wood,rugMap]){
   }
   fireplace(p,flames);
   solid(-3,-14,11.5,4.2,8);
-  tree(p,...room.tree).scale.y=.91;
+  tree(p,...room.tree,false).scale.y=.91;
   solid(...room.tree,5,5,10);
   furniture(p,solid);
-  train(p,solid);
+  solid(-8,5,3.3,3.2,2.66);
+  solid(-5.7,1.75,3.5,3.6,4);
   batchGlows(p);
   for(const item of p.children){
     if(item.isGroup && item.position.length()>0){

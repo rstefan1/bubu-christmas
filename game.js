@@ -1,9 +1,10 @@
-import {loadProgress,saveProgress} from './shared/progress.js';
+import {read,write,record,prizes,canEnter} from './shared/journal.js';
+import {adventure} from './missions/core.js';
 import {profiles,steps,baseStep,FrameMonitor,startingProfile} from './shared/quality.js';
 import * as T from './vendor/three.module.min.js';
 import {createBubu} from './shared/bubu.js';
-import {beginScene,loadMaps,releaseModel,glow,shadow,star,light,group} from './shared/art.js';
-import {present} from './room/christmas.js';
+import {beginScene,loadMaps,releaseModel,shadow,group} from './shared/art.js';
+
 
 const release=new URL(import.meta.url).search;
 const {levels,playUrl}=await import('./levels/catalog.js'+release);
@@ -14,16 +15,27 @@ const selectedId=new URLSearchParams(location.search).get('level');
 const selected=levels.find(l=>l.id===selectedId);
 const homeUrl='./index.html'+release;
 // Never start a different level or write progress to the wrong save.
-if(!selected){
+if(!selected || !canEnter(selected.id)){
   location.replace(homeUrl);
   throw new Error('Missing or unknown level');
 }
 $('#home').href=homeUrl;
-const {room,buildRoom}=await selected.load();
+const [{room,buildRoom},{create}]=await Promise.all([
+  selected.load(),import('./missions/'+selected.id+'.js'+release)
+]);
 document.title=selected.title+' • Bubu';
 const nextLevel=levels[levels.indexOf(selected)+1];
 if(nextLevel)$('#next').href=playUrl(nextLevel);
-const firstProfile=startingProfile(navigator);
+const save=record(selected.id);
+if(new URLSearchParams(location.search).has('replay')){
+  save.step=0;
+  save.data={};
+  delete save.position;
+  write(selected.id,save);
+  history.replaceState(null,'',playUrl(selected));
+}
+const preference=read('quality','auto');
+const firstProfile=['0','1','2'].includes(preference)?Number(preference):startingProfile(navigator);
 const gl=canvas.getContext('webgl2',{antialias:firstProfile!==0,alpha:false});
 if(!gl){
   message.textContent='Jocul are nevoie de WebGL 2. Încearcă un browser actualizat, cu accelerarea grafică activată.';
@@ -39,27 +51,19 @@ scene.fog=new T.FogExp2(room.fog ?? 0x5e3030,room.density ?? .017);
 // Only children of these groups change with quality. Game state and world
 // transforms stay on their parents, including the gift on Bubu's back.
 const environment=group(scene),player=group(scene),model=group(player),pos=player.position;
-let level,bubu;
+let level,bubu,quest;
 const fill=new T.DirectionalLight(0xffeee0,.73);
 fill.position.set(1,3,5);
 scene.add(fill);
 const contact=shadow(scene,0,0,0,2.4,3.8,.93);
-const [treeX,treeZ]=room.tree;
-const gifts=room.presents.map(([x,y,z,color,ribbon,clue])=>{
-  const box=group(scene);
-  const marker=group(scene,x,y,z);
-  shadow(marker,0,.022,0,2.2,2.2);
-  glow(marker,0,.65,0,2.48,0xffcb43,.45);
-  const sparkle=star(marker,light(0xffeb87),0,1.66,0,.17);
-  glow(sparkle,0,0,.07,1);
-  return {x,y,z,box,marker,sparkle,clue,color,ribbon};
-});
-let time=0,held=null,total=0,paused=false,won=false,hints=false;
-let yaw=0,tilt=0,vertical=0,grounded=true,notice='',expiry=0;
-let sound=true,audio;
+let time=0,paused=false,won=false,hints=true;
+let yaw=0,tilt=room.tilt??0,vertical=0,grounded=true,notice='',expiry=0;
+let sound=read('sound',true),audio;
+$('#audio use').setAttribute('href',sound?'#sound':'#muted');
 const touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
 document.body.classList.toggle('touch',touch);
 const quality=$('#quality');
+quality.value=preference;
 const monitor=new FrameMonitor(navigator.connection?.saveData ? baseStep(0) : undefined);
 let step=baseStep(firstProfile);
 let loading=false,request=0;
@@ -96,10 +100,10 @@ async function setQuality(next){
     beginScene(index);
     releaseModel(environment);
     releaseModel(model);
-    for(const g of gifts)releaseModel(g.box);
+
     level=buildRoom(environment,maps);
     bubu=createBubu(model);
-    for(const g of gifts)present(g.box,g.color,g.ribbon);
+    if(!quest)startAdventure();
     renderer.shadowMap.enabled=index>0;
     renderer.shadowMap.needsUpdate=true;
   }
@@ -109,6 +113,7 @@ async function setQuality(next){
   resize();
 }
 quality.onchange=()=>{
+  write('quality',quality.value);
   setQuality(quality.value==='auto' ? Math.min(step,monitor.maxStep) : baseStep(Number(quality.value)));
 };
 function resize(){
@@ -126,7 +131,6 @@ function resize(){
   }
 }
 onresize=resize;
-setQuality(step);
 
 function unlock(){
   if(!sound||!window.AudioContext)return;
@@ -147,66 +151,36 @@ function bell(...notes){
     oscillator.stop(start+.75);
   });
 }
-function score(){
-  $('#count').textContent=total+' / '+gifts.length;
-  $('#progress').innerHTML=gifts.map((_,i)=>i<total?'<i class="done"></i>':'<i></i>').join('');
-}
-const progress=loadProgress(selected.id);
-function saveRound(){
-  progress.delivered=gifts.flatMap((g,i)=>g.delivered?[i]:[]);
-  progress.held=gifts.indexOf(held);
-  if(total===gifts.length)progress.finished=true;
-  saveProgress(selected.id,progress);
-}
-function carry(g){
-  held=g;
-  g.marker.visible=false;
-  player.add(g.box);
-  g.box.scale.setScalar(.68);
-  g.box.position.set(0,1.08,-.28);
-  g.box.rotation.y=0;
-  hints=true;
-}
-function deliver(g){
-  const a=total*1.04+.04;
-  g.marker.visible=false;
-  scene.add(g.box);
-  g.box.scale.setScalar(1);
-  g.box.position.set(treeX+Math.sin(a)*2.68,.03,treeZ+Math.cos(a)*2.68);
-  g.box.rotation.y=a+.22;
-  g.delivered=true;
-  held=null;
-  total++;
-}
 let cameraDistance=Infinity;
-function reset(){
-  pos.set(room.start[0],.022,room.start[1]);
-  player.rotation.y=-.45;
-  vertical=yaw=total=expiry=0;
-  tilt=room.tilt ?? 0;
+function place(x,z){
+  pos.set(x,surface(x,z,.56),z);
   grounded=true;
-  held=null;
-  hints=won=false;
+  vertical=yaw=0;
+  tilt=room.tilt??0;
   cameraDistance=Infinity;
-  for(const g of gifts){
-    scene.add(g.box);
-    g.box.scale.setScalar(1);
-    g.box.rotation.y=.4;
-    g.box.position.set(g.x,g.y+.024,g.z);
-    g.marker.visible=true;
-    g.delivered=false;
-  }
-  score();
 }
-reset();
-// Finished levels open as a fresh round, retaining their completion badge.
-if(progress.delivered.length<gifts.length){
-  for(const i of new Set(progress.delivered)){
-    if(Number.isInteger(i) && gifts[i])deliver(gifts[i]);
+function startAdventure(){
+  place(...room.start);
+  player.rotation.y=-.45;
+  quest=adventure({
+    id:selected.id,scene,room,pos,player,bell,save,touch,say:announce,place,surface,
+    clear:clearInput,hint, resume:togglePause,
+    get yaw(){return yaw},get level(){return level},get grounded(){return grounded},
+    get hints(){return hints},
+    turn(angle){yaw=angle},
+    win(count){
+      won=true;
+      const bonus=levels.find(l=>l.id==='village');
+      if(bonus&&count>=5&&selected!==bonus)$('#next').href=playUrl(bonus);
+      if(!paused)togglePause();
+    }
+  },create);
+  if(Array.isArray(save.position)){
+    const [x,y,z]=save.position;
+    if(Number.isFinite(x)&&Number.isFinite(z)&&Math.abs(x)<room.width/2 && Math.abs(z)<room.depth/2 &&
+       surface(x,z,.56)<3.8)place(x,z);
   }
-  const g=gifts[progress.held];
-  if(Number.isInteger(progress.held) && g && !g.delivered)carry(g);
-  score();
+  clearInput();
 }
 function announce(text,seconds=2){
   notice=text;
@@ -215,92 +189,48 @@ function announce(text,seconds=2){
 function togglePause(){
   if(paused){
     dialog.close();
-    if(won){reset();saveRound()}
+    won=false;
     monitor.reset();
     paused=false;
     return;
   }
   paused=true;
-  $('#graphics').hidden=won;
-  $('#next').hidden=!won || !nextLevel;
+  $('#graphics').hidden=won||!!quest?.locked;
+  $('#next').hidden=!won || !nextLevel || !canEnter(nextLevel.id) && !$('#next').href.includes('village');
   $('#place').textContent=selected.title;
+  $('#replay').href=playUrl(selected)+'&replay';
+  $('#diploma').hidden=selected.id!=='village'||!save.finished;
   clearInput();
   $('h1').textContent=won?'Crăciun fericit!':'Pauză';
-  $('dialog p').textContent=won?'Bravo! Tu și Bubu ați pus toate cadourile sub brad. Acum poate începe sărbătoarea!':
-    'Găsește cadourile și du-le pe rând la brad. '+(touch?
-    'Mișcă-te cu maneta și trage pe ecran ca să privești în jur. Apasă cadoul pentru a-l lua sau a-l lăsa.':
-    'Folosește WASD sau săgețile, trage cu mouse-ul pentru a privi în jur și apasă E pentru a lua sau a lăsa un cadou.')+
-    ' Becul îți arată drumul.';
-  $('#resume').textContent=won?'Joacă din nou':'Continuă';
+  $('dialog p').textContent=won?
+    'Bravo! Ai câștigat accesoriul „'+prizes[selected.id][1]+'”. Îl găsești în garderobă.':
+    (quest?.objective||'Se pregătește planșa…')+' '+(touch?
+    'Mișcă-te cu maneta și trage pe ecran ca să privești în jur.':
+    'Folosește WASD, trage cu mouse-ul și apasă E pentru acțiuni.')+
+    ' Apasă săgeata pentru ajutor.';
+  $('#resume').textContent=won?'Explorează în continuare':'Continuă';
   dialog.showModal();
 }
 $('#resume').onclick=$('#pause').onclick=togglePause;
 dialog.oncancel=e=>{e.preventDefault();togglePause()};
 $('#audio').onclick=()=>{
   sound=!sound;
+  write('sound',sound);
   $('#audio use').setAttribute('href',sound?'#sound':'#muted');
   unlock();bell(784);
 };
-function hint(){
-  hints=!hints;
+function hint(value){
+  hints=typeof value==='boolean'?value:!hints;
 }
 $('#hint').onclick=hint;
 function jump(){
-  if(!level||!grounded||paused)return;
+  if(!level||!grounded||paused||quest?.locked)return;
   grounded=false;
   vertical=9.7;
   bell(440);
 }
-const jumpTip=room.jumpTip || 'Sari pe cărți!';
-const distance=(x,z)=>Math.hypot(pos.x-x,pos.z-z);
-function closest(){
-  let target=null,range=Infinity;
-  for(const g of gifts){
-    const d=distance(g.x,g.z);
-    if(!g.delivered&&d<range){range=d;target=g}
-  }
-  return target;
-}
-function nearGift(g){
-  return g&&distance(g.x,g.z)<1.86&&Math.abs(pos.y-g.y)<.94;
-}
-function nearTree(){
-  return distance(treeX,treeZ)<4.87;
-}
 function interact(){
-  if(paused)return;
-  if(held){
-    if(!nearTree()){
-      hints=true;
-      announce('Mai aproape de brad!');
-      return;
-    }
-    deliver(held);
-    saveRound();
-    score();
-    hints=false;
-    if(total===gifts.length){
-      won=true;
-      updateUI();
-      renderer.render(scene,camera);
-      bell(523,659,784,1047,784,1047,1319);
-      togglePause();
-    }else{
-      bell(659,784,988);
-      announce('Bravo! Ai pus cadoul sub brad.');
-    }
-    return;
-  }
-  const g=closest();
-  if(!nearGift(g)){
-    hints=true;
-    announce(g&&distance(g.x,g.z)<2.5?jumpTip:'Apropie-te de un cadou!');
-    return;
-  }
-  carry(g);
-  saveRound();
-  expiry=0;
-  bell(587,880);
+  if(!paused)quest?.interact();
 }
 
 const keys=new Set();
@@ -323,6 +253,10 @@ document.addEventListener('visibilitychange',()=>{
 window.addEventListener('pointerdown',unlock);
 window.addEventListener('keydown',e=>{
   if(paused)return;
+  if(quest?.choosing){
+    if(e.code==='Escape')quest.closeChoices();
+    return;
+  }
   if(e.code==='Space'||e.code.startsWith('Arrow'))e.preventDefault();
   if(e.repeat)return;
   unlock();
@@ -337,7 +271,7 @@ window.addEventListener('keydown',e=>{
 });
 window.addEventListener('keyup',e=>keys.delete(e.code));
 canvas.onpointerdown=e=>{
-  if(lookId!==null)return;
+  if(lookId!==null||quest?.locked)return;
   lookId=e.pointerId;
   canvas.setPointerCapture(lookId);
   lastX=e.clientX;
@@ -378,10 +312,15 @@ function surface(x,z,radius){
   return y;
 }
 const down=(...codes)=>Number(codes.some(code=>keys.has(code)));
+function axes(){
+  return {
+    x:T.MathUtils.clamp(stickX+down('ArrowRight','KeyD')-down('ArrowLeft','KeyA'),-1,1),
+    z:T.MathUtils.clamp(stickY+down('ArrowDown','KeyS')-down('ArrowUp','KeyW'),-1,1)
+  };
+}
 function move(dt){
   yaw+=(down('KeyQ')-down('KeyR'))*dt*2.35;
-  const x=stickX+down('ArrowRight','KeyD')-down('ArrowLeft','KeyA');
-  const z=stickY+down('ArrowDown','KeyS')-down('ArrowUp','KeyW');
+  const {x,z}=axes();
   const speed=Math.min(1,Math.hypot(x,z));
   if(speed>.05){
     const angle=Math.atan2(x,z)+yaw;
@@ -405,6 +344,14 @@ function move(dt){
 }
 
 function follow(dt=1/90){
+  const view=quest?.view;
+  if(view){
+    const target=new T.Vector3(...view[1]);
+    camera.position.set(...view[0]);
+    if(camera.aspect<.85 && !view[2])camera.position.lerp(target,-.46);
+    camera.lookAt(target);
+    return;
+  }
   const portrait=camera.aspect<.86;
   const radius=portrait?6.25:5.25;
   const pitch=(portrait ? .38 : .22)+tilt;
@@ -431,28 +378,13 @@ function follow(dt=1/90){
 }
 
 function updateUI(){
-  const gift=closest();
-  const ready=held?nearTree():nearGift(gift);
-  const prefix=touch?'':'E  ·  ';
-  let text=time<expiry?notice:'';
-  if(ready)text=prefix+(held?'Lasă cadoul sub brad':'Ia cadoul');
-  else if(gift&&!held&&distance(gift.x,gift.z)<2.55&&gift.y-pos.y>.93)text=(touch?'':'Spațiu  ·  ')+jumpTip;
+  const prompt=quest.ui();
+  const text=time<expiry?notice:prompt;
   if(message.textContent!==text)message.textContent=text;
   message.hidden=!text;
-  $('#action').classList.toggle('active',!!ready);
-  guide.hidden=!hints||ready||won;
-  const bulb=$('#hint');
-  if(bulb.getAttribute('aria-pressed')!==String(hints))bulb.setAttribute('aria-pressed',String(hints));
-  if(!guide.hidden){
-    const x=held?treeX:gift.x,z=held?treeZ:gift.z;
-    const waypoint=room.waypoint?.(pos,x,z);
-    const [tx,tz]=waypoint || [x,z];
-    const angle=Math.atan2(tx-pos.x,pos.z-tz)+yaw;
-    $('#guide svg').style.transform='rotate('+angle+'rad)';
-    const clue=waypoint ? waypoint[2] : held?'Du cadoul la brad':'Caută '+gift.clue;
-    if($('#guide span').textContent!==clue)$('#guide span').textContent=clue;
-  }
+  $('#hint').setAttribute('aria-pressed',String(hints));
 }
+setQuality(step);
 let previous=performance.now(),due=0;
 renderer.setAnimationLoop(now=>{
   if(paused||!level){
@@ -468,19 +400,18 @@ renderer.setAnimationLoop(now=>{
   const elapsed=(now-previous)/1000;
   const dt=Math.min(.12,Math.max(0,elapsed));
   previous=now;
-  if(!loading && quality.value==='auto'){
+  if(!loading && !quest.locked && quality.value==='auto'){
     const next=monitor.sample(elapsed,step);
     if(next!==step)setQuality(next);
   }
   time+=dt;
-  for(let left=dt;left>0;left-=1/90)move(Math.min(left,1/90));
-  follow(dt);
+  if(!quest.locked){
+    for(let left=dt;left>0;left-=1/90)move(Math.min(left,1/90));
+  }else bubu.animate(time,0,false);
   level.animate(time);
-  for(const g of gifts)if(g.marker.visible){
-    g.sparkle.rotation.y=time*2;
-    g.sparkle.position.y=1.66+.11*Math.sin(time*3);
-    g.box.rotation.y=.42+.14*Math.sin(time);
-  }
+  quest.update(dt,axes());
+  contact.visible=!quest.locked;
+  follow(dt);
   updateUI();
   renderer.render(scene,camera);
 });

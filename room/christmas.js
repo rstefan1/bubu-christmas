@@ -26,7 +26,7 @@ const twig=new T.PlaneGeometry(1,1);
 const ornaments=[[5,3],[7,5],[10,7]].map(([w,h])=>new T.SphereGeometry(1,w,h));
 const red=mat(0xd40e19,null,.68);
 
-export function tree(parent,x,z){
+export function tree(parent,x,z,withStar=true){
   const small=ornaments[detail];
   const tree=group(parent,x,0,z);
   shadow(tree,0,0,0,10,10,.95);
@@ -64,8 +64,8 @@ export function tree(parent,x,z){
     }
   }
   line(tree,0x866024,wire,.019,380);
-  star(tree,light(0xffdb65),0,10.43,0,.81);
-  glow(tree,0,10.42,.16,3.8,0xffb52c,.87);
+  if(withStar)star(tree,light(0xffdb65),0,10.43,0,.81);
+  if(withStar)glow(tree,0,10.42,.16,3.8,0xffb52c,.87);
   return tree;
 }
 
