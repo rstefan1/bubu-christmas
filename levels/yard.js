@@ -1,16 +1,10 @@
 import {ball,box,cylinder,group,glow,light,line,mat,shadow} from '../shared/art.js';
 import {garland} from '../room/christmas.js';
-import {presents} from './scene.js';
 import {winter,fir,bark,snow} from './winter.js';
 
 export const room={
   width:52,depth:48,start:[0,8],tree:[6.5,-8.6],maps:['oak'],outside:true,
-  fog:0xb8a9c5,density:.013,jumpTip:'Sari pe sanie!',
-  presents:presents([
-    [-2.7,1,'la omul de zăpadă'],[-19,-10,'lângă prispă'],
-    [15,-19,'lângă gardul din spate'],[18,6,'pe sanie',1.43],
-    [-17,16,'după fântână'],[2,20,'la poarta curții']
-  ])
+  fog:0xb8a9c5,density:.013,
 };
 
 function cottage(p,solid,wood){

@@ -7,14 +7,6 @@ import {tree,garland} from './christmas.js?v=2';
 // World units are decimetres.
 export const room={
   width:36,depth:32,start:[0,5],tree:[5.6,-7.7],
-  presents:[
-    [-2.64,0,-.8,0x039896,null,'lângă covor'],
-    [12,0,-12,0xe33336,null,'la fereastră'],
-    [-14,0,-9,0x5d67de,0xffcb65,'în spatele fotoliului'],
-    [-12,1.34,6,0xeb3372,null,'pe cărți'],
-    [2,0,13,0x0ba36c,0xff5941,'lângă ușă'],
-    [13,0,4,0x8e40c9,0xffcf53,'lângă pat']
-  ]
 };
 
 const oak=mat(0xbd815c);

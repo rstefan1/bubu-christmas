@@ -16,11 +16,6 @@ const canvas=$('#world'), message=$('#message'), guide=$('#guide'), dialog=$('di
 const selectedId=new URLSearchParams(location.search).get('level');
 const selected=levels.find(l=>l.id===selectedId);
 const homeUrl='./index.html'+release;
-// Never start a different level or write progress to the wrong save.
-if(!selected || !canEnter(selected.id)){
-  location.replace(homeUrl);
-  throw new Error('Missing or unknown level');
-}
 $('#home').href=$('#back').href=homeUrl;
 const full=$('#fullscreen'),root=document.documentElement;
 const enter=root.requestFullscreen||root.webkitRequestFullscreen;
@@ -131,6 +126,7 @@ async function setQuality(next){
     bubu=createBubu(model);
     equip(bubu.root,outfit());
     if(!quest)startAdventure();
+    else quest.update(0,{x:0,z:0});
     renderer.shadowMap.enabled=index>0;
     renderer.shadowMap.needsUpdate=true;
   }
@@ -189,10 +185,11 @@ function startAdventure(){
       if(!paused)togglePause();
     }
   },create);
+  quest.update(0,{x:0,z:0});
   if(Array.isArray(save.position)){
     const [x,y,z]=save.position;
     if(Number.isFinite(x)&&Number.isFinite(z)&&Math.abs(x)<room.width/2 && Math.abs(z)<room.depth/2 &&
-       surface(x,z,.56)<3.8)place(x,z);
+       surface(x,z,.56)<=Math.max(3.8,y+.1))place(x,z);
   }
   clearInput();
 }

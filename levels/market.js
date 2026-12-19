@@ -1,17 +1,12 @@
 import * as T from '../vendor/three.module.min.js';
 import {ball,batch,box,cylinder,group,glow,gold,light,line,mat,mesh,shadow,star} from '../shared/art.js';
-import {presents,platform} from './scene.js';
+import {platform} from './scene.js';
 import {winter,snow,bark} from './winter.js';
 import {lampPost,sign} from './town.js';
 
 export const room={
   width:64,depth:56,start:[0,16],tree:[5.5,-8.5],maps:['oak'],outside:true,
-  fog:0x815977,density:.013,jumpTip:'Sari pe lada cu jucării!',
-  presents:presents([
-    [-2.6,9,'lângă carusel'],[-22,-12,'la turta dulce'],
-    [2,-17,'la globuri'],[24,-4,'pe lada cu jucării',1.38],
-    [16,17,'la căsuța cu ceai'],[-21,18,'la cozonaci']
-  ])
+  fog:0x815977,density:.013,
 };
 const red=0xc11f32,green=0x12675b,cream=0xffebbd;
 const small=new T.SphereGeometry(1,6,4);
@@ -36,6 +31,7 @@ function booth(p,solid,x,z,wood,title,color,kind,reverse=false){
     if(i%2)glow(g,i*1.12,8.85,3.92,.99);
   }
   sign(g,title,0,10.45,3.7,10,2.5,color===red?'#8f1722':'#065244');
+  sign(g,title,0,2.4,3.54,8.35,1.76,'#423047');
   for(let i=-3;i<=3;i++){
     const u=i*1.47;
     if(kind===0){

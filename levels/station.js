@@ -1,17 +1,11 @@
 import * as T from '../vendor/three.module.min.js';
 import {ball,box,cylinder,group,glow,gold,light,line,mat,shadow,detail,batch} from '../shared/art.js';
-import {presents} from './scene.js';
 import {winter,snow,fir} from './winter.js';
 import {bench,clock,lampPost,sign,windows} from './town.js';
 
 export const room={
   width:64,depth:50,start:[0,12],tilt:-.047,tree:[-6,-6.8],maps:['oak'],outside:true,
-  fog:0x8492b9,density:.011,jumpTip:'Sari pe valiză!',
-  presents:presents([
-    [-2.4,5,'lângă bagaje'],[-24,-8,'lângă locomotivă'],
-    [0,-11,'la ceasul de pe peron'],[23,-8,'în dreptul vagonului'],
-    [19,14,'pe valiza albastră',1.42],[-21,18,'la casa de bilete']
-  ])
+  fog:0x8492b9,density:.011,
 };
 const black=0x1d2434, red=0xb62226,green=0x136259,blue=0x224b86;
 

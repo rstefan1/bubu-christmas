@@ -2,11 +2,6 @@ import * as T from '../vendor/three.module.min.js';
 import {box,group,mat,mesh,paint,random,shadow,detail,batch,batchGlows} from '../shared/art.js';
 import {tree} from '../room/christmas.js';
 
-const colors=[0xff3245,0x109eab,0x9b48db,0x1862d4,0xf43189,0x018a58];
-export function presents(locations){
-  return locations.map(([x,z,clue,y=0],i)=>[x,y,z,colors[i],i%2?0xffdd85:null,clue]);
-}
-
 export function print(p,map,x,y,z,w,h){
   return mesh(p,new T.MeshBasicMaterial({map}),new T.PlaneGeometry(w,h),x,y,z);
 }

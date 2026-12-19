@@ -1,17 +1,11 @@
 import * as T from '../vendor/three.module.min.js';
 import {ball,box,cylinder,group,glow,gold,mat,paint,shadow} from '../shared/art.js';
-import {stage,walls,windowPane,floor,presents} from './scene.js';
+import {stage,walls,windowPane,floor} from './scene.js';
 import {createFire} from '../room/fire.js';
 
 export const room={
   width:82,depth:34,start:[-24,6],tree:[-17.8,-7.7],maps:['oak'],
   fog:0x99512e,density:.013,cameraCeiling:6.44,
-  jumpTip:'Sari pe lavița joasă!',
-  presents:presents([
-    [-26.6,-.6,'pe covorul țesut'],[-37,11,'lângă pat'],
-    [0,-11,'în tindă, la ușă'],[1,12,'în tindă, la cuier'],
-    [32,-10,'pe lavița joasă',1.45],[36,11,'lângă lada de zestre']
-  ]),
   waypoint(pos,x){
     const direction=Math.sign(x-pos.x);
     for(const door of direction>0?[-7,7]:[7,-7]){

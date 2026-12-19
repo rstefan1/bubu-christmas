@@ -1,17 +1,11 @@
 import * as T from '../vendor/three.module.min.js';
 import {ball,box,cylinder,group,light,line,mat,mesh,paint,shadow} from '../shared/art.js';
 import {garland} from '../room/christmas.js';
-import {stage,print,walls,windowPane,tiledFloor,platform,presents} from './scene.js';
+import {stage,print,walls,windowPane,tiledFloor,platform} from './scene.js';
 
 export const room={
   width:58,depth:56,start:[0,16],tree:[7.4,-10],maps:['oak'],
   fog:0x587dab,density:.011,cameraCeiling:6.42,
-  jumpTip:'Sari pe cutia cu cabluri!',
-  presents:presents([
-    [-2.7,9,'pe culoarul central'],[-24,-17,'lângă ferestre'],
-    [-3,-23,'în spatele catedrei'],[23,1,'sub calculatoare'],
-    [15,24,'după ultimul scaun'],[-18,14,'pe cutia cu cabluri',1.38]
-  ])
 };
 
 const ink=0x172739,steel=0x8293a5,blue=0x145eac;

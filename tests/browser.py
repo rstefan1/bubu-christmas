@@ -1,0 +1,70 @@
+"""Run from the repository root with Python Playwright and Chromium installed."""
+from pathlib import Path
+from urllib.parse import urlsplit
+
+from playwright.sync_api import sync_playwright
+
+
+ROOT = Path(__file__).resolve().parents[1]
+BASE = 'https://local.test/bubu-gift/'
+LEVELS = 'room lab kitchen house yard forest market station school village'.split()
+
+
+def serve(route):
+    url = urlsplit(route.request.url)
+    name = url.path.removeprefix('/bubu-gift/')
+    path = (ROOT / name).resolve()
+    assert ROOT in path.parents and path.is_file(), name
+    if name in ('home.js', 'start.js', 'game.js', 'levels/catalog.js'):
+        assert 'v=' in url.query, 'Unversioned script ' + name
+    if name == 'game.js':
+        script = path.read_text() + '\n' + (ROOT / 'tests/adventures.js').read_text()
+        route.fulfill(body=script, content_type='application/javascript')
+    else:
+        route.fulfill(path=path)
+
+
+def verify(page):
+    errors = []
+    page.on('pageerror', lambda error: errors.append(str(error)))
+    page.route(BASE + '**', serve)
+    page.add_init_script("""localStorage.setItem('bubu-christmas:v2:quality','"0"')""")
+    page.goto(BASE + 'play.html?level=village')
+    page.wait_for_url('**/index.html*')
+    page.locator('.start').click()
+    page.locator('#sound').click()
+    for i, key in enumerate(LEVELS):
+        page.set_viewport_size({'width': 390, 'height': 820} if i % 2 else
+                               {'width': 740, 'height': 360})
+        assert bool(page.locator('.bonus').get_attribute('href')) == (i >= 5)
+        card = page.locator('nav a').nth(i)
+        assert f'level={key}' in card.get_attribute('href')
+        card.click()
+        page.wait_for_function('window.testLevel && document.querySelector("#count").textContent !== "Se încarcă…"')
+        print(key, page.evaluate('testLevel()'))
+        page.locator('#back').click()
+        page.wait_for_url('**/index.html*')
+    assert 'Marele explorator' in page.locator('#collection').inner_text()
+    page.locator('.tools a').first.click()
+    page.wait_for_url('**/wardrobe.html*')
+    page.locator('#items #village').wait_for()
+    assert page.locator('#items button:enabled').count() == 10
+    for name in ['room', 'lab', 'house', 'market', 'school', 'village']:
+        page.locator('#' + name).click()
+    assert page.locator('#items [aria-pressed=true]').count() == 5
+    page.locator('.home-back').click()
+    page.locator('#diploma').click()
+    page.locator('#name').fill('Ștefan')
+    with page.expect_download() as download:
+        page.locator('#download').click()
+    assert download.value.path().read_bytes().startswith(b'\x89PNG')
+    assert 'Ștefan' not in page.evaluate('JSON.stringify(localStorage)')
+    assert not errors, errors
+    print('Wardrobe, badges and diploma OK')
+
+
+if __name__ == '__main__':
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(args=['--enable-unsafe-swiftshader'])
+        verify(browser.new_page(has_touch=True))
+        browser.close()

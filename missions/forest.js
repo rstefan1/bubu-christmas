@@ -9,16 +9,20 @@ export function create(c){
   const paw=group(c.p);
   for(let i=0;i<30;i++){
     const t=i/29;
-    const x=-13*t,z=10+t*4+Math.sin(t*7)+(i%2?.28:-.28);
+    const x=-6.6-6.4*t,z=6+t*8+Math.sin(t*7)+(i%2?.28:-.28);
     ball(paw,0x7394bc,x,.061,z,.22,.038,.15);
   }
   batch(paw);
   const tasks=[
-    task([-6,12],'Urmează urmele de lăbuțe','Pe urmele iepurașului','🐾',{auto:true,range:3.3}),
+    task([-9.8,10],'Urmează urmele de lăbuțe','Pe urmele iepurașului','🐾',{auto:true,range:3.3}),
     task([-13,14],'Găsește iepurașul','Mângâie iepurașul','🐰',{act(){c.burst()}}),
     task([0,21],'Condu-l la părinți','Reunește familia','🐇',{range:3.4})
   ];
   const stream=group(c.p);
+  for(const s of [-1,1])for(let i=0;i<9;i++){
+    ball(stream,0xeaf6ff,s*(5.72+.24*Math.sin(i*3)),.12,5.4+i*1.38,.71,.29,1.51);
+    ball(stream,0xeaf6ff,-5+i*1.26,.08,11+s*6.28,1.28,.25,.49);
+  }
   box(stream,0x3175b7,0,.048,11,11,.07,12.4);
   for(let i=0;i<17;i++)box(stream,0x70baed,Math.sin(i*37)*4,.091,5.4+i*.69,1.9,.012,.09);
   const rocks=[[0,15,.74],[-1,11,1.14],[.5,7,.81]];

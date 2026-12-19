@@ -1,15 +1,10 @@
 import {ball,box,cylinder,group,line,mat,shadow,gold,light} from '../shared/art.js';
 import {garland} from '../room/christmas.js';
-import {stage,tiledFloor,walls,windowPane,platform,presents} from './scene.js';
+import {stage,tiledFloor,walls,windowPane,platform} from './scene.js';
 
 export const room={
   width:46,depth:42,cameraCeiling:6.9,start:[0,9],tree:[8,-7.2],maps:['oak'],
-  fog:0xc68968,density:.013,jumpTip:'Sari pe cutia cu biscuiți!',
-  presents:presents([
-    [-2.4,2,'lângă mărul roșu'],[-18,-11,'lângă frigider'],
-    [18,-10,'pe cutia cu biscuiți',1.38],[12,16,'la masa de bucătărie'],
-    [-17,16,'în spatele scaunului'],[-1,-13,'în fața cuptorului']
-  ])
+  fog:0xc68968,density:.013,
 };
 
 const green=0x488878,trim=0x285652,cream=0xffebc9,red=0xcd3532,iron=0x222536;

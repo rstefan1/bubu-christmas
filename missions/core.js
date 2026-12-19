@@ -161,7 +161,7 @@ export function adventure(api,create){
   }
   function available(){
     if((bonus||!close(current()))&&close(optional()))return secret;
-    if(close(current()))return current();
+    if(!bonus&&close(current()))return current();
   }
   function interact(){
     if(clip)return;
@@ -214,7 +214,7 @@ export function adventure(api,create){
     }
     script.update?.(dt,axis);
     const t=current();
-    if(t?.auto && !bonus && !clip && !choice && close(t) && api.grounded)run(t);
+    if(dt>0 && t?.auto && !bonus && !clip && !choice && close(t) && api.grounded)run(t);
     const target=focus();
     marker.visible=!!target&&!clip&&!choice&&(target!==secret||bonus||!current())&&(!target.hideMarker||assist);
     caption.visible=marker.visible&&distance(pos,target.at)<14&&!target.auto;

@@ -1,11 +1,12 @@
 import * as T from '../vendor/three.module.min.js';
-import {ball,box,cylinder,group,batch,line,light,star} from '../shared/art.js';
+import {ball,box,cylinder,group,batch,line,light,star,shadow} from '../shared/art.js';
 import {sled,snow} from '../levels/winter.js';
 import {task} from './core.js';
 import {red,blue,ink,wood,green,prop} from './toys.js';
 
 export function create(c){
   const center=[-7,-3.5],man=prop(c.p,center),tasks=[];
+  const base=shadow(c.p,-7,0,-3.5,7,7,.81);
   const balls=[],sizes=[1.93,1.52,1.14];
   const previous=c.pos.clone();
   let rolled=0;
@@ -125,6 +126,7 @@ export function create(c){
         shovel.rotation.x=0;shovel.position.copy(c.pos);shovel.position.x+=1;
       }
       snowdrifts.forEach((g,i)=>g.visible=c.step<=10+i);
+      base.visible=c.step>=2;
       face.visible=c.step>=6;nose.visible=c.step>=7;
       nose.scale.y=c.data.nose?1.33:.74;
       scarf.visible=c.step>=8;hat.visible=c.step>=9||c.step===8&&c.busy;

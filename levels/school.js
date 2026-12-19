@@ -1,17 +1,12 @@
 import * as T from '../vendor/three.module.min.js';
 import {ball,box,cylinder,group,line,mat,mesh,paint,shadow} from '../shared/art.js';
-import {presents,platform,floor} from './scene.js';
+import {floor} from './scene.js';
 import {winter,fir,snow} from './winter.js';
 import {clock,bench,windows,sign} from './town.js';
 
 export const room={
   width:60,depth:54,start:[0,13],tilt:-.05,tree:[6.5,-8.7],maps:[],outside:true,
-  fog:0x91b3c9,density:.011,jumpTip:'Sari pe podium!',
-  presents:presents([
-    [-2.7,6,'lângă mingea de baschet'],[-22,-12,'lângă banca albastră'],
-    [0,-15,'la intrarea în școală'],[23,-8,'pe podium',1.38],
-    [0,22,'în poarta de fotbal'],[-21,20,'lângă omul de zăpadă']
-  ])
+  fog:0x91b3c9,density:.011,
 };
 const red=0xc42c29, blue=0x155084,cream=0xffebc8;
 
@@ -93,7 +88,6 @@ export function buildRoom(scene){
   floor(p,mat(0xffffff,court),-9,3.6,18,24,.012);
   bench(p,solid,-21,-7,blue);
   bench(p,solid,21,15,red,Math.PI);
-  for(let i=0;i<3;i++)platform(p,solid,19+i*4,-8,3.96,3.22,[red,blue,0xd18c19][i],[.96,1.38,.67][i]);
   for(const [x,z] of [[-26,3],[25,4],[12,21],[-12,23]])fir(p,x,z,13,solid);
   const man=group(p,-19,0,19);
   solid(-19,19,3.56,3.56,6.1);

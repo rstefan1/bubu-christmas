@@ -1,81 +1,75 @@
-# Bubu și cadourile pierdute
+# Bubu și magia Crăciunului
 
-A static, third-person Christmas treasure hunt with Romanian UI. Help Bubu
-find six lost presents in each of nine levels and carry them to the decorated
-tree, one at a time.
-The game needs WebGL 2. There is no build step, backend or external CDN.
+A static third-person Christmas adventure in Romanian. The game uses local
+Three.js modules, procedural models and Web Audio. It requires WebGL 2.
+There is no build step, backend or external CDN.
 
 ## Run locally
 
-From the repository root, run `python3 -m http.server 8026`, then open
+Run `python3 -m http.server 8026` in the repository root and open
 [the game](http://localhost:8026/) or [the model viewer](http://localhost:8026/preview.html).
 Use HTTP, since browsers restrict module loading from file URLs.
 
-## Levels
+## Adventures
 
-All nine levels are available immediately from the homepage. The menu uses
-static previews and loads no 3D engine. The pause and victory menus link
-back to the homepage. A victory also offers the next level when available.
+All nine main levels are available immediately. Each has three missions, one
+optional badge and a wearable reward. Finishing any five different levels
+unlocks Santa's village, including the direct link. Completing the village
+unlocks a crown and [a printable diploma](./diploma.html).
 
-| Level | Direct link | Jump target |
-| --- | --- | --- |
-| Camera de Crăciun | [Room](./play.html?level=room) | Books |
-| Laboratorul de informatică | [Lab](./play.html?level=lab) | Cable box |
-| Bucătăria | [Kitchen](./play.html?level=kitchen) | Biscuit tin |
-| Casa bunicilor | [House](./play.html?level=house) | Bench in the second room |
-| Curtea înzăpezită | [Yard](./play.html?level=yard) | Sled |
-| Pădurea fermecată | [Forest](./play.html?level=forest) | Tree stump |
-| Târgul de Crăciun | [Market](./play.html?level=market) | Toy crate |
-| Gara de munte | [Station](./play.html?level=station) | Blue suitcase |
-| Curtea școlii | [School](./play.html?level=school) | Podium |
+| Level | Missions |
+| --- | --- |
+| [Camera de Crăciun](./play.html?level=room) | Return gifts, climb to the star and start the toy train |
+| [Laboratorul de informatică](./play.html?level=lab) | Catch a mouse, draw a card and jump on giant keys |
+| [Bucătăria](./play.html?level=kitchen) | Mix dough, decorate biscuits, bake and serve |
+| [Casa bunicilor](./play.html?level=house) | Repeat a melody, open the chest and light lanterns |
+| [Curtea înzăpezită](./play.html?level=yard) | Roll a snowman, clear a path and steer a sled |
+| [Pădurea fermecată](./play.html?level=forest) | Reunite a rabbit family, cross the stream and follow fireflies |
+| [Târgul de Crăciun](./play.html?level=market) | Hit targets, shop at stalls and repair the carousel |
+| [Gara de munte](./play.html?level=station) | Match bags to cars, repair a coupling and dispatch the train |
+| [Curtea școlii](./play.html?level=school) | Score goals and baskets, run the relay and reach the podium |
+| [Satul lui Moș Crăciun](./play.html?level=village) | Lead the reindeer, assemble toys and deliver presents by sleigh |
 
 ## Play
 
-| Action | Desktop | Touch |
-| --- | --- | --- |
-| Move relative to the camera | WASD or arrows | Left joystick |
-| Look around | Drag, or Q and R to turn | Drag the scene |
-| Jump | Space | Up button |
-| Pick up or deliver a present | E | Present button |
-| Toggle direction hints | H or light bulb | Light bulb |
-| Pause and read instructions | Escape or pause | Pause |
+- Walk with WASD, arrows or the touch stick. Drag to look around or turn with Q and R.
+- Use Space or the jump button to jump. Use E or the on-screen E to interact.
+- Tap the direction arrow to face the objective. H toggles hints. Select the bonus to track it.
+- Esc opens the pause menu. Its help button assists with the current step.
+- Use the top left arrow to return to the menu. Fullscreen is available in supported browsers.
+- Use the [wardrobe](./wardrobe.html) to combine accessories. Items in the same slot replace one another.
 
-Jump to reach the elevated present in each level. Bring each present
-close to the tree and interact again. The counter tracks delivered gifts.
-Delivered and carried gifts are saved by level in browser local storage.
-Bubu returns to the starting point on reload. Completed levels can be replayed.
+Progress, outfits and preferences use browser-local storage under
+`bubu-christmas:v2:`. Replay keeps earned rewards. The original gift hunt's
+`bubu-gift:v1:` data is separate. The diploma name is drawn locally and is
+never sent or saved by the game.
 
-## Publish
+## Project structure
 
-Serve the repository as static files, including `assets/`, `shared/`,
-`levels/`, `room/` and `vendor/`. All game URLs are relative. To integrate with
-`lumea-lui-bubu` after the desired revision is available on GitHub,
-add this repository as a submodule in the parent site, following its
-existing train layout.
-
-```sh
-git submodule add -b master https://github.com/rstefan1/bubu-gift.git gift
-```
-
-Link to `./gift/` from the village. Test the parent site with `make serve`.
-The game does not modify or publish the parent repository.
-
-## Implementation
-
-- `levels/catalog.js` lists the level names and dynamic imports for both pages.
-- `levels/scene.js` builds shared scenery and `levels/winter.js` adds snow.
-- `game.js` handles input, physics, the camera, audio and game progress.
-- `room/room.js` defines the first level, its spawn point, colliders,
-  presents and tree. Positions are in decimetres. Y is up.
+- `start.js` validates the route before loading the renderer.
+- `levels/catalog.js` lists the level names and lazy imports. `levels/` and
+  `room/` build the world in decimetres with Y up.
+- `game.js` handles physics, third-person camera, input and rendering.
+- `missions/core.js` handles checkpoints, actions and hints. Each level has
+  a script under `missions/` with the same ID as its catalog entry.
 - `shared/bubu.js` builds Bubu using smooth geometry based on the plush toy.
   Bubu is about 13.5 cm tall including the antennae.
 - `shared/art.js` provides geometry, textures and draw batching.
 - `vendor/` contains Three.js r170 and its MIT license.
 
+## Browser checks
+
+With Python Playwright and its Chromium installed, run `python3 tests/browser.py`.
+The test serves local files under a simulated subdirectory and uses a fresh
+browser context. It advances the mission clock and uses assisted positioning
+for most objectives. It also tests unassisted jumps, a wrong wagon, sled
+boarding, touch layouts, a quality change, the five-star gate, rewards and
+the PNG download. Test instrumentation is only added by Playwright.
+
 ## Graphics quality
 
-Quality starts on **Automat** every visit. The pause menu shows the active
-profile and lets players lock a profile for the current session. Changing
+Quality defaults to **Automat**. The pause menu shows the active
+profile and lets players lock a profile in this browser. Changing
 quality replaces visual models without resetting progress.
 
 | Profile | Floor and rug textures | Shadow map | Maximum 3D pixels |

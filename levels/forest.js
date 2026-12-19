@@ -1,15 +1,9 @@
 import {ball,box,cylinder,group,shadow,random} from '../shared/art.js';
-import {presents} from './scene.js';
 import {winter,fir,snow,bark} from './winter.js';
 
 export const room={
-  width:64,depth:62,start:[0,10],tree:[0,-8],maps:[],outside:true,
-  fog:0x647db3,density:.017,jumpTip:'Sari pe buturugă!',
-  presents:presents([
-    [-2.86,3,'pe urmele din zăpadă'],[-24,-16,'la buștenii din stânga'],
-    [5,-25,'dincolo de bradul cu stea'],[24,-8,'pe buturugă',1.44],
-    [20,22,'lângă vulpiță'],[-22,23,'la iepuraș']
-  ])
+  width:64,depth:62,start:[-6.6,6],tree:[0,-8],maps:[],outside:true,
+  fog:0x647db3,density:.017,
 };
 
 function animal(p,x,z,fox){
@@ -43,8 +37,8 @@ export function buildRoom(scene){
   for(const s of [-1,1]){
     for(const [x,z,h] of [[8.9,-4,19],[15,5,21],[8,16,14],[18,26,16],
       [28,14,20],[24,3,14],[15,-14,22],[26,-24,18],[8,-20,16],
-      [17,-26,13],[29,-12,13],[29,27,17],[2,26,14]]){
-      if(s===-1&&x===2)continue;
+      [17,-26,13],[29,-12,13],[29,27,17],[5,29,14]]){
+      if(s===-1&&z===29)continue;
       fir(p,x*s,z+(s<0?1.5:0),h,solid);
     }
   }
