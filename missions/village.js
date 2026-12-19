@@ -1,3 +1,4 @@
+import {followFriend,separate} from '../shared/companions.js?v=20261219-4';
 import * as T from '../vendor/three.module.min.js';
 import {ball,box,cylinder,gold,group,glow,star,light,shadow} from '../shared/art.js';
 import {chimneys} from '../levels/village.js?v=20261219-4';
@@ -16,7 +17,8 @@ export function create(c){
   const tasks=[],deer=[],carrots=[],parts=[],gifts=[],benches=[];
   const ride=sleigh(c.p,[0,20]);
   const ground=shadow(c.p,0,0,20,7.8,9,.75);
-  helper(c.p,[5,23],true).rotation.y=-.7;
+  c.block(helper(c.p,[5,23],true),1.29).rotation.y=-.7;
+  c.block(ride,2.1,3.2,()=>!airborne);
   for(const [i,at] of [[-18,19],[-26,24]].entries()){
     const food=[-10-i*7,27];
     const carrot=prop(c.p,food);
@@ -25,6 +27,8 @@ export function create(c){
     carrots.push(carrot);
     const g=reindeer(c.p,at);
     deer.push(g);
+    c.block(g,.95,1.97,()=>c.step<2+2*i||c.step>=5&&!airborne);
+    c.block(carrot,.4,undefined,()=>c.step<=2*i);
     tasks.push(task(food,'Caută un morcov pentru renul '+(i+1),'Ia morcovul','🥕'),
       task(at,'Oferă morcovul renului flămând','Hrănește renul','🥕',{range:3,
         act(){c.animate(1,t=>g.rotation.x=.4*Math.sin(t*Math.PI))}
@@ -36,7 +40,8 @@ export function create(c){
     const bench=prop(c.p,[x,z-2.6]);
     box(bench,wood,0,.77,0,4,.28,2.1);
     for(const s of [-1,1])box(bench,red,s*1.52,.38,0,.31,.76,1.9);
-    helper(c.p,[x+1.33,z-4.1]);
+    c.block(helper(c.p,[x+1.33,z-4.1]),.72);
+    c.block(bench,2,1.05);
     const toy=group(bench,0,.98,0);
     if(i===0){
       box(toy,red,0,.77,0,3.15,.88,1.55,.16);
@@ -62,7 +67,7 @@ export function create(c){
     const at=[[11,30],[27,33],[19,28]][j];
     const part=prop(c.p,[...at,1]);
     piece(part,i,gold);
-    parts.push(part);
+    parts.push(part);c.block(part,.56,undefined,()=>c.step<=5+2*j);
     tasks.push(task(at,'Găsește piesa aurie din atelier','Ia piesa','🧩'),
       task(sites[i],'Potrivește piesa cu forma lipsă de pe o jucărie','Montează piesa','🧩',{
         sites,guideAt:sites[1],range:2.65,hideMarker:true,
@@ -140,9 +145,9 @@ export function create(c){
           g.position.copy(ride.position);
           g.position.z-=5.9;g.position.x+=i?1.44:-1.44;g.rotation.y=Math.PI;
         }else if(c.step>=2+2*i){
-          const dx=c.pos.x+(i?1.5:-1.5)-g.position.x,dz=c.pos.z+3.1-g.position.z;
-          g.rotation.y=Math.atan2(dx,dz);
-          g.position.x+=dx*dt*2;g.position.z+=dz*dt*2;
+          followFriend(c,g,dt,i?2.16:-2.16,3.54,2.76);
+          separate(g.position,deer[1-i].position,2.46);
+          separate(g.position,c.pos,2.76);
         }
       });
       parts.forEach((part,j)=>{

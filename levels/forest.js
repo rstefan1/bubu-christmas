@@ -1,3 +1,4 @@
+import {wildlife} from '../shared/animals.js?v=20261219-4';
 import {ball,box,cylinder,group,shadow,random} from '../shared/art.js';
 import {winter,fir,snow,bark} from './winter.js';
 
@@ -5,31 +6,6 @@ export const room={
   width:64,depth:62,start:[-6.6,6],tree:[0,-8],maps:[],outside:true,
   fog:0x647db3,density:.017,
 };
-
-function animal(p,x,z,fox){
-  const g=group(p,x,0,z);
-  g.rotation.y=fox?-2.3:2.55;
-  const fur=fox?0xdb5b1d:0xc2cbd9;
-  shadow(g,0,0,0,4.3,4,.41);
-  ball(g,fur,0,.92,0,.83,1.06,.98);
-  ball(g,snow,0,.87,.49,.66,.76,.53);
-  ball(g,fur,0,1.94,.26,1.07,.89,.88);
-  for(const s of [-1,1]){
-    if(fox)cylinder(g,fur,s*.67,2.71,.21,.03,.43,1.07,5).rotation.z=-s*.25;
-    else{
-      ball(g,fur,s*.51,3.32,.28,.29,1.02,.34).rotation.z=-s*.21;
-      ball(g,0xd78e88,s*.51,3.38,.49,.19,.76,.18).rotation.z=-s*.21;
-    }
-    ball(g,snow,s*.26,1.76,.97,.45,.32,.27);
-    ball(g,0x161b2e,s*.42,2.12,1.06,.118);
-    ball(g,fur,s*.49,.22,.46,.39,.21,.52);
-  }
-  ball(g,0x261822,0,1.93,1.27,.14);
-  if(fox){
-    ball(g,fur,1,.65,-.67,1.22,.47,.54).rotation.z=.31;
-    ball(g,snow,2.02,.97,-.67,.42,.33,.41);
-  }else ball(g,snow,0,.77,-.94,.49);
-}
 
 export function buildRoom(scene){
   const {p,solid,finish}=winter(scene,room,true);
@@ -54,8 +30,8 @@ export function buildRoom(scene){
   box(p,snow,-24,2.91,-20,8.56,.36,1.35,.17);
   solid(-24,-20,8.6,3.3,3.09);
   for(const [x,z,fox] of [[22,20,true],[-24,22,false]]){
-    animal(p,x,z,fox);
-    solid(x,z,2.1,2.1,3.1);
+    wildlife(p,fox?'fox':'rabbit',x,z,1.25).rotation.y=fox?-2.3:2.55;
+    solid(x,z,2.98,2.98,3.8);
   }
   for(let i=0;i<32;i++){
     const a=2*Math.PI*i/32;

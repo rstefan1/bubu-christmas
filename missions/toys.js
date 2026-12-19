@@ -1,5 +1,6 @@
+import {wildlife} from '../shared/animals.js?v=20261219-4';
 import * as T from '../vendor/three.module.min.js';
-import {group,ball,box,cylinder,line,mesh,shadow,star,gold,batch,light,paint,mat} from '../shared/art.js';
+import {cloth,group,ball,box,cylinder,line,mesh,shadow,star,gold,batch,light,paint,mat} from '../shared/art.js';
 import {world} from './core.js?v=20261219-4';
 
 export const red=0xcf2433,blue=0x235794,green=0x197863,wood=0x894026,cream=0xffebc0,ink=0x241933;
@@ -16,27 +17,21 @@ export function followBack(g,player,y=1.28){
 }
 
 export function animal(p,at,type){
-  const g=prop(p,at);
-  const bunny=type==='rabbit',bear=type==='bear',cat=type==='cat';
-  const fur=bunny?0xd4e1f1:bear?0xb46a3d:cat?0xf09b3f:wood;
+  if(type!=='bear')return wildlife(p,type,...at);
+  const g=prop(p,at),fur=mat(0xb46a3d,cloth);
   ball(g,fur,0,.61,-.14,.55,.68,.59);
   ball(g,cream,0,.57,.23,.37,.45,.26);
   ball(g,fur,0,1.31,.1,.69,.59,.56);
   for(const s of [-1,1]){
-    if(cat)cylinder(g,fur,.44*s,1.84,.12,.02,.28,.59,4);
-    else{
-      const h=bunny?.71:.23,y=bunny?2.16:1.75;
-      ball(g,fur,.39*s,y,.08,.23,h,.19).rotation.z=-s*.18;
-      ball(g,0xffaa99,.39*s,y,.205,.135,h*.74,.1).rotation.z=-s*.18;
-    }
+    ball(g,fur,.421*s,1.75,.08,.23,.23,.19);
+    ball(g,0xe29d7d,.421*s,1.75,.205,.135,.145,.1);
     ball(g,cream,.17*s,1.22,.58,.21,.17,.14);
     ball(g,ink,.23*s,1.43,.625,.08);
+    ball(g,0xffffff,.23*s-.021,1.46,.695,.018);
     ball(g,fur,.33*s,.15,.26,.23,.17,.29);
-    if(bear)ball(g,fur,.54*s,.76,.01,.17,.34,.19).rotation.z=s*.51;
+    ball(g,fur,.54*s,.76,.01,.17,.34,.19).rotation.z=s*.51;
   }
   ball(g,ink,0,1.29,.71,.09,.063,.071);
-  if(cat)line(g,fur,[[0,.44,-.48],[.77,.67,-.66],[.92,1.35,-.67]],.11);
-  if(bunny)ball(g,cream,0,.55,-.71,.27);
   batch(g);
   return g;
 }

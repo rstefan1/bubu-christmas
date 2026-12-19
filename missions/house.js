@@ -8,6 +8,7 @@ export function create(c){
   const labels=['1 • roșu','2 • verde','3 • albastru'];
   const bells=[red,green,blue].map((color,i)=>{
     const g=bellModel(c.p,[-27+i*3,0],color);
+    c.block(g,.77);
     for(let j=0;j<=i;j++)ball(g,cream,(j-i*.5)*.24,.57,.6,.095);
     return glow(g,0,.7,.5,3.8,color,.95);
   });
@@ -32,6 +33,7 @@ export function create(c){
   })));
   let replay=-10;
   const key=prop(c.p,[31,-4,1]);
+  c.block(key,1.29,undefined,()=>c.step<6);
   hoop(key,[0,0],.46,gold).rotation.x=Math.PI/2;
   box(key,gold,.99,0,0,1.26,.2,.17);
   for(const x of [1.24,1.53])box(key,gold,x,-.18,0,.17,.48,.18);
@@ -56,6 +58,7 @@ export function create(c){
   const windows=[ [33,4],[0,-9],[-26,11] ];
   const lanterns=windows.map(([x,z],i)=>{
     const g=prop(c.p,[x,z]);
+    c.block(g,.78,.78);
     box(g,wood,0,.17,0,1.42,.34,1.42);
     cylinder(g,cream,0,.81,0,.32,.37,1.22);
     for(const s of [-1,1])box(g,wood,s*.61,.95,0,.092,1.9,.26);
@@ -69,6 +72,7 @@ export function create(c){
     return flame;
   });
   const clock=prop(c.p,[-31,-8]);
+  c.block(clock,1.3,.73);
   box(clock,wood,0,2,0,2.61,4,1.42);
   for(const s of [-1,1])box(clock,red,.81*s,4.24,0,2.1,.21,1.78).rotation.z=-s*.51;
   cylinder(clock,cream,0,2.1,.74,1,1,.1).rotation.x=Math.PI/2;
@@ -90,7 +94,7 @@ export function create(c){
       bells.forEach((g,i)=>g.visible=cue===i||c.step>0&&c.step<4&&(c.assisted||c.age>11)&&order[c.step-1]===i);
       lanterns.forEach((g,i)=>g.visible=c.step>=8+i);
       key.visible=c.step>=4&&c.step<7;
-      if(c.step===6)followBack(key,c.player);
+      if(c.step===6)followBack(key,c.player,2.1);
       else key.rotation.y=c.time;
       trail.visible=c.step===4||c.step===5;
       jewels.visible=c.step>=7;

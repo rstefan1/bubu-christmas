@@ -128,7 +128,7 @@ export function create(c){
   const at=[-5,11],mouse=prop(c.p,at);
   computerMouse(mouse);
   glow(mouse,0,.6,-.6,1.3,0x68dfff);
-  const drawer=prop(c.p,[-16,11]);
+  const drawer=c.block(prop(c.p,[-16,11]),1.2,.83);
   box(drawer,blue,0,.8,0,2.4,1.6,1.6);
   box(drawer,cream,0,.97,.85,2.1,.98,.18);
   box(drawer,ink,0,1,1,.7,.13,.18);

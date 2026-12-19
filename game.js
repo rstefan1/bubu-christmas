@@ -389,8 +389,8 @@ function move(dt){
     const step=dt*6.35*speed;
     const px=T.MathUtils.clamp(pos.x+step*Math.sin(angle),-room.width/2+1,room.width/2-1);
     const pz=T.MathUtils.clamp(pos.z+step*Math.cos(angle),-room.depth/2+1,room.depth/2-1);
-    if(surface(px,pos.z,.56)<=pos.y+.05)pos.x=px;
-    if(surface(pos.x,pz,.56)<=pos.y+.05)pos.z=pz;
+    if(surface(px,pos.z,.56)<=pos.y+.05&&!quest.blocked(px,pos.z))pos.x=px;
+    if(surface(pos.x,pz,.56)<=pos.y+.05&&!quest.blocked(pos.x,pz))pos.z=pz;
   }
   const floor=surface(pos.x,pos.z,.56);
   const gliding=wings&&!grounded&&vertical<=0&&glideLeft>0&&

@@ -10,10 +10,12 @@ export function create(c){
   const gifts=[],tasks=[];
   for(const [i,[u,v,clue]] of [[-2.64,-.8,'pe covor'],[12,-12,'la fereastră'],[2,13,'lângă ușă']].entries()){
     gifts.push(present(p,[red,green,blue][i]));
+    c.block(gifts[i],.67,.67,()=>c.step!==2*i+1);
     tasks.push(task([u,v],'Caută cadoul '+clue,'Ia cadoul','🎁'),
       task([x,z],'Du cadoul la brad','Lasă cadoul','🎁',{range:4.88,reach:3.85}));
   }
   const toy=animal(p,[8.25,8],'bear');
+  c.block(toy,.76);
   toy.rotation.y=-1.52;
   const gate=task([6.7,8],'Mergi la ursulețul de sub pat','Ajută ursulețul','★');
   const plush=mat(0xbd4248,cloth);
@@ -38,6 +40,8 @@ export function create(c){
   }
   batch(rail);
   const battery=group(p,-14,.45,10);
+  c.block(battery,.97,.4,()=>c.step!==11);
+  cars.forEach(car=>c.block(car,1.04));
   cylinder(battery,blue,0,0,0,.39,.39,1.65).rotation.z=Math.PI/2;
   cylinder(battery,0xffa231,.7,0,0,.4,.4,.42).rotation.z=Math.PI/2;
   cylinder(battery,0xdddddd,.94,0,0,.19,.19,.12).rotation.z=Math.PI/2;
@@ -62,7 +66,7 @@ export function create(c){
           else g.position.set(tasks[i*2].at[0],.04,tasks[i*2].at[1]);
         }
       }
-      if(c.save.finalCleared)toy.position.set(5.83,.03,8);
+      if(c.save.finalCleared)toy.position.set(5.53,.03,6.45);
       top.visible=c.step>=6;
       if(c.step>=10)top.position.set(x,9.5,z);
       if(c.step===9)followBack(top,player,1.88);

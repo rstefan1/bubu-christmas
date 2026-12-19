@@ -1,3 +1,4 @@
+import {followFriend} from '../shared/companions.js?v=20261219-4';
 import * as T from '../vendor/three.module.min.js';
 import {ball,cylinder,box,gold,group,shadow,paint,batch} from '../shared/art.js';
 import {print} from '../levels/scene.js';
@@ -42,6 +43,7 @@ export function create(c){
   ].entries()){
     const food=ingredient(c.p,where,i,name);
     foods.push(food);
+    c.block(food,i===1?1.03:.81,.56,()=>c.step<=i*2);
     tasks.push(task(where,'Caută '+name,'Ia '+name,icon),
       task(at,'Pune '+name+' în bol','Adaugă '+name,'🥣',{act(){
         const start=food.position.clone();
@@ -55,6 +57,8 @@ export function create(c){
     c.animate(2,t=>{spoon.rotation.y=16*t;dough.scale.y=.57+.12*Math.sin(t*23)});
   }}));
   const cat=animal(c.p,[-14,1],'cat'),milk=prop(c.p,[-14,2]);
+  c.block(cat,1.12,undefined,()=>!c.save.finalCleared);
+  c.block(milk,.5);
   cylinder(milk,red,0,.14,0,.5,.38,.28);
   cylinder(milk,cream,0,.29,0,.47,.47,.04);
   const gate=task([-14,1],'Mergi la pisicuța de sub masă','Joacă-te cu pisica','★');
@@ -116,12 +120,7 @@ export function create(c){
       });
       if(c.save.finalCleared){
         milk.visible=false;
-        const dx=c.pos.x+1.4-cat.position.x,dz=c.pos.z-cat.position.z;
-        cat.rotation.y=Math.atan2(dx,dz);
-        const x=cat.position.x+dx*dt*3,z=cat.position.z+dz*dt*3;
-        if(c.surface(x,z,.48)<.2){cat.position.x=x;cat.position.z=z}
-        else if(Math.hypot(dx,dz)>5)cat.position.copy(c.pos);
-        cat.position.y=.03+Math.min(.24,Math.hypot(dx,dz)*.12)*Math.abs(Math.sin(c.time*9));
+        followFriend(c,cat,dt,2.38,1.23,2.13);
       }
       dish.visible=c.step<7;
       if(c.step<6)dough.scale.y=.08+c.step*.08;

@@ -12,7 +12,7 @@ export function create(c){
   let rolled=0;
   for(const [i,at] of [[-2,4],[7,1],[-14,-6]].entries()){
     const g=ball(c.p,snow,at[0],.58,at[1],.58);
-    balls.push(g);
+    balls.push(g);c.block(g,.58,undefined,()=>c.step<=2*i);
     tasks.push(task(at,'Bulgărele '+(i+1)+' din 3','Începe să rostogolești','❄️',{act(){rolled=0}}),
       task(center,'Rostogolește-l spre omul de zăpadă','Așază bulgărele','⛄',{range:3.7,reach:3.2,act(){c.burst()}}));
   }
@@ -42,17 +42,23 @@ export function create(c){
     }
   }));
   const shovel=prop(c.p,[-12,10]);
-  box(shovel,red,0,.58,0,1.35,1.02,.16,.08);
-  cylinder(shovel,wood,0,1.73,0,.077,.08,1.62);
-  box(shovel,green,0,2.6,0,.69,.19,.15);
+  c.block(shovel,.68,undefined,()=>c.step===9);
+  const blade=group(shovel,0,-2.6,0);
+  shovel.position.y+=2.6;
+  box(blade,red,0,.58,0,1.35,1.02,.16,.08);
+  cylinder(blade,wood,0,1.73,0,.077,.08,1.62);
+  box(blade,green,0,2.6,0,.69,.19,.15);
   tasks.push(task([-12,10],'Caută lopata de lângă fântână','Ia lopata','❄'));
   const snowdrifts=[[-1,11],[4,15],[9,18]].map(([x,z],i)=>{
     const snowbank=group(c.p,x,0,z);
+    c.block(snowbank,2.04,1.18);
     for(const s of [-1,0,1])ball(snowbank,snow,s*.81,.18,s*.22,1.35,1.57-.4*Math.abs(s),1.26);
     tasks.push(task([x,z],'Deschide drumul spre sanie • '+(i+1)+'/3','Dă zăpada la o parte','❄',{
       range:3,act(){c.animate(1.6,t=>{
-        shovel.position.set(x,1,1.43+z);
-        shovel.rotation.x=-1.24+.56*Math.sin(16*t);
+        const direction=Math.atan2(c.pos.x-x,c.pos.z-z);
+        shovel.position.set(x+2.35*Math.sin(direction),2.16,z+2.35*Math.cos(direction));
+        const sweep=Math.sin(t*Math.PI*3)**2;
+        shovel.rotation.set(.65+.76*sweep,direction,.37*Math.sin(t*6*Math.PI),'YXZ');
         snowbank.scale.y=1-t;
       },c.burst)}
     }));
@@ -65,6 +71,7 @@ export function create(c){
     const z=12-i*5;
     for(const s of [-1,1]){
       const pole=prop(c.p,[16+x+2*s,z]);
+      c.block(pole,.08);
       cylinder(pole,wood,0,1,0,.052,.061,2.4);
       box(pole,s>0?blue:red,.39*s,1.95,0,.8,.54,.06);
     }
@@ -73,6 +80,7 @@ export function create(c){
     return token;
   });
   let driving=false,points=0;
+  c.block(ride,1.35,3.2,()=>!driving);
   tasks.push(task([16,17],'Apropie-te de sanie','Pornește sania','🛷',{range:4.6,reach:4.15,act(){
     driving=true;
     c.say('Stânga și dreapta • Prinde steluțele!',3);
@@ -88,7 +96,7 @@ export function create(c){
       });
     },()=>{driving=false;c.place(13,-6)});
   }}));
-  for(const s of [-1,0,1])ball(c.p,snow,-4+s, .61,15+Math.abs(s)*.54,.67);
+  for(const s of [-1,0,1])c.block(ball(c.p,snow,-4+s,.61,15+Math.abs(s)*.54,.67),.67);
   ball(c.p,snow,-4,1.54,15.46,.65);
   const gate=task([-4,15],'Caută bulgării de la poartă','Începe joaca','★');
   let level,baseCollider;
@@ -98,7 +106,6 @@ export function create(c){
         level=c.level;
         baseCollider={x:-7,z:-3.5,w:1.55,d:1.55,h:0};
         level.obstacles.push(baseCollider);
-        level.obstacles.push({x:16,z:17,w:1.35,d:3.2,h:1.46});
       }
       balls.forEach((g,i)=>{
         if(c.step>i*2+1){
@@ -115,7 +122,7 @@ export function create(c){
       previous.copy(c.pos);
       shovel.visible=c.step>=9&&c.step<13;
       if(c.step>9&&!c.busy){
-        shovel.rotation.x=0;shovel.position.copy(c.pos);shovel.position.x+=1;
+        shovel.rotation.set(0,0,0);shovel.position.copy(c.pos);shovel.position.x+=1.38;shovel.position.y+=2.6;
       }
       snowdrifts.forEach((g,i)=>g.visible=c.step<=10+i);
       base.visible=c.step>=2;

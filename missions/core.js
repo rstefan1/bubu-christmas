@@ -50,7 +50,23 @@ export function adventure(api,create){
   function animate(seconds,frame,end){
     clip={seconds,frame,end,start:clock};
   }
+  // Positions are live so carried, collected and moving props can change state
+  // without rebuilding the level's static platforms.
+  const solids=[];
+  function blocked(x,z){
+    for(const {object,w,d,active} of solids){
+      if(!object.visible||active&&!active())continue;
+      const p=object.position;
+      const dx=Math.abs(x-p.x),dz=Math.abs(z-p.z);
+      if(d===undefined){
+        if(dx*dx+dz*dz<(w+.68)**2&&dx*dx+dz*dz<(pos.x-p.x)**2+(pos.z-p.z)**2)return true;
+      }else if(dx<w+.65&&dz<d+.65&&
+          (dx<Math.abs(pos.x-p.x)||dz<Math.abs(pos.z-p.z)))return true;
+    }
+    return false;
+  }
   const ctx={...api,p,animate,burst,data:save.data,
+    block(object,w,d,active){solids.push({object,w,d,active});return object},
     get time(){return clock},get age(){return age},
     get step(){return Math.min(mainEnd,save.step)},get assisted(){return assist},
     get busy(){return !!clip},get choosing(){return !!choice},
@@ -276,7 +292,7 @@ export function adventure(api,create){
     if(!t)return 'Ai terminat planșa!';
     return '';
   }
-  return {update,ui,interact,help,closeChoices,
+  return {update,ui,interact,help,blocked,closeChoices,
     land(){
       const t=available();
       if(!clip&&!choice&&t?.onLand&&Math.abs(pos.y-t.at[2])<.05&&t.onLand())complete();

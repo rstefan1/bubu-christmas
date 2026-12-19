@@ -16,6 +16,7 @@ export function create(c){
     const color=[red,green,blue][i];
     const at=[[3,7],[-18,9],[14,6]][j];
     const bag=prop(c.p,at);
+    c.block(bag,.99,.53,()=>c.step<=2*j);
     bags.push(bag);
     box(bag,ink,0,1.21,0,.64,.41,.26,.08);
     box(bag,color,0,.6,0,1.66,1.18,.79,.14);
@@ -77,6 +78,8 @@ export function create(c){
     act(){c.animate(1,t=>lever.rotation.z=1-2*t)}
   }),task([-19,-10],'Dă semnalul de plecare','Fluieră','🚂'));
   const mini=railway(c.p,[-21,14]);
+  c.block(signal,.54);
+  c.block(coupling,.65,undefined,()=>c.step===6);
   const gate=task([-21,14],'Caută trenulețul de lângă gară','Condu trenulețul','★');
   let leaving=false;
   return {tasks,names:['Bagajele colorate','Vagoanele desprinse','Trenul de munte'],ends:[6,8,10],gate,duration:6,

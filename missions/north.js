@@ -1,3 +1,4 @@
+import {wildlife} from '../shared/animals.js?v=20261219-4';
 import {group,ball,cylinder,box,gold,line,batch,shadow} from '../shared/art.js';
 import {prop,red,ink,green,wood,cream} from './toys.js?v=20261219-4';
 
@@ -30,24 +31,7 @@ export function helper(p,at,santa=false){
 }
 
 export function reindeer(p,at){
-  const g=prop(p,at);
-  ball(g,wood,0,1.2,0,.63,.69,1.19);
-  ball(g,cream,0,1.48,.76,.61,.59,.51);
-  ball(g,wood,0,2,1.09,.71,.67,.74);
-  ball(g,cream,0,1.94,1.61,.46,.32,.43);
-  ball(g,red,0,2.04,2,.22);
-  for(const s of [-1,1]){
-    ball(g,wood,s*.77,2.32,1,.42,.22,.21).rotation.z=.39*s;
-    ball(g,ink,s*.29,2.26,1.7,.095);
-    for(const z of [-.76,.62]){
-      cylinder(g,wood,s*.39,.56,z,.18,.12,1.05);
-      ball(g,ink,s*.39,.14,z,.18,.14,.21);
-    }
-    line(g,cream,[[s*.34,2.44,1],[s*.55,2.99,1],[s*.74,3.68,1]],.096);
-    for(const y of [2.78,3.18])line(g,cream,[[s*.55,y,1],[s*.97,y+.17,1],[s*1.05,y+.43,1]],.079);
-  }
-  batch(g);
-  return g;
+  return wildlife(p,'reindeer',...at);
 }
 
 export function sleigh(p,at){

@@ -1,51 +1,15 @@
-import {group,ball,cylinder,box,shadow,batch} from '../shared/art.js';
-import {ink,cream,wood} from '../missions/toys.js?v=20261219-4';
+import {separate} from '../shared/companions.js?v=20261219-4';
+import {wildlife} from '../shared/animals.js?v=20261219-4';
 import {fir} from '../levels/winter.js';
 import {winter,walk,distance,trail} from './world.js';
 
 export const title='Fotograful pădurii';
-function wildlife(p,i,x,z){
-  const g=group(p,x,0,z);
-  const bird=i===0,fox=i===1;
-  const fur=bird?0x8e5732:fox?0xe56425:0xb77343;
-  shadow(g,0,0,0,4,4);
-  if(bird){
-    cylinder(g,wood,0,.56,0,.86,1.14,1.15);
-    ball(g,fur,0,1.98,0,.77,1,.6);
-    ball(g,cream,0,1.86,.34,.57,.59,.33);
-    for(const s of [-1,1])ball(g,fur,s*.61,1.94,.04,.32,.71,.44);
-  }else{
-    ball(g,fur,0,1.27,0,.75,.66,1.2);
-    for(const s of [-1,1])for(const t of [-1,1]){
-      cylinder(g,fur,s*.36,.6,.67*t,.19,.12,1.19);
-      ball(g,ink,s*.36,.12,.67*t,.16,.13,.21);
-      if(!fox)ball(g,cream,s*.53,1.7,t*.28,.14);
-    }
-    if(fox){
-      ball(g,fur,1.05,1.24,-.64,1,.44,.47).rotation.z=.62;
-      ball(g,cream,1.76,1.75,-.64,.42,.3,.38);
-    }
-  }
-  const head=group(g,0,bird?2.56:fox?2.1:2.55,bird?0:.78);
-  ball(head,fur,0,0,0,.88,.81,.76);
-  for(const s of [-1,1]){
-    if(fox||bird)cylinder(head,fur,s*.57,.73,0,.01,.36,.78,4);
-    else ball(head,fur,s*.79,.58,0,.28,.62,.18).rotation.z=-s*.85;
-    ball(head,cream,s*.35,bird?.04:-.32,.56,bird?.47:.41,.4,.32);
-    ball(head,ink,s*.35,.073,bird?.83:.726,bird?.21:.12);
-    ball(head,0xffffff,s*.35+.032,.125,bird?1.026:.825,.04);
-  }
-  ball(head,bird?0xffab29:ink,0,-.22,.91,.16,bird?.24:.12,.19);
-  batch(g);
-  return g;
-}
-
 export function create(c){
   winter(c,22);
   const {scene,fixed,pos,camera}=c;
   for(const x of [-14,-5,4,14])for(const z of [-14,12])fir(fixed,x,z,8);
   const spots=[[-8,2],[8,-6],[-4,-9]],names=['bufnița','vulpița','căprioara'];
-  const animals=spots.map(([x,z],i)=>wildlife(scene,i,x,z));
+  const animals=spots.map(([x,z],i)=>wildlife(scene,['owl','fox','deer'][i],x,z,[1.34,1.29,1.03][i]));
   const frame=document.querySelector('#viewfinder');
   let slow=false,index=0,snap=0,ready=false,focus=0;
   pos.set(3,.03,8.5);
@@ -85,6 +49,7 @@ export function create(c){
         p.x+=1.2*Math.sin(a);p.z+=1.2*Math.cos(a);
       }
       if(!ready)walk(c,axis,dt,gentle?1.92:4.65,14,13);
+      for(const animal of animals)separate(pos,animal.position,2.69);
       g.rotation.y=Math.atan2(pos.x-p.x,pos.z-p.z);
       g.position.y=.045+.055*Math.sin(c.time*3);
       if(gentle&&d<4.2)ready=true;
@@ -103,11 +68,12 @@ export function create(c){
       const t=focus;
       c.track(g.position,.97);
       if(t>0){
-        const radius=Math.max(5.5,4.2/camera.aspect);
+        const radius=Math.max(index===1?6.35:5.7,4.7/camera.aspect);
         camera.position.x+=(x+(pos.x-x)*radius/d-camera.position.x)*t;
         camera.position.z+=(z+(pos.z-z)*radius/d-camera.position.z)*t;
         camera.position.y+=(2.3-camera.position.y)*t;
-        camera.lookAt(x,1.81,z);
+        const offset=index===1?.49:0;
+        camera.lookAt(x+offset*(pos.z-z)/d,1.81,z-offset*(pos.x-x)/d);
       }
     }
   };

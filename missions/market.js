@@ -8,7 +8,7 @@ export function create(c){
   const throws=[[11,8],[17,9],[23,8]];
   let throwing=-1;
   throws.forEach(([x,z],i)=>{
-    const g=prop(c.p,[x,0]);
+    const g=c.block(prop(c.p,[x,0]),.86);
     targets.push(g);
     cylinder(g,wood,0,1.4,0,.12,.17,2.8);
     for(let k=0;k<4;k++)cylinder(g,k%2?cream:[red,green,blue][i],0,3.3,k*.11,1.48-k*.36,1.48-k*.36,.16).rotation.x=Math.PI/2;
@@ -26,6 +26,8 @@ export function create(c){
   hoop(wheel,[0,0],.78,gold).rotation.x=Math.PI/2;
   for(let i=0;i<6;i++)box(wheel,gold,0,0,0,.24,1.97,.2).rotation.z=i*Math.PI/6;
   batch(wheel);
+  c.block(wheel,.72,undefined,()=>c.step<8);
+  c.block(group(c.p,0,0,19),3,1.15);
   const balloon=prop(c.p,[-21,-19,11]);
   ball(balloon,red,0,2,0,1.1,1.47,1.1);
   line(balloon,cream,[[0,.61,0],[.4,-.54,0],[0,-1.7,0]],.04);

@@ -1,3 +1,4 @@
+import {separate} from '../shared/companions.js?v=20261219-4';
 import {group,ball,box,cylinder,shadow} from '../shared/art.js';
 import {animal,hoop,wood,red,green,blue} from '../missions/toys.js?v=20261219-4';
 import {interior,walk,distance,trail} from './world.js';
@@ -82,9 +83,10 @@ export function create(c){
         a.x+=Math.sin(angle)*stride;a.z+=Math.cos(angle)*stride;
         a.y=.045+.26*Math.abs(Math.sin(c.time*9));
       }
+      separate(a,pos,2.12);
       if(caught){
         p.set(a.x+.78*Math.sin(angle),1.05,a.z+.78*Math.cos(angle));
-        if(d<1.65){
+        if(d<2.31){
           returning=false;index++;c.score(index,goals.length);
           if(index===goals.length)c.win();
           else{pos.set(0,.03,5.61);p.set(0,.62,3.75);a.set(-3,.03,3)}

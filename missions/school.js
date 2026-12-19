@@ -9,7 +9,7 @@ export function create(c){
   for(const [i,at] of [[-4,10],[4,12],[-12,5],[-6,4]].entries()){
     const basket=i>=2;
     const g=prop(c.p,at);
-    balls.push(g);
+    balls.push(g);c.block(g,.67);
     ball(g,basket?0xff6915:0xfff8de,0,.68,0,.67);
     for(let n=0;n<3;n++){
       if(basket)hoop(g,[0,0,.65],.62,ink).rotation.z=n*Math.PI/3;
@@ -31,6 +31,7 @@ export function create(c){
   }
   // The torch changes hands at each relay gate.
   const torch=prop(c.p,[-19,7]);
+  c.block(torch,.39,undefined,()=>c.step===4);
   cylinder(torch,blue,0,.81,0,.13,.09,1.56);
   cylinder(torch,gold,0,1.55,0,.39,.11,.44);
   const flame=ball(torch,light(0xff9b16),0,1.99,0,.26,.42,.25);
@@ -76,6 +77,7 @@ export function create(c){
     g.fillText('Vacanță frumoasă!',384,89);
   }),16,7.5,-15,12,2);
   const bell=bellModel(c.p,[-11,-16],gold);
+  c.block(bell,.79);
   const gate=task([-11,-16],'Mergi la clopoțelul școlii','Deschide patinoarul','★');
   let level;
   return {tasks,names:['Goluri și coșuri','Ștafeta cu torța','Cursa de vacanță'],ends:[4,9,tasks.length],gate,

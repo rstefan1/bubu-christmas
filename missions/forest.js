@@ -1,11 +1,14 @@
+import {followFriend,separate} from '../shared/companions.js?v=20261219-4';
 import {ball,box,cylinder,group,glow,light,batch} from '../shared/art.js';
 import {task} from './core.js?v=20261219-4';
-import {animal,prop,ink,wood,cream,northernLights} from './toys.js?v=20261219-4';
+import {animal,northernLights} from './toys.js?v=20261219-4';
 
 export function create(c){
   const bunny=animal(c.p,[-13,14],'rabbit');
   bunny.scale.setScalar(.72);
   const parents=[-1,1].map(s=>animal(c.p,[s*1.6,22],'rabbit'));
+  c.block(bunny,.88,undefined,()=>c.step!==2);
+  parents.forEach(g=>c.block(g,1.16));
   const paw=group(c.p);
   for(let i=0;i<30;i++){
     const t=i/29;
@@ -45,14 +48,8 @@ export function create(c){
     return g;
   });
   tasks.push(task([0,-4],'Caută singurul brad împodobit','Cheamă prietenii','🎄',{range:3}));
-  const owl=prop(c.p,[24,-8,1.42]);
-  ball(owl,wood,0,1.14,0,.86,1.12,.8);
-  for(const s of [-1,1]){
-    ball(owl,cream,s*.39,1.38,.68,.44);
-    ball(owl,ink,s*.39,1.44,1,.195);
-    cylinder(owl,wood,s*.49,2.1,0,0,.32,.72);
-  }
-  ball(owl,0xffad33,0,1,.98,.12,.19,.15);
+  const owl=animal(c.p,[24,-8],'owl');
+  owl.position.y=1.44;
   const shine=glow(owl,0,1,1.14,4);
   const gate=task([24,-8],'Caută bufnița pe buturugă','Ia aparatul foto','★',{range:3.75,reach:3.2});
   const sky=northernLights(c.p);
@@ -82,14 +79,15 @@ export function create(c){
       shine.visible=c.save.finalCleared||c.busy&&c.step<12;
       paw.visible=c.step<2;
       if(c.step===2){
-        bunny.position.x+=(x+1-bunny.position.x)*dt*3;
-        bunny.position.z+=(z+1-bunny.position.z)*dt*3;
-        bunny.rotation.y=Math.atan2(x-bunny.position.x,z-bunny.position.z);
-        bunny.position.y=.12+.41*Math.abs(Math.sin(c.time*6));
+        followFriend(c,bunny,dt,1.6,1.6,1.77);
       }else if(c.step>=3){
         const z=c.step===12?-4.6:22;
         bunny.position.set(0,.08,z+.63);bunny.rotation.y=0;
-        parents.forEach(g=>g.position.z=z);
+        parents.forEach(g=>{
+          g.position.set(Math.sign(g.position.x)*1.8,.03,z);
+          separate(g.position,c.pos,1.84);
+        });
+        separate(bunny.position,c.pos,1.57);
       }
       sky.visible=c.step===12;sky.rotation.y=.18*Math.sin(c.time*.7);
     },

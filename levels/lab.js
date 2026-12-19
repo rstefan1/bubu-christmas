@@ -67,7 +67,8 @@ function station(p,solid,x,z,wood,screen,teacher=false){
   const pc=group(desk,teacher?-4.3:0,7.2,-.77);
   if(teacher)pc.rotation.y=Math.PI;
   box(pc,ink,0,.1,0,2.68,.17,1.36);
-  box(pc,steel,0,1.1,0,.43,2.1,.38);
+  box(pc,steel,0,1.25,-.4,.43,2.22,.28);
+  box(pc,ink,0,2.34,-.27,.91,.72,.26,.055);
   box(pc,ink,0,2.68,0,5.3,3.1,.26,.1);
   mesh(pc,screen,screenPlane,0,2.75,.142);
   box(pc,indicator,2.34,1.24,.15,.13,.04,.03);
