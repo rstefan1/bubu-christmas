@@ -1,3 +1,4 @@
+import {loadProgress} from './shared/progress.js';
 import {levels,playUrl} from './levels/catalog.js';
 
 const nav=document.querySelector('nav');
@@ -10,6 +11,17 @@ for(const [i,level] of levels.entries()){
     <div class="title">${level.title}
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
     </div>`;
+  const badge=document.createElement('span');
+  badge.className='progress';
+  link.append(badge);
+  function refresh(){
+    const saved=loadProgress(level.id);
+    const count=saved.delivered.length;
+    badge.textContent=count>0 && count<6 ? count+' / 6' : saved.finished ? '✓' : '';
+    if(saved.finished)badge.setAttribute('aria-label','Planșă terminată');
+  }
+  refresh();
+  window.addEventListener('pageshow',refresh);
   nav.append(link);
 }
 

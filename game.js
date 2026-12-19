@@ -1,3 +1,4 @@
+import {loadProgress,saveProgress} from './shared/progress.js';
 import {profiles,steps,baseStep,FrameMonitor,startingProfile} from './shared/quality.js';
 import * as T from './vendor/three.module.min.js';
 import {createBubu} from './shared/bubu.js';
@@ -141,6 +142,33 @@ function score(){
   $('#count').textContent=total+' / '+gifts.length;
   $('#progress').innerHTML=gifts.map((_,i)=>i<total?'<i class="done"></i>':'<i></i>').join('');
 }
+const progress=loadProgress(selected.id);
+function saveRound(){
+  progress.delivered=gifts.flatMap((g,i)=>g.delivered?[i]:[]);
+  progress.held=gifts.indexOf(held);
+  if(total===gifts.length)progress.finished=true;
+  saveProgress(selected.id,progress);
+}
+function carry(g){
+  held=g;
+  g.marker.visible=false;
+  player.add(g.box);
+  g.box.scale.setScalar(.68);
+  g.box.position.set(0,1.08,-.28);
+  g.box.rotation.y=0;
+  hints=true;
+}
+function deliver(g){
+  const a=total*1.04+.04;
+  g.marker.visible=false;
+  scene.add(g.box);
+  g.box.scale.setScalar(1);
+  g.box.position.set(treeX+Math.sin(a)*2.68,.03,treeZ+Math.cos(a)*2.68);
+  g.box.rotation.y=a+.22;
+  g.delivered=true;
+  held=null;
+  total++;
+}
 let cameraDistance=Infinity;
 function reset(){
   pos.set(room.start[0],.022,room.start[1]);
@@ -161,6 +189,15 @@ function reset(){
   score();
 }
 reset();
+// Finished levels open as a fresh round, retaining their completion badge.
+if(progress.delivered.length<gifts.length){
+  for(const i of new Set(progress.delivered)){
+    if(Number.isInteger(i) && gifts[i])deliver(gifts[i]);
+  }
+  const g=gifts[progress.held];
+  if(Number.isInteger(progress.held) && g && !g.delivered)carry(g);
+  score();
+}
 function announce(text,seconds=2){
   notice=text;
   expiry=time+seconds;
@@ -168,7 +205,7 @@ function announce(text,seconds=2){
 function togglePause(){
   if(paused){
     dialog.close();
-    if(won)reset();
+    if(won){reset();saveRound()}
     monitor.reset();
     paused=false;
     return;
@@ -228,15 +265,8 @@ function interact(){
       announce('Mai aproape de brad!');
       return;
     }
-    const a=total*1.04+.04;
-    const g=held;
-    scene.add(g.box);
-    g.box.scale.setScalar(1);
-    g.box.position.set(treeX+Math.sin(a)*2.68,.03,treeZ+Math.cos(a)*2.68);
-    g.box.rotation.y=a+.22;
-    g.delivered=true;
-    held=null;
-    total++;
+    deliver(held);
+    saveRound();
     score();
     hints=false;
     if(total===gifts.length){
@@ -257,13 +287,8 @@ function interact(){
     announce(g&&distance(g.x,g.z)<2.5?jumpTip:'Apropie-te de un cadou!');
     return;
   }
-  held=g;
-  g.marker.visible=false;
-  player.add(g.box);
-  g.box.scale.setScalar(.68);
-  g.box.position.set(0,1.08,-.28);
-  g.box.rotation.y=0;
-  hints=true;
+  carry(g);
+  saveRound();
   expiry=0;
   bell(587,880);
 }

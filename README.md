@@ -39,7 +39,8 @@ back to the homepage. A victory also offers the next level when available.
 
 Jump to reach the elevated present in each level. Bring each present
 close to the tree and interact again. The counter tracks delivered gifts.
-Reloading starts a new round.
+Delivered and carried gifts are saved by level in browser local storage.
+Bubu returns to the starting point on reload. Completed levels can be replayed.
 
 ## Publish
 
