@@ -49,3 +49,27 @@ The game does not modify or publish the parent repository.
   Bubu is about 13.5 cm tall including the antennae.
 - `shared/art.js` provides geometry, textures and draw batching.
 - `vendor/` contains Three.js r170 and its MIT license.
+
+## Graphics quality
+
+Quality starts on **Automat** every visit. The pause menu shows the active
+profile and lets players lock a profile for the current session. Changing
+quality replaces visual models without resetting progress.
+
+| Profile | Floor and rug textures | Shadow map | Maximum 3D pixels |
+| --- | --- | --- | --- |
+| Economic | 512 × 512 | Contact shadows only | 380,000 |
+| Normal | 1024 × 1024 | 512 × 512 | 960,000 |
+| Ridicat | 2048 × 2048 | 1024 × 1024 | 2,100,000 |
+
+Automatic mode starts at Normal, or Economic when the browser reports at
+most 2 GB of memory, at most four logical processors, or data saving.
+It steps down after two slow samples (under 27 FPS) or one very slow
+sample (under 16 FPS). Two further resolution reductions are available
+on Economic. Promotion takes six fast samples (over 49 FPS) and is
+blocked for 45 seconds after a downgrade. With data saving enabled,
+automatic mode stays within Economic. UI and controls retain CSS resolution.
+
+Manual Economic targets at most 30 FPS. Other modes target at most 60 FPS.
+These are limits, not guaranteed frame rates. Hardware WebGL 2 acceleration
+is recommended. The game has no WebGL 1 or 2D fallback.

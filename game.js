@@ -1,4 +1,4 @@
-import {profiles,steps,FrameMonitor,startingProfile} from './shared/quality.js';
+import {profiles,steps,baseStep,FrameMonitor,startingProfile} from './shared/quality.js';
 import * as T from './vendor/three.module.min.js';
 import {createBubu} from './shared/bubu.js';
 import {beginScene,loadMaps,releaseModel,glow,shadow,star,light,group} from './shared/art.js';
@@ -44,11 +44,12 @@ let sound=true,audio;
 const touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
 document.body.classList.toggle('touch',touch);
 const quality=$('#quality');
-const monitor=new FrameMonitor();
-let step=steps.findIndex(s=>s.profile===firstProfile && s.scale===1);
+const monitor=new FrameMonitor(navigator.connection?.saveData ? baseStep(0) : undefined);
+let step=baseStep(firstProfile);
 let loading=false,request=0;
 function showProfile(){
-  quality.options[0].textContent='Automat ('+profiles[steps[step].profile].name+')';
+  const current=profiles[steps[step].profile];
+  quality.options[0].textContent=quality.value==='auto' ? 'Automat ('+current.name+')' : 'Automat';
 }
 async function setQuality(next){
   const token=++request;
@@ -58,11 +59,21 @@ async function setQuality(next){
     let maps;
     try{
       maps=await loadMaps(index);
-    }catch(error){
+    }catch{
       if(token!==request)return;
       loading=false;
-      if(index>0)return setQuality(steps.findIndex(s=>s.profile===0 && s.scale===1));
-      if(!level)message.textContent='Nu am putut încărca jocul. Reîncarcă pagina.';
+      // Keep playing with the loaded assets if a connection drops.
+      if(level){
+        monitor.retry=60;
+        if(quality.value!=='auto')quality.value=String(steps[step].profile);
+        showProfile();
+        return;
+      }
+      if(index>0){
+        quality.value='auto';
+        return setQuality(baseStep(0));
+      }
+      message.textContent='Nu am putut încărca jocul. Reîncarcă pagina.';
       return;
     }
     if(token!==request)return;
@@ -82,9 +93,7 @@ async function setQuality(next){
   resize();
 }
 quality.onchange=()=>{
-  const next=quality.value==='auto' ? step :
-    steps.findIndex(s=>s.profile===Number(quality.value) && s.scale===1);
-  setQuality(next);
+  setQuality(quality.value==='auto' ? Math.min(step,monitor.maxStep) : baseStep(Number(quality.value)));
 };
 function resize(){
   camera.aspect=innerWidth/innerHeight;
@@ -95,6 +104,10 @@ function resize(){
   renderer.setPixelRatio(scale*Math.min(devicePixelRatio,ratio,Math.sqrt(pixels/(innerWidth*innerHeight))));
   monitor.reset();
   renderer.setSize(innerWidth,innerHeight,false);
+  if(paused && level){
+    follow();
+    renderer.render(scene,camera);
+  }
 }
 onresize=resize;
 setQuality(step);
@@ -394,12 +407,21 @@ function updateUI(){
     if($('#guide span').textContent!==clue)$('#guide span').textContent=clue;
   }
 }
-let previous=performance.now();
+let previous=performance.now(),due=0;
 renderer.setAnimationLoop(now=>{
+  if(paused||!level){
+    previous=now;
+    due=0;
+    return;
+  }
+  // Manual economy mode saves battery. Automatic mode needs uncapped
+  // samples up to 60 FPS so it can also detect spare capacity.
+  if(now<due-1)return;
+  const interval=1000/(quality.value==='0' ? 30 : 60);
+  due=(now-due>interval ? now : due)+interval;
   const elapsed=(now-previous)/1000;
   const dt=Math.min(.12,Math.max(0,elapsed));
   previous=now;
-  if(paused||!level)return;
   if(!loading && quality.value==='auto'){
     const next=monitor.sample(elapsed,step);
     if(next!==step)setQuality(next);

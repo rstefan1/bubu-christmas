@@ -11,6 +11,10 @@ export const steps = [
   {profile:1, scale:1}, {profile:2, scale:1}
 ];
 
+export function baseStep(profile) {
+  return steps.findIndex(s=>s.profile===profile && s.scale===1);
+}
+
 export function startingProfile(device) {
   if(device.deviceMemory<=2 || device.hardwareConcurrency<=4 || device.connection?.saveData)return 0;
   return 1;
@@ -19,7 +23,8 @@ export function startingProfile(device) {
 // Use a wider margin and a longer sample for promotion. If a promotion
 // proves too expensive, delay the next attempt to avoid repeated rebuilds.
 export class FrameMonitor {
-  constructor(){
+  constructor(maxStep=steps.length-1){
+    this.maxStep=maxStep;
     this.retry=0;
     this.reset();
   }
@@ -48,7 +53,7 @@ export class FrameMonitor {
       this.reset();
       return Math.max(0,index-1);
     }
-    if(this.fast>=6 && !this.retry && index<steps.length-1){
+    if(this.fast>=6 && !this.retry && index<this.maxStep){
       this.reset();
       return index+1;
     }
