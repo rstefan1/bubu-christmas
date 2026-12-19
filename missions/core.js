@@ -65,7 +65,9 @@ export function adventure(api,create){
     }
     return false;
   }
-  const ctx={...api,p,animate,burst,data:save.data,
+  let preview;
+  const ctx={...api,p,animate,burst,
+    get data(){return preview??save.data},
     block(object,w,d,active){solids.push({object,w,d,active});return object},
     get time(){return clock},get age(){return age},
     get step(){return Math.min(mainEnd,save.step)},get assisted(){return assist},
@@ -94,7 +96,7 @@ export function adventure(api,create){
   const action=$('#action'),panel=$('#choices');
   let lastTitle='';
   function closeChoices(){
-    choice=null;
+    choice=null;preview=null;
     panel.hidden=true;
     panel.replaceChildren();
     document.body.classList.remove('choosing');
@@ -159,17 +161,33 @@ export function adventure(api,create){
     const prompt=document.createElement('strong');
     prompt.textContent=t.question||t.text;
     panel.append(prompt);
+    const confirm=document.createElement('button');
+    confirm.textContent='Confirmă';
+    confirm.className='confirm';
+    confirm.disabled=true;
+    const buttons=[];
     t.options.forEach((value,i)=>{
       const b=document.createElement('button');
       b.textContent=value;
-      b.onclick=()=>{if(!clip)run(t,i)};
+      buttons.push(b);
+      b.setAttribute('aria-pressed','false');
+      b.onclick=()=>{
+        buttons.forEach(option=>option.setAttribute('aria-pressed',String(option===b)));
+        preview={...save.data,[t.field]:i};
+        confirm.disabled=false;
+        confirm.onclick=()=>{
+          if(clip||choice!==t)return;
+          preview=null;
+          run(t,i);
+        };
+      };
       panel.append(b);
     });
     const close=document.createElement('button');
     close.textContent='Înapoi';
     close.className='cancel';
     close.onclick=closeChoices;
-    panel.append(close);
+    panel.append(close,confirm);
     panel.querySelector('button').focus();
   }
   function site(t){
@@ -177,6 +195,7 @@ export function adventure(api,create){
   }
   function close(t){
     if(t?.sites)return site(t)>=0;
+    if(t?.onTable&&(!api.grounded||Math.abs(pos.y-t.at[2])>.08))return false;
     return t && distance(pos,t.at)<(t.range??2.12) &&
       (t.at[2]===undefined || Math.abs(pos.y-t.at[2])<.9);
   }
@@ -190,7 +209,7 @@ export function adventure(api,create){
     if(!t){
       misses++;
       api.hint(true);
-      say(misses>1?'În pauză poți cere ajutor.':'Urmează săgeata luminoasă!',1.7);
+      say(t?.tip||'Urmează săgeata luminoasă!',1.7);
       return;
     }
     if(t===gate){api.enterFinale(finishLevel);return}
@@ -279,7 +298,6 @@ export function adventure(api,create){
       const text=waypoint?.[2]||target.text;
       if($('#guide span').textContent!==text)$('#guide span').textContent=text;
     }
-    $('#assist').hidden=!target||!!clip||!!choice;
     if(choice)return '';
     if(clip)return script.prompt?.()||'';
     if(near?.aim)return near.label+' • E când acul e la mijloc';

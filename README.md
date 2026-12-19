@@ -35,7 +35,7 @@ the village unlocks a crown and [a printable diploma](./diploma.html).
 - Walk with WASD, arrows or the touch stick. Drag to look around or turn with Q and R.
 - Use Space or the jump button to jump. Use E or the on-screen E to interact.
 - Tap the direction arrow to face the objective. H toggles hints or activates extra help in a finale.
-- Esc opens the pause menu. Its help button assists with the current step.
+- Esc opens the pause menu. Preview changes and press Confirmă to keep a choice.
 - Use the top left arrow to return to the menu. Fullscreen is available in supported browsers.
 - Use the [wardrobe](./wardrobe.html) to combine accessories. Items in the same slot replace one another.
 

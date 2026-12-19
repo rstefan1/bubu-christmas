@@ -1,5 +1,6 @@
 // Appended by the local browser test only. Drive the same physics, checkpoint
 // and interaction handlers at a fixed timestep, without a real-time delay.
+window.approach=()=>quest.help();
 window.testLevel=async function(){
   renderer.setAnimationLoop(null);
   const check=(ok,message)=>{
@@ -61,6 +62,12 @@ window.testLevel=async function(){
       check(!round&&save.step===before+1,'return from finale');
       break;
     }
+    if(t.onTable){
+      place(3,8.35);interact();tick();
+      check(!quest.locked&&save.step===before,'added food from floor');
+      jumpTo(3,5.43);
+      check(quest.blocked(3,3),'bowl collision');
+    }
     if(selected.id==='room'&&before===6)place(-12,10);
     if(selected.id==='forest'&&before===3)place(0,19);
     if(selected.id==='room'&&before>=6&&before<=8||
@@ -89,7 +96,18 @@ window.testLevel=async function(){
     }
     if(save.step===before){
       interact();
-      if(quest.choosing)document.querySelector('#choices button').click();
+      if(quest.choosing){
+        const previous=JSON.stringify(save.data);
+        for(const button of document.querySelectorAll('#choices [aria-pressed]')){
+          button.click();tick();
+          check(quest.choosing&&save.step===before&&JSON.stringify(save.data)===previous,'premature choice');
+        }
+        $('#choices .cancel').click();
+        check(!quest.choosing&&JSON.stringify(save.data)===previous,'cancel changed the save');
+        interact();
+        $('#choices button').click();
+        $('#choices .confirm').click();
+      }
     }
     finishAnimation();tick();
     check(save.step===before+1,t.text+' at '+pos.toArray());

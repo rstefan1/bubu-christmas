@@ -136,7 +136,7 @@ export function create(c){
   box(drawer,light(0x288eab),0,2.64,.25,3.17,1.88,.07);
   star(drawer,light(0xffe691),0,2.64,.33,.74);
   const gate=task([-16,11],'Caută monitorul magic','Intră în calculator','★');
-  const view=[[-3,13,-8],[-3,13,-27],true];
+  const view=[[-3,13.4,-8],[-3,13.4,-27],24,12.4,1];
   const tasks=[task(at,'Urmărește mouse-ul și prinde-l cu E','Prinde mouse-ul','🖱️',{range:1.75,
     act(){c.burst();c.bell(1047,1319)}
   })];
@@ -148,13 +148,13 @@ export function create(c){
     line(wire,ink,[[x,.12,z],[(x+u)/2,.12,(z+v)/2],[u,.12,v]],.074);
   }
   let level;
-  const cards=[];
+  let card,design;
   for(const [key,text,options] of [
     ['scene','Alege desenul',['Brad','Om de zăpadă','Stea']],
     ['sky','Alege cerul',['Albastru','Mov','Verde']],
     ['trim','Adaugă podoabe',['Cadouri','Fulgi','Clopoței']]
-  ])tasks.push(task([-3,-13.6],'Mergi la catedră',text,'🎨',{question:text,options,view,
-    act(i){c.data[key]=i;cards.push(postcard(c.data))}
+  ])tasks.push(task([-3,-13.6],'Mergi la catedră',text,'🎨',{field:key,question:text,options,view,
+    act(i){c.data[key]=i}
   }));
   // Previous saves placed the keys before the three postcard choices.
   if(c.save.objective.startsWith('Sari pe tasta '))c.save.step=1;
@@ -202,8 +202,13 @@ export function create(c){
         }
         mouse.position.set(at[0],.025,at[1]);
       }else{
-        if(!cards.length)cards.push(postcard(c.data));
-        c.level.board.map=cards.at(-1);
+        const next=[c.data.scene,c.data.sky,c.data.trim].join('/');
+        if(design!==next){
+          card?.dispose();
+          card=postcard(c.data);
+          design=next;
+        }
+        c.level.board.map=card;
         if(c.step===8)c.level.screen.map=c.level.board.map;
       }
     },

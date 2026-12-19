@@ -212,11 +212,6 @@ function startAdventure(){
     if(Number.isFinite(x)&&Number.isFinite(z)&&Math.abs(x)<room.width/2 && Math.abs(z)<room.depth/2 &&
        surface(x,z,.56)<=Math.max(3.8,y+.1))place(x,z);
   }
-  $('#assist').onclick=()=>{
-    togglePause();
-    if(round)round.assist();
-    else quest.help();
-  };
   clearInput();
 }
 function announce(text,seconds=2){
@@ -237,7 +232,6 @@ function togglePause(){
   $('#graphics').hidden=won||!!quest?.locked||!!round;
   $('#replay').hidden=!!round;
   $('#replayFinale').hidden=won||!!round||!save.finalCleared||!!quest.task;
-  $('#assist').hidden=won||!!round?.done||!round&&!quest?.task;
   $('#next').hidden=!won || !nextLevel || !canEnter(nextLevel.id);
   $('#place').textContent=selected.title;
   $('#replay').href=playUrl(selected)+'&replay';
@@ -249,7 +243,7 @@ function togglePause(){
     (quest?.objective||'Se pregătește planșa…')+' '+(touch?
     'Mișcă-te cu maneta și trage pe ecran ca să privești în jur.':
     'Folosește WASD, trage cu mouse-ul și apasă E pentru acțiuni.')+
-    ' Apasă săgeata ca să te întorci spre țintă. Pentru un pas dificil, alege „Ajută-mă, Bubu!”. ';
+    ' Apasă săgeata ca să te întorci spre țintă.';
   $('#resume').textContent=won?'Explorează în continuare':'Continuă';
   if(wings)$('dialog p').textContent+=touch?
     ' Ține apăsat butonul de salt pentru a plana cu aripile magice.':
@@ -418,11 +412,23 @@ function follow(dt=1/90){
   const props=quest?.props||[];
   if(level.ride)props.push(level.ride);
   if(level.train)props.push(level.train);
+  if(camera.view?.enabled&&!quest.choosing){
+    camera.near=.045;
+    camera.clearViewOffset();
+  }
+  player.visible=!quest.choosing;
   if(view){
     level.cover.update(null,pos,props);
     const target=new T.Vector3(...view[1]);
     camera.position.set(...view[0]);
-    if(camera.aspect<.85 && !view[2])camera.position.lerp(target,-.46);
+    if(quest.choosing){
+      const available=Math.max(80,$('#choices').getBoundingClientRect().top-66);
+      const distance=Math.max(view[2]/camera.aspect,view[3]*innerHeight/available)/
+        (2*Math.tan(camera.fov*Math.PI/360));
+      camera.position.sub(target).setLength(distance).add(target);
+      camera.near=Math.max(.045,distance-(view[4]??Infinity));
+      camera.setViewOffset(innerWidth,innerHeight,0,(innerHeight-available)/2-66,innerWidth,innerHeight);
+    }else if(camera.aspect<.85&&!view[2])camera.position.lerp(target,-.46);
     camera.lookAt(target);
     return;
   }
@@ -440,7 +446,7 @@ function follow(dt=1/90){
 
 function updateUI(){
   const prompt=quest.ui();
-  const text=time<expiry?notice:prompt;
+  const text=quest.choosing?'':time<expiry?notice:prompt;
   if(message.textContent!==text)message.textContent=text;
   message.hidden=!text;
   if($('#hint').getAttribute('aria-pressed')!==String(hints))$('#hint').setAttribute('aria-pressed',String(hints));

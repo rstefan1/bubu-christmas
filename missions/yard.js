@@ -30,12 +30,12 @@ export function create(c){
   const brim=cylinder(hat,ink,0,7.11,0,1.48,1.48,.21);
   const crown=cylinder(hat,ink,0,7.93,0,.79,1,1.54);
   for(const g of [band,tail,brim,crown])g.material=g.material.clone();
-  const view=[[-7,5,8],[-7,4.6,-3.5]];
+  const view=[[-7,5,8],[-7,4.6,-3.5],7,9.5];
   for(const [key,text,options] of [
     ['nose','Alege morcovul',['Mic','Lung']],
     ['scarf','Alege fularul',['Roșu','Verde','Albastru']],
     ['hat','Alege pălăria',['Neagră','Albastră','Roșie']]
-  ])tasks.push(task(center,'Îmbracă omul de zăpadă',text,'⛄',{range:3.7,reach:3.2,question:text,options,view,
+  ])tasks.push(task(center,'Îmbracă omul de zăpadă',text,'⛄',{range:3.7,reach:3.2,field:key,question:text,options,view,
     act(i){
       c.data[key]=i;
       if(key==='hat')c.animate(3,t=>man.rotation.z=.16*Math.sin(t*19));
@@ -130,9 +130,10 @@ export function create(c){
         if(Math.abs(c.pos.x+7)<2.12&&Math.abs(c.pos.z+3.5)<2.12)c.place(-7,-.55);
         baseCollider.h=6;
       }
-      face.visible=c.step>=6;nose.visible=c.step>=7;
+      face.visible=c.step>=6;nose.visible=c.step>=7||c.choosing&&c.step===6;
       nose.scale.y=c.data.nose?1.33:.74;
-      scarf.visible=c.step>=8;hat.visible=c.step>=9||c.step===8&&c.busy;
+      scarf.visible=c.step>=8||c.choosing&&c.step===7;
+      hat.visible=c.step>=9||c.step===8&&(c.busy||c.choosing);
       band.material.color.setHex([red,green,blue][c.data.scarf||0]);
       tail.material.color.copy(band.material.color);
       brim.material.color.setHex([ink,blue,red][c.data.hat||0]);

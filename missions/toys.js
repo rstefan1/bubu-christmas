@@ -82,9 +82,15 @@ export function cookie(p,at,shape,icing,topping){
     for(const [color,r,z] of [[dough,1.05,0],[icing,.86,.12]])
       cylinder(g,color,0,0,z,r,r,.14,28).rotation.x=Math.PI/2;
   }else{
-    for(const [color,r,z] of [[dough,1,0],[icing,.8,.13]]){
-      for(const s of [-1,1])ball(g,color,s*.42,.31,z,.65*r,.63*r,.1);
-      box(g,color,0,-.17,z,1.42*r,1.42*r,.17,.08).rotation.z=Math.PI/4;
+    const heart=new T.Shape();
+    heart.moveTo(0,.52);
+    heart.bezierCurveTo(-.45,1.26,-1.11,.8,-1.02,.185);
+    heart.bezierCurveTo(-.938,-.26,-.33,-.74,0,-1.026);
+    heart.bezierCurveTo(.33,-.74,.938,-.26,1.02,.185);
+    heart.bezierCurveTo(1.11,.8,.45,1.26,0,.52);
+    for(const [color,r,z] of [[dough,1,0],[icing,.81,.132]]){
+      const shape=new T.ExtrudeGeometry(heart,{depth:.101,bevelSegments:2,bevelSize:.034,bevelThickness:.033});
+      mesh(g,color,shape,0,0,z).scale.set(r,r,1);
     }
   }
   if(topping)for(let i=0;i<9;i++){

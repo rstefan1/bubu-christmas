@@ -82,7 +82,6 @@ export function session({model,bell,touch,complete,leave},finale){
   const label=$('#finaleTip'),status=$('#finaleStatus');
   document.body.classList.add('inFinale');
   $('#guide').hidden=$('#message').hidden=$('#aim').hidden=true;
-  $('#assist').hidden=false;
   setText(title,finale.title);
   progress.replaceChildren(document.createElement('i'));
   progress.firstChild.className='done';

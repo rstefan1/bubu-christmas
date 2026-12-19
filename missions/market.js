@@ -57,6 +57,7 @@ export function create(c){
   tasks.push(task([20,-14],'Caută rotița aurie','Ia rotița','⚙️'),
     task([-10.6,-2],'Repară caruselul','Montează rotița','⚙️',{range:3}),
     task([-10.6,-2],'Alege un căluț','Urcă în carusel','🎠',{range:3,
+      field:'saddle',view:[[-10.6,5.1,1],[-10.6,3.8,-5.62],6.9,5.5],
       options:['Șa roșie','Șa verde'],question:'Pe ce căluț te plimbi?',
       act(i){
         riding=true;
@@ -70,7 +71,7 @@ export function create(c){
     }));
   return {tasks,names:['Țintele de la târg','Masa de sărbători','Caruselul'],ends:[3,7,10],gate,
     update(){
-      c.level.ride.rotation.y=riding?angle:c.step===10?c.time*.32:0;
+      c.level.ride.rotation.y=c.choosing?-(c.data.saddle||0)*Math.PI/3:riding?angle:c.step===10?c.time*.32:0;
       ribbon.visible=c.step>3;
       if(c.step>=7)ribbon.position.set(0,1.55,19);
       else followBack(ribbon,c.player);

@@ -1,6 +1,6 @@
 import {followFriend} from '../shared/companions.js?v=20261219-4';
 import * as T from '../vendor/three.module.min.js';
-import {ball,cylinder,box,gold,group,shadow,paint,batch} from '../shared/art.js';
+import {ball,cylinder,box,gold,group,shadow,paint,batch,mesh} from '../shared/art.js';
 import {print} from '../levels/scene.js';
 import {animal,prop,arc,blue,cream,cookie,followBack,red,green,wood,ink} from './toys.js?v=20261219-4';
 import {task,world} from './core.js?v=20261219-4';
@@ -26,18 +26,23 @@ function ingredient(p,at,i,name){
 }
 
 export function create(c){
-  const table=[3,3],at=[3,5],oven=[-4,-10.65],tasks=[],foods=[];
+  const table=[3,3],at=[3,5.55,1.35],oven=[-4,-10.65],tasks=[],foods=[];
   const bench=prop(c.p,table);
-  box(bench,wood,0,1.19,0,5.64,.25,2.71,.12);
-  for(const x of [-2.4,2.4])for(const z of [-1,1])box(bench,wood,x,.56,z,.26,1.12,.26);
-  shadow(bench,0,0,0,8,4);
+  box(bench,wood,0,1.19,0,8.6,.25,6.6,.12);
+  for(const x of [-3.9,3.9])for(const z of [-2.9,2.9])box(bench,wood,x,.56,z,.26,1.12,.26);
+  shadow(bench,0,0,0,12,10);
   const dish=prop(bench,[0,0,1.31]);
-  cylinder(dish,blue,0,.56,0,1.28,.72,1.08);
-  cylinder(dish,cream,0,1.09,0,1.29,1.29,.1);
-  const dough=ball(dish,0xffb54d,0,1.08,0,1,.45,1);
+  c.block(bench,1.28,undefined,()=>dish.visible);
+  const profile=[[0,0],[.66,0],[.86,.13],[1.14,.52],[1.28,1.08],[1.16,1.08],
+    [1.035,.59],[.8,.22],[.56,.14],[0,.14]];
+  mesh(dish,blue,new T.LatheGeometry(profile.map(v=>new T.Vector2(...v)),36));
+  mesh(dish,cream,new T.TorusGeometry(1.225,.077,10,40),0,1.085,0).rotation.x=Math.PI/2;
+  const dough=ball(dish,0xffb54d,0,.41,0,1,.19,1);
+  dough.material=dough.material.clone();
   const spoon=group(dish,0,1.1,0);
   cylinder(spoon,wood,.52,.79,0,.077,.092,2).rotation.z=-.37;
-  const prepView=[[3,6.2,9],[3,1.63,3],true];
+  const prepView=[[3,7.8,6.5],[3,1.63,3],5.3,3.1];
+  const bowl={range:3.26,reach:2.68,tip:'Sari pe masă, lângă bol!',onTable:true};
   for(const [i,[where,name,icon]] of [
     [[-10,7],'făină','🌾'],[[14,2],'ouă','🥚'],[[-17,-10],'zahăr','🍬']
   ].entries()){
@@ -45,7 +50,7 @@ export function create(c){
     foods.push(food);
     c.block(food,i===1?1.03:.81,.56,()=>c.step<=i*2);
     tasks.push(task(where,'Caută '+name,'Ia '+name,icon),
-      task(at,'Pune '+name+' în bol','Adaugă '+name,'🥣',{act(){
+      task([3,3,1.35],'Sari pe masă și pune '+name+' în bol','Adaugă '+name,'🥣',{...bowl,act(){
         const start=food.position.clone();
         c.animate(1.14,t=>{
           arc(food,start,world([3,3,2.47]),t,1.84);
@@ -53,7 +58,7 @@ export function create(c){
         });
       }}));
   }
-  tasks.push(task(at,'Amestecă ingredientele','Frământă aluatul','🥣',{act(){
+  tasks.push(task([3,3,1.35],'Amestecă ingredientele','Frământă aluatul','🥣',{...bowl,act(){
     c.animate(2,t=>{spoon.rotation.y=16*t;dough.scale.y=.57+.12*Math.sin(t*23)});
   }}));
   const cat=animal(c.p,[-14,1],'cat'),milk=prop(c.p,[-14,2]);
@@ -63,6 +68,7 @@ export function create(c){
   cylinder(milk,cream,0,.29,0,.47,.47,.04);
   const gate=task([-14,1],'Mergi la pisicuța de sub masă','Joacă-te cu pisica','★');
   const tray=group(c.p);
+  c.block(tray,2.19,1.09,()=>c.step<=10||c.step===14);
   box(tray,0x514352,0,0,0,4.38,.13,2.18,.06);
   for(const s of [-1,1]){
     box(tray,ink,2.16*s,.093,0,.068,.15,2.22);
@@ -74,7 +80,7 @@ export function create(c){
     ['shape','Alege forma',['Stea','Cerc','Inimă']],
     ['glaze','Alege glazura',['Vanilie','Zmeură','Mentă']],
     ['candy','Presară bomboane',['Curcubeu','Ciocolată','Perle aurii']]
-  ])tasks.push(task(at,'Lucrează la măsuță',text,'🍪',{view:prepView,options,question:text,act(i){c.data[key]=i}}));
+  ])tasks.push(task(at,'Lucrează la măsuță',text,'🍪',{field:key,view:prepView,options,question:text,act(i){c.data[key]=i}}));
 
   const door=group(c.p,-4,1.29,-14.94);
   for(const s of [-1,1]){
@@ -112,7 +118,7 @@ export function create(c){
     update(dt){
       if(level!==c.level){
         level=c.level;
-        level.obstacles.push({x:3,z:3,w:2.82,d:1.35,h:1.35});
+        level.obstacles.push({x:3,z:3,w:4.3,d:3.3,h:1.35});
       }
       foods.forEach((g,i)=>{
         g.visible=c.step<=2*i+1;
@@ -123,7 +129,12 @@ export function create(c){
         followFriend(c,cat,dt,2.38,1.23,2.13);
       }
       dish.visible=c.step<7;
-      if(c.step<6)dough.scale.y=.08+c.step*.08;
+      const amount=Math.min(3,Math.floor(c.step/2));
+      dough.visible=amount>0;
+      dough.position.y=[0,.37,.73,.996][amount];
+      dough.scale.x=dough.scale.z=[0,.865,1.053,1.145][amount];
+      if(c.step<6||!c.busy)dough.scale.y=.158;
+      dough.material.color.setHex([cream,0xfff6e1,0xf5bd50,0xffdb94][amount]);
       tray.visible=!dish.visible;
       if(!baking){
         const holding=c.step===11||c.step===13;
@@ -131,8 +142,10 @@ export function create(c){
         tray.scale.setScalar(holding?.54:1);
         heat.intensity=c.step===12?26:0;
       }
-      if(tray.visible&&previous!==Math.min(c.step,10)){
-        previous=Math.min(c.step,10);
+      const design=[c.data.shape,c.data.glaze,c.data.candy].join('/');
+      if(tray.visible&&previous!==design){
+        previous=design;
+        pastry.traverse(o=>o.geometry?.dispose());
         pastry.clear();
         const {shape=0,glaze=0,candy}=c.data;
         for(const i of [-1,0,1]){
@@ -141,6 +154,7 @@ export function create(c){
         }
       }
     },
-    view:()=>baking?view:c.busy&&[6,14].includes(c.step)?prepView:null
+    view:()=>baking?view:c.busy&&[1,3,5,6].includes(c.step)?
+      [[3,8.35,6.5],[3,2.14,3]]:c.busy&&c.step===14?prepView:null
   };
 }
