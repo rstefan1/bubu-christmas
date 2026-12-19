@@ -57,7 +57,7 @@ if(!record('village').finished||!canEnter('village')){
     text('Ajutor de nădejde al Moșului',1004,78,red);
     text(finals()===9?'Marele explorator   ·   Crăciun 2026':'Crăciun 2026',1101,47,gold);
     text('Cu drag,',1216,40);
-    text('Prof. ing. Robert Ștefan și Bubu',1281,48);
+    text('Bubu',1281,54,green);
   }
   $('#name').oninput=draw;
   $('#print').onclick=()=>window.print();
