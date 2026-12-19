@@ -219,11 +219,24 @@ function playFinale(){
       break;
     }
     case 'yard':{
-      let x=0;
-      for(const to of [-4.4,2.5,4.4,-2.36,0,2.4,-4.4,5.96,0,-2.42,4.4,-5.95]){
-        steer(Math.sign(to-x),0,Math.round(Math.abs(to-x)*60/5.9));
-        steer(0,0,90);interact();steer(0,0,90);x=to;
+      const man=round.scene.getObjectByName('Snowman');
+      const target=round.scene.getObjectByName('Incoming target');
+      const status=()=>$('#finaleStatus').textContent;
+      // Standing still must not start a scripted turn or count a miss as a hit.
+      interact();steer(0,0,320);
+      if(round.points||!status().startsWith('0 pct.'))throw Error('Stationary miss');
+      steer(1,0,47);
+      if(Math.abs(round.position.x-5)>.15)throw Error('Movement locked during throw');
+      steer(0,0,360);
+      if(!parseInt(status()))throw Error('Shelter did not stop incoming shot');
+      interact();steer(0,0,45);
+      if(round.points)throw Error('Shot passed through cover');
+      for(let i=0;i<1800&&!round.done;i++){
+        const dx=man.position.x-round.position.x;
+        if(Math.abs(dx)<.4&&i%12===0)interact();
+        steer(Math.max(-1,Math.min(1,dx*6)),0,1);
       }
+      if(round.points!==6||target.visible||parseInt(status())<625)throw Error('Snowball score');
       break;
     }
     case 'forest':

@@ -121,7 +121,7 @@ export function session({model,bell,perform,touch,complete,leave},finale){
     const done=finish>=0;
     if(done&&album.childElementCount)album.classList.add('showcase');
     setText(label,done?medal:game.tip);
-    setText(status,done?'Bravo!':points+' / '+goal);
+    setText(status,game.status??(done?'Bravo!':points+' / '+goal));
     progress.firstChild.style.flex='0 0 '+(done?100:points/goal*100)+'%';
     setText($('#finaleNote'),done?'':time<expiry?notice:game.note||'');
     if(done&&time-finish>(medal.includes('Aripi')?5:3.3))leave();
