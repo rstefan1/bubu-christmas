@@ -102,6 +102,7 @@ export function session({model,bell,touch,complete,leave},finale){
   function dispose(){
     document.body.classList.remove('inFinale');
     controls.hidden=true;
+    $("#viewfinder").hidden=true;
     $('#stick').hidden=$('#action').hidden=$('#leap').hidden=false;
     $('#leaveFinale').onclick=null;
     // The clone shares geometry and materials with Bubu in the main level.
