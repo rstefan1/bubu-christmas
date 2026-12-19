@@ -173,7 +173,8 @@ let cameraDistance=Infinity;
 function reset(){
   pos.set(room.start[0],.022,room.start[1]);
   player.rotation.y=-.45;
-  vertical=yaw=tilt=total=expiry=0;
+  vertical=yaw=total=expiry=0;
+  tilt=room.tilt ?? 0;
   grounded=true;
   held=null;
   hints=won=false;

@@ -1,7 +1,7 @@
 # Bubu și cadourile pierdute
 
 A static, third-person Christmas treasure hunt with Romanian UI. Help Bubu
-find six lost presents in each of six levels and carry them to the decorated
+find six lost presents in each of nine levels and carry them to the decorated
 tree, one at a time.
 The game needs WebGL 2. There is no build step, backend or external CDN.
 
@@ -13,7 +13,7 @@ Use HTTP, since browsers restrict module loading from file URLs.
 
 ## Levels
 
-All six levels are available immediately from the homepage. The menu uses
+All nine levels are available immediately from the homepage. The menu uses
 static previews and loads no 3D engine. The pause and victory menus link
 back to the homepage. A victory also offers the next level when available.
 
@@ -25,6 +25,9 @@ back to the homepage. A victory also offers the next level when available.
 | Casa bunicilor | [House](./play.html?level=house) | Bench in the second room |
 | Curtea înzăpezită | [Yard](./play.html?level=yard) | Sled |
 | Pădurea fermecată | [Forest](./play.html?level=forest) | Tree stump |
+| Târgul de Crăciun | [Market](./play.html?level=market) | Toy crate |
+| Gara de munte | [Station](./play.html?level=station) | Blue suitcase |
+| Curtea școlii | [School](./play.html?level=school) | Podium |
 
 ## Play
 
