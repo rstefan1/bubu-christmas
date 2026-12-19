@@ -14,7 +14,7 @@ export function create(c){
     const g=ball(c.p,snow,at[0],.58,at[1],.58);
     balls.push(g);c.block(g,.58,undefined,()=>c.step<=2*i);
     tasks.push(task(at,'Bulgărele '+(i+1)+' din 3','Începe să rostogolești','❄️',{act(){rolled=0}}),
-      task(center,'Rostogolește-l spre omul de zăpadă','Așază bulgărele','⛄',{range:3.7,reach:3.2,act(){c.burst()}}));
+      task(center,'Rostogolește-l spre omul de zăpadă','Așază bulgărele','⛄',{range:3.7,act(){c.burst()}}));
   }
   const face=group(man),hat=group(man),scarf=group(man);
   for(const s of [-1,1]){
@@ -35,7 +35,7 @@ export function create(c){
     ['nose','Alege morcovul',['Mic','Lung']],
     ['scarf','Alege fularul',['Roșu','Verde','Albastru']],
     ['hat','Alege pălăria',['Neagră','Albastră','Roșie']]
-  ])tasks.push(task(center,'Îmbracă omul de zăpadă',text,'⛄',{range:3.7,reach:3.2,field:key,question:text,options,view,
+  ])tasks.push(task(center,'Îmbracă omul de zăpadă',text,'⛄',{range:3.7,field:key,question:text,options,view,
     act(i){
       c.data[key]=i;
       if(key==='hat')c.animate(3,t=>man.rotation.z=.16*Math.sin(t*19));
@@ -87,7 +87,7 @@ export function create(c){
   });
   let driving=false,points=0;
   c.block(ride,1.35,3.2,()=>!driving);
-  tasks.push(task([16,17],'Apropie-te de sanie','Pornește sania','🛷',{range:4.6,reach:4.15,act(){
+  tasks.push(task([16,17],'Apropie-te de sanie','Pornește sania','🛷',{range:4.6,act(){
     driving=true;
     c.say('Stânga și dreapta • Prinde steluțele!',3);
     c.animate(8,(f,axis,dt)=>{

@@ -22,7 +22,7 @@ export function create(c){
   }})];
   const sites=[[-27,0],[-24,0],[-21,0]];
   order.forEach((note,i)=>tasks.push(task(sites[note],'Repetă melodia pe clopoței ('+(i+1)+'/3)','Sună clopoțelul','🔔',{
-    quiet:true,sites,range:2.08,reach:1.78,hideMarker:true,guideAt:at,tip:'Mergi la clopoțelul luminat.',
+    quiet:true,sites,range:2.08,hideMarker:true,guideAt:at,tip:'Mergi la clopoțelul luminat.',
     act(n){
       if(n!==note){
         cue=note;until=c.time+3.4;
@@ -43,7 +43,7 @@ export function create(c){
     star(trail,light(0xffda73),x,.56,1.4-Math.max(0,x-14)*.3,.24);
   }
   tasks.push(task([0,1.4],'Urmează steluțele prin tindă','Traversează tinda','✨',{auto:true,range:3.6}),
-    task([31,-4],'Găsește cheia din camera mare','Ia cheia','🔑',{range:2.7,reach:2.22}));
+    task([31,-4],'Găsește cheia din camera mare','Ia cheia','🔑',{range:2.7}));
   const lid=group(c.p,28,4.32,16.3);
   box(lid,wood,0,.26,-2.5,12.54,.59,5.22,.19);
   box(lid,gold,0,0,-5.24,1.35,1.11,.16);

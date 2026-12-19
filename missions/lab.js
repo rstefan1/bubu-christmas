@@ -127,6 +127,7 @@ function keycap(p,at,count){
 export function create(c){
   const at=[-5,11],mouse=prop(c.p,at);
   computerMouse(mouse);
+  c.block(mouse,.91);
   glow(mouse,0,.6,-.6,1.3,0x68dfff);
   const drawer=c.block(prop(c.p,[-16,11]),1.2,.83);
   box(drawer,blue,0,.8,0,2.4,1.6,1.6);
@@ -137,7 +138,7 @@ export function create(c){
   star(drawer,light(0xffe691),0,2.64,.33,.74);
   const gate=task([-16,11],'Caută monitorul magic','Intră în calculator','★');
   const view=[[-3,13.4,-8],[-3,13.4,-27],24,12.4,1];
-  const tasks=[task(at,'Urmărește mouse-ul și prinde-l cu E','Prinde mouse-ul','🖱️',{range:1.75,
+  const tasks=[task(at,'Urmărește mouse-ul și prinde-l cu E','Prinde mouse-ul','🖱️',{range:1.95,
     act(){c.burst();c.bell(1047,1319)}
   })];
   const pads=[[-3,-9],[3,-4],[-3,3],[-5,10]];
@@ -163,8 +164,8 @@ export function create(c){
     const count=i+1;
     const left=()=>count-(c.step===4+i?c.data.presses||0:0);
     tasks.push(task([...at,.67],'Sari pe tasta '+count,'Sari pe tastă','⬆',{
-      range:2.16,help(){c.place(...at)},
-      instruction:()=> 'Tasta '+count+' · '+(left()===1?'o săritură':left()+' sărituri'),
+      range:2.16,
+      instruction:()=> 'Tasta '+count+' · '+(left()===1?'mai sari o dată':'mai sari de '+left()+' ori'),
       onLand(){
         c.burst();
         if(left()<=1){delete c.data.presses;return true}
@@ -197,7 +198,13 @@ export function create(c){
           else{
             mouse.rotation.y=Math.atan2(-dx,-dz);
             const stride=Math.min(1,dt*(c.age<18?5.55:3.85)/d);
-            at[0]+=dx*stride;at[1]+=dz*stride;
+            const x1=at[0]+dx*stride,z1=at[1]+dz*stride;
+            if(Math.hypot(x1-c.pos.x,z1-c.pos.z)>1.65){
+              at[0]=x1;at[1]=z1;
+            }else{
+              index=(index+1)%path.length;
+              wait=.94;
+            }
           }
         }
         mouse.position.set(at[0],.025,at[1]);

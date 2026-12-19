@@ -33,7 +33,7 @@ export function create(c){
     cylinder(stream,0x597293,at[0],at[2]/2,at[1],1.45,1.59,at[2]);
     cylinder(stream,0xe3f4ff,at[0],at[2],at[1],1.38,1.43,.08);
     tasks.push(task(at,'Sari pe piatra '+(i+1)+' din 3','Sari pe piatră','⬆️',{
-      tip:'Sari spre steluță!',auto:true,range:1.9,help(){c.place(...at)}
+      tip:'Sari spre steluță!',auto:true,range:1.9
     }));
   }
   batch(stream);
@@ -51,7 +51,7 @@ export function create(c){
   const owl=animal(c.p,[24,-8],'owl');
   owl.position.y=1.44;
   const shine=glow(owl,0,1,1.14,4);
-  const gate=task([24,-8],'Caută bufnița pe buturugă','Ia aparatul foto','★',{range:3.75,reach:3.2});
+  const gate=task([24,-8],'Caută bufnița pe buturugă','Ia aparatul foto','★',{range:3.75});
   const sky=northernLights(c.p);
   let level,falls=0;
   return {tasks,names:['Iepurașul rătăcit','Pârâul înghețat','Dansul licuricilor'],ends:[3,6,12],gate,

@@ -42,6 +42,9 @@ def verify(page):
         card.click()
         page.wait_for_function('window.testLevel && document.querySelector("#count")?.textContent !== "Se încarcă…"')
         print(key, page.evaluate('testLevel()'))
+        if key == 'house':
+            page.evaluate('testMusic()')
+            print('Instrumental tracks OK')
         page.locator('#back').click()
         page.wait_for_url('**/index.html*')
     assert 'Marele explorator' in page.locator('#collection').inner_text()
@@ -90,6 +93,22 @@ def verify(page):
     page.wait_for_url('**/index.html*')
     assert '9/9 steluțe' in page.locator('#collection').inner_text()
     assert '8/9 finale' in page.locator('#collection').inner_text()
+    # In a replay, walking or pressing E must leave the key untouched.
+    page.evaluate('''localStorage.setItem('bubu-christmas:v2:lab',
+        JSON.stringify({step:4,finished:true,finalCleared:true,data:{}}))''')
+    page.goto(BASE + 'play.html?level=lab')
+    page.wait_for_function('document.querySelector("#count")?.textContent === "Tastele uriașe"')
+    page.evaluate('approach()')
+    page.keyboard.press('e')
+    page.keyboard.press('Space')
+    page.wait_for_function("JSON.parse(localStorage.getItem('bubu-christmas:v2:lab')).step===5")
+    page.evaluate('approach()')
+    page.locator('#leap').tap()
+    page.wait_for_function("JSON.parse(localStorage.getItem('bubu-christmas:v2:lab')).data.presses===1")
+    page.reload()
+    page.wait_for_function('document.querySelector("#count")?.textContent === "Tastele uriașe"')
+    page.locator('#leap').tap()
+    page.wait_for_function("JSON.parse(localStorage.getItem('bubu-christmas:v2:lab')).step===6")
     assert not errors, errors
     print('Finales, wings, wardrobe and diploma OK')
 

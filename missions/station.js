@@ -77,7 +77,8 @@ export function create(c){
   tasks.push(task([-14,-10],'Mergi la macaz','Trage maneta','🚦',{
     act(){c.animate(1,t=>lever.rotation.z=1-2*t)}
   }),task([-19,-10],'Dă semnalul de plecare','Fluieră','🚂'));
-  const mini=railway(c.p,[-21,14]);
+  railway(c.p,[-21,14]);
+  c.block(group(c.p,-21,0,15.72),.56,2.52);
   c.block(signal,.54);
   c.block(coupling,.65,undefined,()=>c.step===6);
   const gate=task([-21,14],'Caută trenulețul de lângă gară','Condu trenulețul','★');
@@ -87,7 +88,7 @@ export function create(c){
       bags.forEach((g,j)=>{
         g.visible=c.step<=2*j+1;
         if(c.step===2*j+1&&!c.busy){
-          followBack(g,c.player,1.12);g.rotation.y=c.yaw;g.scale.setScalar(.78);
+          followBack(g,c.player,1.66);g.rotation.y=c.yaw;g.scale.setScalar(.78);
         }
         signs[j].position.x=c.level.train.position.x+8+[1,0,2][j]*9.5;
       });

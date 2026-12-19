@@ -39,6 +39,7 @@ export function create(c){
   const flags=[[-21,0],[-15,-10],[-3,-11],[10,-3]].map(([x,z],i)=>{
     const g=group(c.p,x,0,z);
     for(const s of [-1,1]){
+      c.block(group(c.p,x+2.4*s,0,z),.07);
       cylinder(g,blue,2.4*s,2,0,.07,.07,4);
       box(g,i%2?red:green,2.95*s,3.54,0,1.2,.84,.09);
     }
@@ -50,6 +51,7 @@ export function create(c){
   for(const [i,at] of [[2,5],[9,9],[14,4],[19,0]].entries()){
     const g=prop(c.p,at);
     for(const s of [-1,1]){
+      c.block(group(c.p,at[0]+s*2,0,at[1]),.57);
       cylinder(g,0xff6821,s*2,.68,0,.09,.57,1.36);
       cylinder(g,0xfff8de,s*2,.7,0,.27,.39,.3);
     }
@@ -67,7 +69,7 @@ export function create(c){
       obstacles.push({x,z,w:1.9,d:1.75,h});
     }
     const text=['Urcă rampa','Sari pe cutia verde','Sari pe podium'][i];
-    tasks.push(task([x,z,h],text,text,'🏆',{auto:true,range:1.88,help(){c.place(x,z)}}));
+    tasks.push(task([x,z,h],text,text,'🏆',{auto:true,range:1.88}));
   }
   const medal=group(c.p,16,5,-13);
   star(medal,gold,0,0,0,1.03);

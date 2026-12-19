@@ -1,6 +1,23 @@
 // Appended by the local browser test only. Drive the same physics, checkpoint
 // and interaction handlers at a fixed timestep, without a real-time delay.
-window.approach=()=>quest.help();
+// Select a free position within interaction range, never inside a prop.
+window.approach=()=>{
+  const t=quest.task;
+  if(quest.locked)return;
+  const [x,z,height=0]=t.at;
+  const radius=t.range??2.12;
+  for(let r=0;r<radius;r+=.09){
+    for(let i=0;i<32;i++){
+      const a=x+r*Math.sin(i*Math.PI/16),b=z+r*Math.cos(i*Math.PI/16);
+      if(Math.abs(a)>room.width/2-1||Math.abs(b)>room.depth/2-1||
+        Math.abs(surface(a,b,.56)-height)>.21||quest.blocked(a,b,null))continue;
+      place(a,b);
+      yaw=Math.atan2(a-x,b-z);
+      return;
+    }
+  }
+  throw Error(selected.id+' / No clear approach to '+t.text+' at '+t.at);
+};
 window.testLevel=async function(){
   renderer.setAnimationLoop(null);
   const check=(ok,message)=>{
@@ -42,6 +59,11 @@ window.testLevel=async function(){
     check(changed()&&camera.position.z>room.depth/2&&camera.position.y===height,'wall camera');
     yaw=Math.PI;follow();
     check(!changed(),'wall did not reappear');
+    place(-2.64,2.1);
+    stickY=-1;
+    for(let i=0;i<80;i++)move(1/90);
+    stickY=0;
+    check(pos.z>.5&&pos.z<.64,'walked through a present');
     place(...room.start);
   }
   let steps=0;
@@ -49,7 +71,7 @@ window.testLevel=async function(){
     const before=save.step,t=quest.task;
     if(quest.atFinale){
       check(!save.finished&&!save.finalCleared,'premature award');
-      quest.help();interact();
+      approach();interact();
       check(round&&!round.done,'missing finale');
       $('#leaveFinale').click();
       check(!round&&save.step===before&&!save.finished,'abandon advanced the level');
@@ -66,6 +88,9 @@ window.testLevel=async function(){
       place(-24,1.72);interact();tick();
       check(save.step===before&&notice.includes('verde')&&notice.includes('roșu'),'wrong bell feedback');
     }
+    if(selected.id==='village'&&before===0){
+      check(quest.blocked(0,20)&&quest.blocked(5,23),'sleigh or Santa collision');
+    }
     if(t.onTable){
       place(3,8.35);interact();tick();
       check(!quest.locked&&save.step===before,'added food from floor');
@@ -78,7 +103,7 @@ window.testLevel=async function(){
        selected.id==='forest'&&before>=3&&before<=5){
       jumpTo(...t.at);
     }else if(t.onLand){
-      quest.help();interact();tick();
+      approach();interact();tick();
       check(save.step===before,'key activated without jumping');
       for(let j=0;j<before-3;j++){
         check(save.step===before,'key advanced too early');
@@ -96,9 +121,13 @@ window.testLevel=async function(){
         place(x,z);tick();check(quest.ui().includes('Pornește sania'),'cannot board');
       }
     }else{
-      quest.help();tick();
+      approach();tick();
     }
     if(save.step===before){
+      if(t.aim)for(let i=0;i<90;i++){
+        if(Math.abs(Number.parseFloat($('#aim i').style.left)-50)<20)break;
+        tick(.02);
+      }
       interact();
       if(quest.choosing){
         const previous=JSON.stringify(save.data);
@@ -219,3 +248,25 @@ function playFinale(){
       }));
   }
 }
+
+// Exercise Web Audio without sending sound to the computer's speakers.
+window.testMusic=async function(){
+  const {music,playlist,concert}=await import('./shared/carols.js'+release);
+  for(const [index,level] of ['house','room','lab','forest','kitchen','concert'].entries()){
+    const song=playlist[index]||concert;
+    if(song.events.some(e=>!Number.isFinite(e.note)||e.duration<=0))throw Error(song.title);
+    const rate=22050,seconds=level==='concert'?concert.duration+1:2;
+    const context=new OfflineAudioContext(1,Math.ceil(rate*seconds),rate);
+    const player=music(context,level);
+    if(level==='concert')player.perform();
+    else player.update(false);
+    const samples=(await context.startRendering()).getChannelData(0);
+    const peak=samples.reduce((m,v)=>Math.max(m,Math.abs(v)),0);
+    if(!(peak>.005&&peak<1))throw Error(song.title+' peak '+peak);
+    if(level==='concert'){
+      for(const start of concert.starts.slice(0,-1)){
+        if(!samples.subarray(start*rate,(start+.6)*rate).some(v=>Math.abs(v)>.01))throw Error('Missing bar');
+      }
+    }
+  }
+};

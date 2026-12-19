@@ -12,7 +12,7 @@ export function create(c){
     gifts.push(present(p,[red,green,blue][i]));
     c.block(gifts[i],.67,.67,()=>c.step!==2*i+1);
     tasks.push(task([u,v],'Caută cadoul '+clue,'Ia cadoul','🎁'),
-      task([x,z],'Du cadoul la brad','Lasă cadoul','🎁',{range:4.88,reach:3.85}));
+      task([x,z],'Du cadoul la brad','Lasă cadoul','🎁',{range:4.88}));
   }
   const toy=animal(p,[8.25,8],'bear');
   c.block(toy,.76);
@@ -29,7 +29,7 @@ export function create(c){
     [[-12,6,1.34],'Sari pe cărți'],[[-8,5,2.66],'Sari pe cutia albastră']
   ])tasks.push(task(at,text,text,'⬆️',{auto:true,tip:text,range:1.95}));
   tasks.push(task([-5.7,1.75,4],'Urcă pe perna roșie','Ia steaua','⭐',{tip:'Sari pe perna roșie!'}),
-    task([x,z],'Întoarce-te la brad','Pune steaua în vârf','⭐',{range:4.88,reach:3.85}));
+    task([x,z],'Întoarce-te la brad','Pune steaua în vârf','⭐',{range:4.88}));
   const cars=[0,1,2].map(i=>railway(p,[0,0],i));
   const rail=group(p,x,.105,z);
   for(const r of [3.79,4.71])mesh(rail,0x705048,new T.TorusGeometry(r,.052,6,56)).rotation.x=Math.PI/2;
@@ -59,7 +59,7 @@ export function create(c){
     update(){
       for(let i=0;i<3;i++){
         const g=gifts[i];
-        if(c.step===i*2+1){g.scale.setScalar(.66);followBack(g,player,1.12)}
+        if(c.step===i*2+1){g.scale.setScalar(.66);followBack(g,player,1.65)}
         else{
           g.scale.setScalar(1);
           if(c.step>i*2)g.position.set(x+(i-1)*1.44,.04,z+2.6);

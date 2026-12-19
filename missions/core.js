@@ -53,15 +53,15 @@ export function adventure(api,create){
   // Positions are live so carried, collected and moving props can change state
   // without rebuilding the level's static platforms.
   const solids=[];
-  function blocked(x,z){
+  function blocked(x,z,from=pos){
     for(const {object,w,d,active} of solids){
       if(!object.visible||active&&!active())continue;
       const p=object.position;
       const dx=Math.abs(x-p.x),dz=Math.abs(z-p.z);
       if(d===undefined){
-        if(dx*dx+dz*dz<(w+.68)**2&&dx*dx+dz*dz<(pos.x-p.x)**2+(pos.z-p.z)**2)return true;
+        if(dx*dx+dz*dz<(w+.68)**2&&(!from||dx*dx+dz*dz<(from.x-p.x)**2+(from.z-p.z)**2))return true;
       }else if(dx<w+.65&&dz<d+.65&&
-          (dx<Math.abs(pos.x-p.x)||dz<Math.abs(pos.z-p.z)))return true;
+          (!from||dx<Math.abs(from.x-p.x)||dz<Math.abs(from.z-p.z)))return true;
     }
     return false;
   }
@@ -73,7 +73,7 @@ export function adventure(api,create){
     get step(){return Math.min(mainEnd,save.step)},get assisted(){return assist},
     get busy(){return !!clip},get choosing(){return !!choice},
     get yaw(){return api.yaw},get level(){return api.level},get grounded(){return api.grounded},
-    checkpoint(){write(id,save)}
+    checkpoint(){save.position=pos.toArray();write(id,save)}
   };
   const script=create(ctx);
   const {gate}=script;
@@ -191,7 +191,13 @@ export function adventure(api,create){
     panel.querySelector('button').focus();
   }
   function site(t){
-    return t.sites?.findIndex(at=>distance(pos,at)<(t.range??2.12));
+    if(!t.sites)return;
+    let closest=-1,range=t.range??2.12;
+    t.sites.forEach((at,i)=>{
+      const d=distance(pos,at);
+      if(d<range){closest=i;range=d}
+    });
+    return closest;
   }
   function close(t){
     if(t?.sites)return site(t)>=0;
@@ -216,25 +222,6 @@ export function adventure(api,create){
     if(t.auto||t.onLand)return;
     if(t.options)choose(t);
     else run(t,site(t));
-  }
-  function help(){
-    if(clip||choice)return;
-    const t=current();
-    if(!t)return;
-    assist=true;
-    api.hint(true);
-    if(t.help)t.help();
-    else if(!close(t)||t.sites&&distance(pos,t.at)>(t.range||2.12)){
-      const [x,z]=t.at;
-      const candidates=[...Array.from({length:16},(_,i)=>[x+(t.reach||1.24)*Math.sin(i*Math.PI/8),z+(t.reach||1.24)*Math.cos(i*Math.PI/8)]),[x,z]];
-      const target=candidates.find(([a,b])=>Math.abs(a)<room.width/2-1 && Math.abs(b)<room.depth/2-1 &&
-        Math.abs(api.surface(a,b,.56)-(t.at[2]||0))<.2);
-      if(target){
-        api.place(...target);
-        api.turn(Math.atan2(pos.x-x,pos.z-z));
-      }
-    }
-    say(t.tip||'Bubu te ajută! Încearcă acum.',2);
   }
   $('#guide').onclick=()=>{
     const t=current();
@@ -310,7 +297,7 @@ export function adventure(api,create){
     if(!t)return 'Ai terminat planșa!';
     return '';
   }
-  return {update,ui,interact,help,blocked,closeChoices,
+  return {update,ui,interact,blocked,closeChoices,
     land(){
       const t=available();
       if(!clip&&!choice&&t?.onLand&&Math.abs(pos.y-t.at[2])<.05&&t.onLand())complete();

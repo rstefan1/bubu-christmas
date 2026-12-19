@@ -42,7 +42,7 @@ export function create(c){
   const spoon=group(dish,0,1.1,0);
   cylinder(spoon,wood,.52,.79,0,.077,.092,2).rotation.z=-.37;
   const prepView=[[3,7.8,6.5],[3,1.63,3],5.3,3.1];
-  const bowl={range:3.26,reach:2.68,tip:'Sari pe masă, lângă bol!',onTable:true};
+  const bowl={range:3.26,tip:'Sari pe masă, lângă bol!',onTable:true};
   for(const [i,[where,name,icon]] of [
     [[-10,7],'făină','🌾'],[[14,2],'ouă','🥚'],[[-17,-10],'zahăr','🍬']
   ].entries()){
