@@ -1,36 +1,14 @@
 import * as T from '../vendor/three.module.min.js';
-import {ball, cloth, group, line, mat, mesh, paint, random, batch} from './art.js';
+import {ball, cloth, group, line, mat, paint, random, batch} from './art.js';
 
 const dark = mat(0x30222b,cloth);
 const peach = mat(0xffcfad,cloth);
 const cream = mat(0xfff9df,cloth);
 const eye = mat(0x140d15,null,.6);
 
-// Short tufts follow the ellipsoid normal. Keep each tuft's UVs together
-// so the spots on the wings continue through the pile.
-function plush(parent,material,x,y,z,w,h,d,count,length=.017) {
-  const part=ball(parent,material,x,y,z,w,h,d,new T.SphereGeometry(1,48,32));
-  const vertices=[], normals=[], uv=[];
-  for(let i=0;i<count;i++){
-    const u=random(), v=Math.acos(2*random()-1)/Math.PI;
-    const a=2*Math.PI*u,b=Math.PI*v;
-    const nx=-Math.cos(a)*Math.sin(b),ny=Math.cos(b),nz=Math.sin(a)*Math.sin(b);
-    const height=length*(.45+random());
-    const dx=(random()-.5)*.021,dy=(random()-.5)*.021,dz=(random()-.5)*.021;
-    for(const k of [-1,1,0]){
-      const t=k?-.002:height;
-      vertices.push(nx+(nx*t+k*dx)/w,ny+(ny*t+k*dy)/h,nz+(nz*t+k*dz)/d);
-      normals.push(nx+dx*35,ny+dy*35,nz+dz*35);
-      uv.push(u,1-v);
-    }
-  }
-  const geo=new T.BufferGeometry();
-  geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
-  geo.setAttribute('normal',new T.Float32BufferAttribute(normals,3));
-  geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
-  material.side=T.DoubleSide;
-  mesh(part,material,geo);
-  return part;
+const smoothSphere = new T.SphereGeometry(1,48,32);
+function plush(parent,material,x,y,z,w,h,d) {
+  return ball(parent,material,x,y,z,w,h,d,smoothSphere);
 }
 
 export function createBubu(scene){
@@ -54,30 +32,30 @@ export function createBubu(scene){
     }
     const pixels=c.getImageData(0,0,1024,512);
     for(let i=0;i<pixels.data.length;i+=4){
-      const f=(random()-.56)*63;
+      const f=(random()-.56)*28;
       for(let j=0;j<3;j++) pixels.data[i+j]+=f;
     }
     c.putImageData(pixels,0,0);
   });
-  plush(body,mat(0xffffff,wings),0,.57,-.28,.61,.535,.854,23000,.024);
-  plush(body,cream,0,.62,.365,.492,.459,.19,6200,.035);
-  plush(body,dark,0,.67,.68,.487,.475,.46,11000);
+  plush(body,mat(0xffffff,wings),0,.57,-.28,.61,.535,.854);
+  plush(body,cream,0,.62,.365,.492,.459,.19);
+  plush(body,dark,0,.67,.68,.487,.475,.46);
   const face=group(body,0,.69,.83);
   face.rotation.x=-.26;
   for(const s of [-1,1]){
-    plush(face,peach,.147*s,0,.117,.287,.337,.215,5200,.011);
+    plush(face,peach,.147*s,0,.117,.287,.337,.215);
     ball(face,eye,.115*s,.105,.322,.058,.066,.044);
     ball(face,0xffffff,.115*s-.014,.127,.363,.014);
     line(body,dark,[[s*.18,1,.74],[s*.21,1.19,.76],[s*.26,1.29,.775]],.024);
-    plush(body,dark,s*.26,1.29,.775,.081,.093,.083,650);
+    plush(body,dark,s*.26,1.29,.775,.081,.093,.083);
   }
-  plush(face,peach,0,-.006,.344,.111,.099,.098,1150,.009);
-  line(face,dark,[[-.229,-.108,.298],[-.148,-.168,.306],[0,-.19,.284],[.148,-.168,.306],[.229,-.108,.298]],.012);
-  for(const s of [-1,1]) ball(face,dark,s*.228,-.107,.3,.02);
+  plush(face,peach,0,-.006,.344,.111,.099,.098);
+  line(face,dark,[[-.229,-.108,.313],[-.148,-.168,.304],[0,-.19,.257],[.148,-.168,.304],[.229,-.108,.313]],.012);
+  for(const s of [-1,1]) ball(face,dark,s*.228,-.107,.313,.02);
   const legs=[];
   for(const s of [-1,1]){
     for(let i=0;i<3;i++){
-      const leg=plush(root,dark,s*(i===1?.545:.45),.111,.362-i*.50,.169,.104,.206,1050);
+      const leg=plush(root,dark,s*(i===1?.545:.45),.111,.362-i*.50,.169,.104,.206);
       leg.rotation.y=s*(1-i)*.54;
       legs.push(leg);
     }

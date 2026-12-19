@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ro">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bubu • Model 3D</title>
+<style>body{margin:0;background:radial-gradient(#fff4d7,#ceac89);font:600 16px system-ui;color:#472327}canvas{display:block;touch-action:none;cursor:grab}p{position:absolute;bottom:2%;text-align:center;width:100%;pointer-events:none}</style>
+<p>Trage pentru a o roti pe Bubu</p>
+<script type="module">
+import * as T from './vendor/three.module.min.js';
+import {createBubu} from './shared/bubu.js';
+import {shadow} from './shared/art.js';
+const renderer=new T.WebGLRenderer({antialias:true,alpha:true});
+document.body.append(renderer.domElement);
+const scene=new T.Scene(),camera=new T.PerspectiveCamera(36,1,.05,30);
+const bubu=createBubu(scene);
+shadow(bubu.root,0,0,0,2.4,3.8);
+scene.add(new T.HemisphereLight(0xfffaff,0xffd5bf,1.8));
+for(const [x,z] of [[-3,4],[2,-3]]){
+ const key=new T.DirectionalLight(0xfff5ec,2.2);
+ key.position.set(x,4,z);
+ scene.add(key);
+}
+let angle=Number(location.hash.slice(1))||.67,pitch=.38,drag=false;
+function resize(){
+ renderer.setPixelRatio(Math.min(2,devicePixelRatio));
+ renderer.setSize(innerWidth,innerHeight);
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+}
+onresize=resize;resize();
+onpointerdown=e=>{drag=true};
+onpointerup=onpointercancel=()=>drag=false;
+onpointermove=e=>{
+ if(!drag)return;
+ angle-=e.movementX*.01;
+ pitch=Math.max(.02,Math.min(1.55,pitch+e.movementY*.01));
+};
+renderer.setAnimationLoop(()=>{
+ const r=4.4/Math.min(1,camera.aspect);
+ camera.position.set(Math.sin(angle)*r*Math.cos(pitch),.63+r*Math.sin(pitch),Math.cos(angle)*r*Math.cos(pitch));
+ camera.lookAt(0,.63,0);
+ renderer.render(scene,camera);
+});
+</script>
+</html>
