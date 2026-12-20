@@ -1,7 +1,7 @@
 import * as T from '../vendor/three.module.min.js';
 import {ball,box,cylinder,group,light,line,mat,mesh,paint,shadow} from '../shared/art.js?v=20261219-6';
 import {garland} from '../room/christmas.js?v=20261219-6';
-import {stage,print,walls,windowPane,tiledFloor,platform} from './scene.js?v=20261220-3';
+import {stage,print,walls,windowPane,tiledFloor,platform} from './scene.js?v=20261220-4';
 
 export const room={
   width:58,depth:56,start:[0,16],tree:[7.4,-10],treeHeight:1.75,maps:['oak'],
@@ -50,6 +50,7 @@ function display(board){
 
 function station(p,solid,x,z,wood,screen,teacher=false){
   const desk=group(p,x,0,z), w=teacher?14:9;
+  desk.userData.cover='local';
   shadow(desk,0,0,0,w*1.6,8,.42);
   box(desk,wood,0,6.96,0,w,.44,5.6,.1);
   box(desk,teacher?blue:ink,0,6.59,0,w-.1,.28,5.46);
