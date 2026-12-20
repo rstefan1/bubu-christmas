@@ -52,7 +52,10 @@ three-mission level in a previous version keep its star and accessory and
 can go straight to the new finale. The wings require the nine new finales.
 
 Progress, outfits and preferences use browser-local storage under
-`bubu-christmas:v2:`. Replay keeps earned rewards. The original gift hunt's
+`bubu-christmas:v2:`. IndexedDB keeps a second copy for recovery when a
+localStorage entry is missing or damaged. Replaying a level keeps the furthest
+checkpoint and earned rewards. Reload resumes the replay in that history entry.
+Clearing all site data removes both copies. The original gift hunt's
 `bubu-gift:v1:` data is separate. The diploma name is drawn locally and is
 never sent or saved by the game.
 

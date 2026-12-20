@@ -106,7 +106,17 @@ def verify(page):
     page.reload()
     page.wait_for_function('document.querySelector("#guide span").textContent === "Du cadoul la brad"')
     progress = page.evaluate("JSON.parse(localStorage.getItem('bubu-christmas:v2:room'))")
-    assert progress['step'] == 1 and progress['finished'] and progress['finalCleared']
+    assert progress['step'] == 16 and progress['finished'] and progress['finalCleared']
+    # A replay survives reload but leaves the main campaign intact.
+    page.goto(BASE + 'play.html?level=room')
+    page.wait_for_function('document.querySelector("#count")?.textContent === "Planșă terminată"')
+    page.evaluate('''localStorage.removeItem('bubu-christmas:v2:room')
+        localStorage.setItem('bubu-christmas:v2:school','broken')''')
+    page.goto(BASE + 'play.html?level=village')
+    page.wait_for_function('window.testLevel && document.querySelector("#count")?.textContent === "Planșă terminată"')
+    for key in ['room', 'school']:
+        assert page.evaluate("key=>JSON.parse(localStorage.getItem('bubu-christmas:v2:'+key)).finalCleared", key)
+    page.goto(BASE + 'play.html?level=room')
     # Reload an older checkpoint inside the newly spawned locomotive.
     page.evaluate("""localStorage.setItem('bubu-christmas:v2:room',
         JSON.stringify({step:10, position:[5.6,.022,-3.65], data:{}}))""")

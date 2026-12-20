@@ -1,8 +1,8 @@
 import {session} from './finales/session.js?v=20261220-12';
 import {soundscape} from './shared/soundscape.js?v=20261220-5';
 import {equip,magicWings} from './shared/accessories.js?v=20261219-6';
-import {read,write,record,prizes,canEnter,outfit,wingsEnabled} from './shared/journal.js?v=20261220-14';
-import {adventure} from './missions/core.js?v=20261220-14';
+import {read,write,record,prizes,canEnter,outfit,wingsEnabled} from './shared/journal.js?v=20261220-15';
+import {adventure} from './missions/core.js?v=20261220-15';
 import {profiles,steps,baseStep,FrameMonitor,startingProfile} from './shared/quality.js?v=20261219-6';
 import * as T from './vendor/three.module.min.js';
 import {createBubu} from './shared/bubu.js?v=20261219-6';
@@ -46,14 +46,13 @@ const [{room,buildRoom},{create},finale]=await Promise.all([
 document.title=selected.title+' • Bubu';
 const nextLevel=levels[levels.indexOf(selected)+1];
 if(nextLevel)$('#next').href=playUrl(nextLevel);
-const save=record(selected.id);
+const save=history.state?.replay===selected.id?history.state.save:record(selected.id);
 if(new URLSearchParams(location.search).has('replay')){
   save.step=0;
   save.objective="";
   save.data={};
   delete save.position;
-  write(selected.id,save);
-  history.replaceState(null,'',playUrl(selected));
+  history.replaceState({replay:selected.id,save},'',playUrl(selected));
 }
 const preference=read('quality','auto');
 const firstProfile=['0','1','2'].includes(preference)?Number(preference):startingProfile(navigator);

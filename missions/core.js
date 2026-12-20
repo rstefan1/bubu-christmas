@@ -1,6 +1,6 @@
 import * as T from '../vendor/three.module.min.js';
 import {group,ball,glow,light,star,detail,paint} from '../shared/art.js?v=20261219-6';
-import {write,prizes,finals} from '../shared/journal.js?v=20261220-14';
+import {checkpoint,prizes,finals} from '../shared/journal.js?v=20261220-15';
 
 const $=s=>document.querySelector(s);
 const distance=(pos,[x,z])=>Math.hypot(pos.x-x,pos.z-z);
@@ -104,7 +104,7 @@ export function adventure(api,create){
     get step(){return Math.min(mainEnd,save.step)},get assisted(){return assist},
     get busy(){return !!clip},get choosing(){return !!choice},
     get yaw(){return api.yaw},get level(){return api.level},get grounded(){return api.grounded},
-    checkpoint(){save.position=pos.toArray();write(id,save)}
+    checkpoint(){save.position=pos.toArray();checkpoint(id,save)}
   };
   const script=create(ctx);
   const {gate,finalStart}=script;
@@ -142,7 +142,7 @@ export function adventure(api,create){
     if(save.step===mainEnd&&finalStart!==undefined)finishLevel();
     else{
       if(save.step===mainEnd&&!gate)save.finished=true;
-      write(id,save);
+      checkpoint(id,save);
     }
     if(save.step===mainEnd||save.step===finalStart){
       const last=save.step===tasks.length;
@@ -165,7 +165,7 @@ export function adventure(api,create){
     save.step=tasks.length;
     save.objective='';
     save.position=pos.toArray();
-    write(id,save);
+    checkpoint(id,save);
     api.effect('finale');
     return unlock?'Ai primit Aripile magice!':'Bravo! Ai câștigat „'+prizes[id][1]+'”!';
   }
