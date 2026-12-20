@@ -69,6 +69,7 @@ export function create(c){
   cylinder(milk,cream,0,.29,0,.47,.47,.04);
   const gate=task([-14,1],'Mergi la pisicuța de sub masă','Joacă-te cu pisica','★');
   const tray=group(c.p);
+  c.keepVisible(tray,milk,...foods);
   c.block(tray,2.19,1.09,()=>c.step<=10||c.step===14);
   box(tray,0x514352,0,0,0,4.38,.13,2.18,.06);
   for(const s of [-1,1]){

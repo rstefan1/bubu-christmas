@@ -43,6 +43,7 @@ export function create(c){
   }
   // The torch changes hands at each relay gate.
   const torch=prop(c.p,[-19,7]);
+  c.keepVisible(torch,...balls);
   c.block(torch,.39,undefined,()=>c.step===4);
   cylinder(torch,blue,0,.81,0,.13,.09,1.56);
   cylinder(torch,gold,0,1.55,0,.39,.11,.44);

@@ -94,6 +94,7 @@ export function adventure(api,create){
   let preview;
   const ctx={...api,p,animate,burst,
     get data(){return preview??save.data},
+    keepVisible(...objects){for(const object of objects)object.userData.cover='keep'},
     block(object,w,d,active){solids.push({object,w,d,active});return object},
     get time(){return clock},get age(){return age},
     get step(){return Math.min(mainEnd,save.step)},get assisted(){return assist},

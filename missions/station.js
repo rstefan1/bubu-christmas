@@ -80,6 +80,7 @@ export function create(c){
   railway(c.p,[-21,14]);
   c.block(group(c.p,-21,0,15.72),.56,2.52);
   c.block(signal,.54);
+  c.keepVisible(coupling,...bags);
   c.block(coupling,.65,undefined,()=>c.step===6);
   const gate=task([-21,14],'Caută trenulețul de lângă gară','Condu trenulețul','★');
   let leaving=false;

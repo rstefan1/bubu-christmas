@@ -33,6 +33,7 @@ export function create(c){
     }
   })));
   const key=prop(c.p,[31,-4,1]);
+  c.keepVisible(key);
   c.block(key,1.29,undefined,()=>c.step<6);
   hoop(key,[0,0],.46,gold).rotation.x=Math.PI/2;
   box(key,gold,.99,0,0,1.26,.2,.17);

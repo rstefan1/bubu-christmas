@@ -42,6 +42,7 @@ export function create(c){
   }
   batch(rail);
   const battery=group(p,-14,.45,10);
+  c.keepVisible(top,...gifts,...cars);
   c.block(battery,.97,.4,()=>c.step!==11);
   cars.forEach(car=>c.block(car,1.04));
   cylinder(battery,blue,0,0,0,.39,.39,1.65).rotation.z=Math.PI/2;

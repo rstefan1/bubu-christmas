@@ -28,6 +28,7 @@ export function create(c){
   hoop(wheel,[0,0],.78,gold).rotation.x=Math.PI/2;
   for(let i=0;i<6;i++)box(wheel,gold,0,0,0,.24,1.97,.2).rotation.z=i*Math.PI/6;
   batch(wheel);
+  c.keepVisible(wheel);
   c.block(wheel,.72,undefined,()=>c.step<8);
   c.block(group(c.p,0,0,19),3,1.15);
   const anchor=[-23,-11];

@@ -42,6 +42,7 @@ export function create(c){
     }
   }));
   const shovel=prop(c.p,[-12,10]);
+  c.keepVisible(shovel,...balls);
   c.block(shovel,.68,undefined,()=>c.step===9);
   const blade=group(shovel,0,-2.6,0);
   shovel.position.y+=2.6;

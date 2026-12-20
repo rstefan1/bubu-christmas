@@ -128,6 +128,7 @@ function keycap(p,at,count){
 export function create(c){
   const at=[-5,11],mouse=prop(c.p,at);
   computerMouse(mouse);
+  c.keepVisible(mouse);
   c.block(mouse,.91);
   glow(mouse,0,.6,-.6,1.3,0x68dfff);
   const drawer=c.block(prop(c.p,[-16,11]),1.2,.83);

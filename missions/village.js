@@ -152,6 +152,7 @@ export function create(c){
       });
     }
   })));
+  c.keepVisible(...parts,...carrots,...gifts);
   const loaded=[1,2,0];
   return {tasks,names:['Renii Moșului','Atelierul de jucării','Zborul de Ajun'],ends:[5,11,15],duration:6,
     update(dt){
