@@ -1,6 +1,6 @@
 import {ball,box,cylinder,group,line,mat,shadow,gold,light} from '../shared/art.js?v=20261219-6';
 import {garland} from '../room/christmas.js?v=20261219-6';
-import {stage,tiledFloor,walls,windowPane,platform} from './scene.js?v=20261220-3';
+import {stage,tiledFloor,walls,windowPane,platform} from './scene.js?v=20261220-4';
 
 export const room={
   width:46,depth:42,cameraCeiling:6.9,start:[0,9],tree:[8,-7.2],maps:['oak'],
@@ -42,6 +42,7 @@ export function buildRoom(scene,[map]){
   windowPane(back,-10,11,11,9);
   garland(front,9,17.92,1,11);
   const counter=group(p,2,0,-18);
+  counter.userData.cover='local';
   for(const x of [-12,0,6,12,18]){
     cabinet(counter,x,4.27,5.98,7.88,5.72);
     if(x===6||x===12)continue;
@@ -68,6 +69,7 @@ export function buildRoom(scene,[map]){
   box(oven,steel,0,14,0,6,1,5);
   box(oven,light(0xffea9e),0,13.48,1,5.8,.09,2);
   const fridge=group(p,-18.48,0,-17.5);
+  fridge.userData.cover='local';
   box(fridge,red,0,9.5,0,8.24,18.86,6.5,.58);
   for(const [y,h] of [[4.08,7.75],[13.46,10.77]]){
     box(fridge,red,0,y,3.25,8.32,h,.83,.39);
@@ -87,6 +89,7 @@ export function buildRoom(scene,[map]){
   }
   cup(counter,-11,8.84,1,green);
   const table=group(p,-13.6,0,1.76);
+  table.userData.cover='local';
   box(table,wood,0,7.4,0,13,.85,9,.33);
   for(const x of [-5.4,5.4])for(const z of [-3.61,3.61]){
     cylinder(table,wood,x,3.51,z,.53,.42,7);
@@ -96,9 +99,11 @@ export function buildRoom(scene,[map]){
   cup(table,3.5,7.85,1,red);
   for(let i=0;i<3;i++)apple(table,i*1.6-3,7.83,0);
   for(const [x,z] of [[-13,11],[14,11]]){
-    cylinder(p,green,x,4.13,z,2.55,2.55,.61);
+    const stool=group(p,x,0,z);
+    stool.userData.cover='local';
+    cylinder(stool,green,0,4.13,0,2.55,2.55,.61);
     for(const s of [-1,1])for(const t of [-1,1])
-      cylinder(p,wood,x+s*1.45,2,z+t*1.43,.2,.26,4);
+      cylinder(stool,wood,s*1.45,2,t*1.43,.2,.26,4);
     shadow(p,x,0,z,8,8);
     solid(x,z,4.8,4.8,4.46);
   }

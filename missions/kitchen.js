@@ -33,6 +33,7 @@ export function create(c){
   for(const x of [-3.9,3.9])for(const z of [-2.9,2.9])box(bench,wood,x,.56,z,.26,1.12,.26);
   shadow(bench,0,0,0,12,10);
   const dish=prop(c.p,[3,3,1.32]);
+  dish.userData.cover='subject';
   c.block(dish,1.28,undefined,()=>dish.visible);
   const profile=[[0,0],[.66,0],[.86,.13],[1.14,.52],[1.28,1.08],[1.16,1.08],
     [1.035,.59],[.8,.22],[.56,.14],[0,.14]];
@@ -70,6 +71,7 @@ export function create(c){
   const gate=task([-14,1],'Mergi la pisicuța de sub masă','Joacă-te cu pisica','★');
   const tray=group(c.p);
   c.keepVisible(tray,milk,...foods);
+  cat.userData.cover='subject';
   c.block(tray,2.19,1.09,()=>c.step<=10||c.step===14);
   box(tray,0x514352,0,0,0,4.38,.13,2.18,.06);
   for(const s of [-1,1]){
@@ -85,11 +87,13 @@ export function create(c){
   ])tasks.push(task(at,'Lucrează la măsuță',text,'🍪',{field:key,view:prepView,options,question:text,act(i){c.data[key]=i}}));
 
   const door=group(c.p,-4,1.29,-14.94);
+  door.userData.cover='local';
   for(const s of [-1,1]){
     box(door,ink,2.49*s,2.6,0,.35,5.22,.25);
     box(door,ink,0,2.6+s*2.24,0,5.32,.77,.25);
   }
-  box(door,new T.MeshBasicMaterial({color:0x301717,transparent:true,opacity:.38}),0,2.56,0,4.72,3.8,.08);
+  const glass=box(door,new T.MeshBasicMaterial({color:0x301717,transparent:true,opacity:.38}),0,2.56,0,4.72,3.8,.08);
+  glass.userData.coverGlass=true;
   box(door,0xe3e6ee,0,4.79,.31,4.81,.25,.43,.115);
   const heat=new T.PointLight(0xff7c1d,0,6);
   c.p.add(heat);heat.position.set(-4,4.83,-16);
