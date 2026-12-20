@@ -71,13 +71,15 @@ export function create(c){
     tasks.push(task(at,i%2?'Treci prin cerc':'Treci printre conuri','Mai departe!','🏃',{auto:true,range:1.82}));
   }
   const stages=[[19,-5,.9],[18,-9,1.69],[16,-13,2.34]];
+  const steps=group(c.p);
+  steps.userData.cover='platform';
   const obstacles=[];
   for(const [i,[x,z,h]] of stages.entries()){
     if(i===0){
-      box(c.p,blue,x,.21,z,3.8,.47,4.2).rotation.x=.22;
+      box(steps,blue,x,.21,z,3.8,.47,4.2).rotation.x=.22;
       for(let j=0;j<20;j++)obstacles.push({x,z:z+2-j*.2,w:1.9,d:.1,h:.045*j});
     }else{
-      box(c.p,i===1?green:red,x,h/2,z,3.8,h,3.5,.16);
+      box(steps,i===1?green:red,x,h/2,z,3.8,h,3.5,.16);
       obstacles.push({x,z,w:1.9,d:1.75,h});
     }
     const text=['Urcă rampa','Sari pe cutia verde','Sari pe podium'][i];

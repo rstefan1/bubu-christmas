@@ -28,6 +28,7 @@ function ingredient(p,at,i,name){
 export function create(c){
   const table=[3,3],at=[3,5.55,1.35],oven=[-4,-10.65],tasks=[],foods=[];
   const bench=prop(c.p,table);
+  bench.userData.cover='platform';
   box(bench,wood,0,1.19,0,8.6,.25,6.6,.12);
   for(const x of [-3.9,3.9])for(const z of [-2.9,2.9])box(bench,wood,x,.56,z,.26,1.12,.26);
   shadow(bench,0,0,0,12,10);

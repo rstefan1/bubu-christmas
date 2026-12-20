@@ -19,9 +19,11 @@ export function create(c){
   toy.rotation.y=-1.52;
   const gate=task([6.7,8],'Mergi la ursulețul de sub pat','Ajută ursulețul','★');
   const plush=mat(0xbd4248,cloth);
-  box(p,blue,-8,4.0/3,5,3.3,2.66,3.2,.12);
-  box(p,0xf1ad47,-8,2.4,5,3.4,.2,3.3);
-  box(p,plush,-5.7,2,1.75,3.5,4,3.6,.59);
+  const steps=group(p);
+  steps.userData.cover='platform';
+  box(steps,blue,-8,4.0/3,5,3.3,2.66,3.2,.12);
+  box(steps,0xf1ad47,-8,2.4,5,3.4,.2,3.3);
+  box(steps,plush,-5.7,2,1.75,3.5,4,3.6,.59);
   const top=prop(p,[-5.7,1.75,4.81]);
   star(top,light(0xffe691),0,0,0,.73);
   glow(top,0,0,.16,2.7);

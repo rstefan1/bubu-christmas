@@ -74,8 +74,10 @@ export function windowPane(p,x,y,w,h,frame=0xffecd4){
 
 export function platform(p,solid,x,z,w,d,color,height=1.38){
   shadow(p,x,0,z,w*1.6,d*1.6);
-  box(p,color,x,height/2,z,w,height,d,.12);
-  box(p,0xffdaa1,x,height-.17,z,w+.06,.1,d+.06);
+  const step=group(p,x,0,z);
+  step.userData.cover='platform';
+  box(step,color,0,height/2,0,w,height,d,.12);
+  box(step,0xffdaa1,0,height-.17,0,w+.06,.1,d+.06);
   solid(x,z,w,d,height);
 }
 

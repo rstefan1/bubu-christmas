@@ -149,6 +149,7 @@ function furniture(p,solid){
   solid(12.5,11,11.2,10,5);
   for(let i=0;i<2;i++){
     const book=group(p,-12,.67*i,6);
+    book.userData.cover='platform';
     book.rotation.y=i?.18:-.08;
     box(book,ivory,0,.32,0,4.23,.54,3.3);
     for(const y of [.05,.62])box(book,i?green:red,0,y,0,4.44,.1,3.53,.04);

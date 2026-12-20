@@ -95,6 +95,7 @@ export function create(c){
   const rocks=[[0,15,.74],[-1,11,1.14],[.5,7,.81]];
   for(const [i,at] of rocks.entries()){
     const rock=group(c.p);
+    rock.userData.cover='platform';
     cylinder(rock,0x597293,at[0],at[2]/2,at[1],1.45,1.59,at[2]);
     cylinder(rock,0xe3f4ff,at[0],at[2],at[1],1.38,1.43,.08);
     tasks.push(task(at,'Sari pe piatra '+(i+1)+' din 3','Sari pe piatră','⬆️',{

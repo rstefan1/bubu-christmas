@@ -110,6 +110,7 @@ function computerMouse(mouse){
 
 function keycap(p,at,count){
   const g=prop(p,at);
+  g.userData.cover='platform';
   const lamp=light(0x67efff);
   box(g,ink,0,.14,0,3.16,.28,3.16,.13);
   box(g,lamp,0,.3,0,3.06,.12,3.06,.06);
