@@ -32,6 +32,10 @@ export function adventure(api,create){
       ctx.fillStyle='#fff4c4';ctx.fillText(text,256,53,463);
       captionMap.needsUpdate=true;
     }
+    // Keep nearby action labels readable even through translucent props.
+    const near=close(t);
+    caption.material.depthTest=!near;
+    caption.renderOrder=near?2:-2;
     caption.position.copy(world(t.at,(t.lift??1.8)+.53));
     const s=Math.max(.68,Math.min(1.7,distance(pos,t.at)*.127));
     caption.scale.set(4.35*s,.68*s,1);
