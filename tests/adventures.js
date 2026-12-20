@@ -89,7 +89,6 @@ window.testLevel=async function(){
       interact();
       renderer.render(round.scene,round.camera);
       playFinale();
-      if(selected.id==='forest')check($('#album').childElementCount===3,'missing photographs');
       check(round.done&&save.finalCleared&&save.finished,'unfinished finale');
       for(let i=0;i<110&&round;i++)round.update(.06,{x:0,z:0});
       check(!round&&save.step===before+1,'return from finale');
@@ -247,17 +246,8 @@ function playFinale(){
   function steer(x,z,n){
     for(let i=0;i<n&&!round.done;i++)round.update(1/60,{x,z});
   }
-  function followTarget(targets,photo=false){
+  function followTarget(targets){
     for(let i=0;i<4200&&!round.done;i++){
-      if(photo&&!$('#viewfinder').hidden){
-        const index=round.points;
-        interact();steer(0,0,15);
-        if(round.points!==index){
-          renderer.render(round.scene,round.camera);
-          round.afterRender(canvas);
-        }
-        continue;
-      }
       const [x,z]=targets[round.points],p=round.position;
       const dx=x-p.x,dz=z-p.z,len=Math.max(.01,Math.hypot(dx,dz));
       steer(dx/len,dz/len,2);
@@ -306,7 +296,15 @@ function playFinale(){
       break;
     }
     case 'forest':
-      jump();followTarget([[-8,2],[8,-6],[-4,-9]],true);
+      for(const [x,z] of [[6,0],[0,-2],[0,6],[0,-2],[-6,0],[0,-2]]){
+        for(let i=0;i<180;i++){
+          const dx=x-round.position.x,dz=z-round.position.z;
+          if(Math.hypot(dx,dz)<1.55)break;
+          steer(dx,dz,1);
+        }
+        interact();steer(0,0,1);
+      }
+      if(round.points!==3)throw Error('Missing gifts under tree');
       break;
     case 'market':
       for(const [x,y] of [[-3,9],[3,12],[0,15],[-3.4,12],[2.5,8],[4,14],[-2,15],[-4,8.5],[1,11],[3.4,15],[-2.8,9],[0,13]]){

@@ -113,7 +113,7 @@ export function create(c){
   const owl=animal(c.p,[24,-8],'owl');
   owl.position.y=1.44;
   const shine=glow(owl,0,1,1.14,4);
-  const gate=task([24,-8],'Caută bufnița pe buturugă','Ia aparatul foto','★',{range:3.75});
+  const gate=task([24,-8],'Caută bufnița pe buturugă','Adună cadourile','★',{range:3.75});
   const sky=northernLights(c.p);
   let level,falls=0;
   return {tasks,names:['Iepurașul rătăcit','Pârâul înghețat','Dansul licuricilor'],ends:[3,6,12],gate,

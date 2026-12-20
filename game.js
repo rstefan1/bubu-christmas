@@ -1,4 +1,4 @@
-import {session} from './finales/session.js?v=20261219-6';
+import {session} from './finales/session.js?v=20261220-2';
 import {soundscape} from './shared/soundscape.js?v=20261219-6';
 import {equip,magicWings} from './shared/accessories.js?v=20261219-6';
 import {read,write,record,prizes,canEnter,outfit,stars,wingsEnabled} from './shared/journal.js?v=20261219-6';
@@ -477,7 +477,6 @@ renderer.setAnimationLoop(now=>{
     round.update(dt,axes());
     if(round){
       renderer.render(round.scene,round.camera);
-      round.afterRender(canvas);
     }
     return;
   }

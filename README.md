@@ -24,7 +24,7 @@ the village unlocks a crown and [a printable diploma](./diploma.html).
 | [Bucătăria](./play.html?level=kitchen) | Jump onto the table to fill the bowl, decorate biscuits, bake and serve | Roll yarn through the kitchen for the kitten |
 | [Casa bunicilor](./play.html?level=house) | Repeat a melody, open the chest and light lanterns | Play eight phrases of “Astăzi s-a născut Hristos” and hear the concert |
 | [Curtea înzăpezită](./play.html?level=yard) | Roll a snowman, clear a path and steer a sled | Dodge incoming snowballs and hit the snowman six times |
-| [Pădurea fermecată](./play.html?level=forest) | Reunite a rabbit family, cross the stream and follow fireflies | Photograph an owl, a fox and a deer |
+| [Pădurea fermecată](./play.html?level=forest) | Reunite a rabbit family, cross the stream and follow fireflies | Carry three gifts to the decorated tree |
 | [Târgul de Crăciun](./play.html?level=market) | Hit targets, shop at stalls and repair the carousel | Steer a balloon through hoops for golden snowflakes |
 | [Gara de munte](./play.html?level=station) | Match bags to cars, repair a coupling and dispatch the train | Operate points and drive a miniature train |
 | [Curtea școlii](./play.html?level=school) | Score goals and baskets, run the relay and reach the podium | Skate a star on the ice |
@@ -85,7 +85,6 @@ Each finale frames the relevant play area separately.
   a script under `missions/` with the same ID as its catalog entry.
 - `finales/session.js` isolates the temporary scene and its camera, using the
   same renderer as the main level. Each finale lives under `finales/`.
-  The forest album uses only frames from the game canvas and is discarded on exit.
 - `shared/bubu.js` builds Bubu using smooth geometry based on the plush toy.
   Bubu is about 13.5 cm tall including the antennae.
 - `shared/art.js` provides geometry, textures and draw batching.

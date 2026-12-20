@@ -22,21 +22,9 @@ export function session({model,bell,perform,touch,complete,leave},finale){
   guide.visible=false;
 
   let time=0,last=0,help=false,finish=-1,notice='',expiry=0,medal='';
-  let points=0,goal=1,pendingPhoto='';
-  const album=$('#album');
-  function afterRender(canvas){
-    if(!pendingPhoto)return;
-    const photo=document.createElement('canvas');
-    photo.width=photo.height=240;
-    photo.setAttribute('aria-label',pendingPhoto);
-    const size=Math.min(canvas.width,canvas.height)*.82;
-    photo.getContext('2d').drawImage(canvas,(canvas.width-size)/2,(canvas.height-size)/2,size,size,0,0,240,240);
-    album.append(photo);
-    pendingPhoto='';
-  }
+  let points=0,goal=1;
   let frame,lastView=0;
   const ctx={scene,camera,fixed,hero,pos,bell,perform,touch,
-    capture(name){pendingPhoto=name},
     get time(){return time},
     get idle(){return time-last},
     get easy(){return help||time-last>12},
@@ -119,7 +107,6 @@ export function session({model,bell,perform,touch,complete,leave},finale){
     contact.rotation.z=hero.rotation.y;
     contact.material.opacity=.86/Math.max(1,1+pos.y-contact.position.y);
     const done=finish>=0;
-    if(done&&album.childElementCount)album.classList.add('showcase');
     setText(label,done?medal:game.tip);
     setText(status,game.status??(done?'Bravo!':points+' / '+goal));
     progress.firstChild.style.flex='0 0 '+(done?100:points/goal*100)+'%';
@@ -129,9 +116,6 @@ export function session({model,bell,perform,touch,complete,leave},finale){
   function dispose(){
     document.body.classList.remove('inFinale');
     controls.hidden=true;
-    album.replaceChildren();
-    album.classList.remove('showcase');
-    $("#viewfinder").hidden=true;
     $('#stick').hidden=$('#action').hidden=$('#leap').hidden=false;
     $('#leaveFinale').onclick=null;
     // The clone shares geometry and materials with Bubu in the main level.
@@ -144,7 +128,7 @@ export function session({model,bell,perform,touch,complete,leave},finale){
     releaseModel(scene);
   }
   resize();update(0,{x:0,z:0});
-  return {scene,camera,update,dispose,resize,assist,afterRender,
+  return {scene,camera,update,dispose,resize,assist,
     action(){if(finish<0)game.action?.()},
     jump(){if(finish<0)game.jump?.()},
     get position(){return pos},get points(){return points},
