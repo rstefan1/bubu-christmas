@@ -47,6 +47,7 @@ export function lampPost(p,solid,x,z){
 
 export function bench(p,solid,x,z,color,angle=0){
   const seat=group(p,x,0,z);
+  seat.userData.cover='local';
   seat.rotation.y=angle;
   for(const s of [-1,1]){
     for(const t of [-1,1])box(seat,iron,3.8*s,1.83,t, .36,3.66,.35);

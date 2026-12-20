@@ -16,6 +16,7 @@ const bulb=light(0xffed9b);
 
 function booth(p,solid,x,z,wood,title,color,kind,reverse=false){
   const g=group(p,x,0,z);
+  g.userData.cover='local';
   if(reverse)g.rotation.y=Math.PI;
   solid(x,z,12.6,6.4,12);
   box(g,wood,0,5,-2.8,12,10,.42);
@@ -60,6 +61,7 @@ function booth(p,solid,x,z,wood,title,color,kind,reverse=false){
 function carousel(scene,p,solid){
   const x=-10.6,z=-9.5;
   const g=group(p,x,0,z);
+  g.userData.cover='local';
   g.scale.setScalar(.85);
   solid(x,z,11.3,11.3,12);
   shadow(g,0,0,0,19,19);
@@ -82,6 +84,7 @@ function carousel(scene,p,solid){
   glow(g,0,14.55,.19,3.72);
   // Keep the rotating part separate from the static scene batch.
   const ride=group(scene,x,0,z);
+  ride.userData.cover='local';
   ride.scale.setScalar(.85);
   for(let i=0;i<6;i++){
     const axis=group(ride);
