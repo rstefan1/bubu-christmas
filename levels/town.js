@@ -1,6 +1,6 @@
 import {ball,box,cylinder,group,glow,light,paint,shadow,gold} from '../shared/art.js?v=20261219-6';
-import {print} from './scene.js?v=20261220-3';
-import {snow} from './winter.js?v=20261220-3';
+import {print} from './scene.js?v=20261220-4';
+import {snow} from './winter.js?v=20261220-4';
 
 const iron=0x203046;
 const lamp=light(0xffedac);
@@ -35,6 +35,7 @@ export function clock(p,x,y,z,r){
 
 export function lampPost(p,solid,x,z){
   const post=group(p,x,0,z);
+  post.userData.cover='local';
   cylinder(post,iron,0,4.2,0,.13,.23,8.4);
   cylinder(post,iron,0,.74,0,.29,.62,1.48);
   cylinder(post,gold,0,8.28,0,.69,.36,.33);
