@@ -27,6 +27,12 @@ def serve(route):
 def verify(page):
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
+
+    def log_shader_errors(message):
+        if message.type == 'error' and 'Shader Error' in message.text:
+            errors.append(message.text)
+
+    page.on('console', log_shader_errors)
     page.route(BASE + '**', serve)
     page.add_init_script("""localStorage.setItem('bubu-christmas:v2:quality','"0"')""")
     page.goto(BASE + 'play.html?level=village')

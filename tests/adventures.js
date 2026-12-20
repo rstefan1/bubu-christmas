@@ -31,6 +31,24 @@ window.testLevel=async function(){
     follow(dt);updateUI();
     check(Number.isFinite(camera.position.y),'camera');
   }
+  function checkCameraOrbit(){
+    const heading=yaw,pitch=tilt;
+    const items=quest.props.filter(o=>o.visible);
+    if(level.train)items.push(level.train);
+    for(const angle of [pitch,.62]){
+      tilt=angle;
+      for(let i=0;i<16;i++){
+        yaw=i*Math.PI/8;
+        follow();
+        for(const item of items){
+          item.traverseVisible(o=>{
+            if(o.isMesh)check(o.layers.isEnabled(0),'camera hid a mission object');
+          });
+        }
+      }
+    }
+    yaw=heading;tilt=pitch;follow();
+  }
   function finishAnimation(){
     for(let i=0;i<320&&quest.locked&&!paused&&!quest.choosing&&quest.ui()==='';i++)tick();
   }
@@ -82,7 +100,7 @@ window.testLevel=async function(){
     }
     if(quest.atFinale){
       check(!save.finished&&!save.finalCleared,'premature award');
-      approach();interact();
+      approach();checkCameraOrbit();interact();
       check(round&&!round.done,'missing finale');
       $('#leaveFinale').click();
       check(!round&&save.step===before&&!save.finished,'abandon advanced the level');
@@ -161,6 +179,7 @@ window.testLevel=async function(){
       approach();tick();
     }
     if(save.step===before&&!quest.locked){
+      checkCameraOrbit();
       if(t.aim){
         const offset=()=>Number.parseFloat($('#aim i').style.left)-50;
         const snow=selected.id==='market';
