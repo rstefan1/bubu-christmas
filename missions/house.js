@@ -8,6 +8,7 @@ export function create(c){
   const labels=['1 • roșu','2 • verde','3 • albastru'];
   const bells=[red,green,blue].map((color,i)=>{
     const g=bellModel(c.p,[-27+i*3,0],color);
+    c.keepVisible(g);
     c.block(g,.77);
     for(let j=0;j<=i;j++)ball(g,cream,(j-i*.5)*.24,.57,.6,.095);
     return glow(g,0,.7,.5,3.8,color,.95);
@@ -39,6 +40,7 @@ export function create(c){
   box(key,gold,.99,0,0,1.26,.2,.17);
   for(const x of [1.24,1.53])box(key,gold,x,-.18,0,.17,.48,.18);
   const trail=group(c.p);
+  c.keepVisible(trail);
   for(let i=0;i<19;i++){
     const x=-19+i*2.7;
     star(trail,light(0xffda73),x,.56,1.4-Math.max(0,x-14)*.3,.24);
@@ -46,9 +48,11 @@ export function create(c){
   tasks.push(task([0,1.4],'Urmează steluțele prin tindă','Traversează tinda','✨',{auto:true,range:3.6}),
     task([31,-4],'Găsește cheia din camera mare','Ia cheia','🔑',{range:2.7}));
   const lid=group(c.p,28,4.32,16.3);
+  lid.userData.cover='local';
   box(lid,wood,0,.26,-2.5,12.54,.59,5.22,.19);
   box(lid,gold,0,0,-5.24,1.35,1.11,.16);
   const jewels=group(c.p,28,4.34,13.8);
+  jewels.userData.cover='local';
   for(let i=-3;i<=3;i++){
     ball(jewels,gold,i*1.52,0,0,1.1,.6,1.17);
     glow(jewels,i*1.52,.68,0,4);
@@ -59,6 +63,7 @@ export function create(c){
   const windows=[ [33,4],[0,-9],[-26,11] ];
   const lanterns=windows.map(([x,z],i)=>{
     const g=prop(c.p,[x,z]);
+    c.keepVisible(g);
     c.block(g,.78,.78);
     box(g,wood,0,.17,0,1.42,.34,1.42);
     cylinder(g,cream,0,.81,0,.32,.37,1.22);
@@ -73,6 +78,7 @@ export function create(c){
     return flame;
   });
   const clock=prop(c.p,[-31,-8]);
+  clock.userData.cover='subject';
   c.block(clock,1.3,.73);
   box(clock,wood,0,2,0,2.61,4,1.42);
   for(const s of [-1,1])box(clock,red,.81*s,4.24,0,2.1,.21,1.78).rotation.z=-s*.51;

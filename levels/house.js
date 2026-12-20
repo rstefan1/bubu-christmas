@@ -1,6 +1,6 @@
 import * as T from '../vendor/three.module.min.js';
 import {ball,box,cylinder,group,glow,gold,mat,paint,shadow} from '../shared/art.js?v=20261219-6';
-import {stage,walls,windowPane,floor} from './scene.js?v=20261220-3';
+import {stage,walls,windowPane,floor} from './scene.js?v=20261220-4';
 import {createFire} from '../room/fire.js?v=20261219-6';
 
 export const room={
@@ -49,6 +49,7 @@ function weave(){
 
 function stove(p,solid){
   const g=group(p,-30,0,-13.5);
+  g.userData.cover='local';
   solid(-30,-13.5,8,7,14);
   box(g,0x522917,0,6.6,0,7.77,13.2,5.6);
   for(let i=0;i<5;i++)for(let j=0;j<8;j++){
@@ -119,6 +120,7 @@ export function buildRoom(scene,[map]){
   windowPane(front,-20.4,9.3,8.5,8.4,blue);
   for(const x of [-25.24,-15.58])box(front,textile,x,9.27,.85,1.46,10,.17);
   const bed=group(p,-37,0,-.8);
+  bed.userData.cover='local';
   solid(-37,-.8,7.5,16.4,5.7);
   box(bed,wood,0,1.86,0,7.4,3.38,16);
   box(bed,plaster,0,3.77,0,7.51,1.25,15.95,.58);
@@ -126,6 +128,7 @@ export function buildRoom(scene,[map]){
   for(const z of [-7.88,7.88])box(bed,wood,0,3.62,z,7.84,7.13,.53);
   box(bed,plaster,0,5.11,-6.11,5.99,1.64,3.21,.79);
   const table=group(p,23,0,0);
+  table.userData.cover='local';
   box(table,wood,0,7.04,0,12,.64,7);
   box(table,textile,0,7.42,0,3.32,.16,7.07);
   shadow(table,0,0,0,17,11,.43);
@@ -150,8 +153,10 @@ export function buildRoom(scene,[map]){
     for(const s of [-1,1])box(p,beam,x+s*3.6,.52,-10,.54,1.04,3);
     solid(x,-10,8.5,3.33,1.45);
   }
-  box(p,blue,28,2.16,13.8,12,4.32,4.95,.23);
-  for(let i=0;i<5;i++)box(p,textile,23.5+i*2.26,2,11.29,1.84,3.44,.14);
+  const chest=group(p);
+  chest.userData.cover='local';
+  box(chest,blue,28,2.16,13.8,12,4.32,4.95,.23);
+  for(let i=0;i<5;i++)box(chest,textile,23.5+i*2.26,2,11.29,1.84,3.44,.14);
   solid(28,13.8,12.5,5.23,4.88);
   return finish(flicker);
 }
