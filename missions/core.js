@@ -173,7 +173,12 @@ export function adventure(api,create){
     }
     closeChoices();
     function finish(){
-      if(!miss)return complete();
+      if(!miss){
+        complete();
+        const next=current();
+        if(t.options&&next?.options&&!clip&&close(next))choose(next);
+        return;
+      }
       if(++misses>=2)assist=true;
       say(assist?'Încercăm împreună! Apasă E.':'Aproape! Apasă E când ajunge la mijloc.',1.8);
     }

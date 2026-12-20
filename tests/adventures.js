@@ -184,20 +184,24 @@ window.testLevel=async function(){
         for(let i=0;i<90&&Math.abs(offset())>=20;i++)tick(.02);
       }
       interact();
-      if(quest.choosing){
-        const previous=JSON.stringify(save.data);
-        for(const button of document.querySelectorAll('#choices [aria-pressed]')){
-          button.click();tick();
-          check(quest.choosing&&save.step===before&&JSON.stringify(save.data)===previous,'premature choice');
-        }
+    }
+    if(quest.choosing){
+      check($('#choices strong').textContent===t.question&&$('#choices .confirm').disabled,'stale choices');
+      const previous=JSON.stringify(save.data);
+      for(const button of document.querySelectorAll('#choices [aria-pressed]')){
+        button.click();tick();
+        check(quest.choosing&&save.step===before&&JSON.stringify(save.data)===previous,'premature choice');
+      }
+      if(t.field==='scene'||t.field==='saddle'){
         $('#choices .cancel').click();
         check(!quest.choosing&&JSON.stringify(save.data)===previous,'cancel changed the save');
         interact();
-        $('#choices button').click();
-        $('#choices .confirm').click();
       }
+      $('#choices button').click();
+      $('#choices .confirm').click();
     }
     finishAnimation();tick();
+    if(t.options)check(quest.choosing===!!quest.task?.options,'choice sequence interrupted');
     if(!quest.locked)check(clearPosition(),'trapped by a mission object');
     if(selected.id==='room'&&before===9){
       const [x,z]=room.tree;
