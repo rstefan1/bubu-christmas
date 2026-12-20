@@ -98,6 +98,10 @@ window.testLevel=async function(){
       }
       if(before===7)check(tray.position.z===19,'tray missing from table');
     }
+    if(selected.id==='forest'&&before>=12){
+      check(!round&&!quest.atFinale&&!save.finalCleared,'forest left main map');
+      if(before%2)check(quest.props.some(o=>o.visible&&o.scale.x===.68&&o.position.distanceTo(pos)<2),'missing carried gift');
+    }
     if(quest.atFinale){
       check(!save.finished&&!save.finalCleared,'premature award');
       approach();checkCameraOrbit();interact();
@@ -266,8 +270,13 @@ window.testLevel=async function(){
   togglePause();
   if(selected.id!=='village'){
     check(record(selected.id).finalCleared,'missing final mission');
-    quest.replayFinale();check(!!round,'cannot replay');
-    $('#leaveFinale').click();
+    quest.replayFinale();
+    if(selected.id==='forest'){
+      check(!round&&save.step===12&&clearPosition(),'cannot replay forest deliveries');
+    }else{
+      check(!!round,'cannot replay');
+      $('#leaveFinale').click();
+    }
     check(!round&&save.finalCleared,'replay reset progress');
   }else{
     check(wings,'wings locked after nine complete adventures');
@@ -336,20 +345,6 @@ function playFinale(){
       if(round.points!==6||parseInt(status())<625)throw Error('Snowball score');
       break;
     }
-    case 'forest':
-      round.look(Math.PI,0);steer(0,-1,2);
-      if(round.position.z<=2.5||round.camera.position.z>=round.position.z)throw Error("Forest orbit");
-      round.look(-Math.PI,0);
-      for(const [x,z] of [[0,-3.65],[6,0],[1.6,-4],[3,7],[-1.6,-4],[-6,0]]){
-        for(let i=0;i<180;i++){
-          const dx=x-round.position.x,dz=z-round.position.z;
-          if(Math.hypot(dx,dz)<1.55)break;
-          steer(dx,dz,1);
-        }
-        interact();steer(0,0,1);
-      }
-      if(round.points!==3)throw Error('Missing gifts for animals');
-      break;
     case 'market':
       for(const [x,y] of [[-3,9],[3,12],[0,15],[-3.4,12],[2.5,8],[4,14],[-2,15],[-4,8.5],[1,11],[3.4,15],[-2.8,9],[0,13]]){
         const index=round.points;

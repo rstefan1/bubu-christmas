@@ -3,7 +3,8 @@ import * as T from '../vendor/three.module.min.js';
 import {followFriend,separate} from '../shared/companions.js?v=20261219-6';
 import {ball,box,cylinder,group,glow,light,batch,line} from '../shared/art.js?v=20261219-6';
 import {task} from './core.js?v=20261219-6';
-import {animal} from './toys.js?v=20261219-6';
+import {present} from '../room/christmas.js?v=20261219-6';
+import {animal,followBack,blue,green,red} from './toys.js?v=20261219-6';
 
 function firefly(parent,x,z,index){
   const g=group(parent,x,1.43,z);
@@ -125,19 +126,63 @@ export function create(c){
       c.player.rotation.y=Math.PI;
     }
   }));
-  const owl=animal(c.p,[24,-8],'owl');
+  const owl=animal(c.p,c.room.owl,'owl');
   owl.position.y=1.44;
   owl.userData.cover='subject';
   const shine=glow(owl,0,1,1.14,4);
-  const gate=task([24,-8],'Caută bufnița pe buturugă','Adună cadourile','★',{range:3.75});
+  const finalStart=tasks.length;
+  const friends=[
+    [c.room.rabbit,'iepurașul din pădure'],
+    [c.room.fox,'vulpe'],
+    [c.room.owl,'bufnița de pe buturugă']
+  ];
+  const served=c.data.served??=[];
+  const deliveries=[red,green,blue].map((color,i)=>{
+    const pickup=[(i-1)*1.65,-4.25];
+    const carrying=tasks.length+1;
+    const gift=present(c.p,color);
+    c.keepVisible(gift);
+    c.block(gift,.64,.64,()=>c.step!==carrying);
+    let recipient;
+    const offer=task([], 'Du cadoul la un animăluț','Oferă cadoul','🎁',{
+      range:3.85,lift:3.8,act(){served[i]=recipient}
+    });
+    tasks.push(task(pickup,'Ia cadoul '+(i+1)+'/3 de sub brad','Ia cadoul','🎁'),offer);
+    return ()=>{
+      gift.visible=c.step>=finalStart&&!(c.step===finalStart&&c.busy);
+      if(c.step===carrying){
+        // Keep a stable suggestion, but accept any unserved friend Bubu visits.
+        const nearby=friends.findIndex(([[x,z]],j)=>!served.includes(j)&&Math.hypot(c.pos.x-x,c.pos.z-z)<offer.range);
+        recipient=nearby>=0?nearby:friends.findIndex((_,j)=>!served.includes(j));
+        offer.at=friends[recipient][0];
+        offer.text='Du cadoul la '+friends[recipient][1];
+        gift.scale.setScalar(.68);
+        followBack(gift,c.player,1.7);
+      }else{
+        gift.scale.setScalar(1);
+        gift.rotation.y=0;
+        if(c.step<carrying)gift.position.set(pickup[0],.04,pickup[1]);
+        else{
+          const [[x,z]]=friends[served[i]??i];
+          gift.position.set(x-Math.sign(x)*2.7,.04,z);
+        }
+      }
+    };
+  });
+  // The retired separate scene ended at step 13 without an active objective.
+  if(c.save.finalCleared&&c.save.step===finalStart+1&&!c.save.objective)c.save.step=tasks.length;
   const sky=northernLights(c.p);
   let level,falls=0;
-  return {tasks,names:['Iepurașul rătăcit','Pârâul înghețat','Dansul licuricilor'],ends:[3,6,12],gate,
+  return {tasks,names:['Iepurașul rătăcit','Pârâul înghețat','Dansul licuricilor','Daruri în poiană'],
+    ends:[3,6,finalStart,tasks.length],finalStart,
+    replay(){served.length=0;c.place(...gathering)},
     update(dt){
       if(level!==c.level){
         level=c.level;
         for(const [x,z,h] of rocks)level.obstacles.push({x,z,w:1.24,d:1.24,h});
       }
+      const gatheringFriends=c.step===finalStart&&c.busy;
+      for(const updateGift of deliveries)updateGift();
       const {x,z,y}=c.pos;
       if(c.step>=3&&c.step<6&&c.grounded){
         if(y<.3&&Math.abs(x)<5.5&&Math.abs(z-11)<6.2){
@@ -147,22 +192,22 @@ export function create(c){
         }
       }
       lights.forEach((fly,i)=>fly(c.time,c.step===6+i,c.step>6+i));
-      shine.visible=c.save.finalCleared||c.busy&&c.step<12;
+      shine.visible=c.save.finalCleared||c.busy&&c.step<finalStart;
       paw.visible=c.step<2;
       if(c.step===2){
         followFriend(c,bunny,dt,1.6,1.6,1.77);
       }else if(c.step>=3){
-        const z=c.step===12?-4.6:22;
-        bunny.position.set(c.step===12?-1.15:0,.08,z+.63);bunny.rotation.y=0;
+        const z=gatheringFriends?-4.6:22;
+        bunny.position.set(gatheringFriends?-1.15:0,.08,z+.63);bunny.rotation.y=0;
         parents.forEach((g,i)=>{
-          const dx=c.step===12?(i?2.16:-2.7):(i?1.8:-1.8);
+          const dx=gatheringFriends?(i?2.16:-2.7):(i?1.8:-1.8);
           g.position.set(dx,.03,z);
           separate(g.position,c.pos,1.84);
         });
         separate(bunny.position,c.pos,1.57);
       }
-      sky(c.step===12,c.time);
+      sky(c.step>=finalStart,c.time);
     },
-    view:()=>c.busy&&c.step===12?[[0,3.8,11.4],[0,7.36,-8],true]:null
+    view:()=>c.busy&&c.step===finalStart?[[0,3.8,11.4],[0,7.36,-8],true]:null
   };
 }

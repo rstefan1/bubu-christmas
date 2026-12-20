@@ -42,9 +42,10 @@ the village unlocks a crown and [a printable diploma](./diploma.html).
 Finish all nine final missions for the magic wings. Hold the jump button
 or Space to glide for up to 2.5 seconds after reaching the top of a jump.
 Toggle the wings in the wardrobe. The wings work in free exploration across
-all maps. Each finale has its own controls.
+all maps. Forest deliveries use the regular map and controls. Each pickup and
+delivery saves progress. The other finales have their own controls.
 
-The game saves the checkpoint immediately before a finale. Returning to the
+The game saves a checkpoint before entering a separate finale. Returning to the
 map during a finale restarts that activity on the next attempt. Pause after
 finishing a level to replay its finale independently. Players who finished a
 three-mission level in a previous version keep its star and accessory and
@@ -73,7 +74,7 @@ the eight fragments are complete.
 The main camera keeps the player's chosen orbit. Static scenery retains
 per-object index ranges inside the material batches, so an obstructing wall
 or piece of furniture can disappear without hiding unrelated objects.
-Each finale frames the relevant play area separately.
+Separate finales frame their own play area.
 
 ## Project structure
 
@@ -84,7 +85,7 @@ Each finale frames the relevant play area separately.
 - `missions/core.js` handles checkpoints, actions and hints. Each level has
   a script under `missions/` with the same ID as its catalog entry.
 - `finales/session.js` isolates the temporary scene and its camera, using the
-  same renderer as the main level. Each finale lives under `finales/`.
+  same renderer as the main level. Separate finales live under `finales/`.
 - `shared/bubu.js` builds Bubu using smooth geometry based on the plush toy.
   Bubu is about 13.5 cm tall including the antennae.
 - `shared/art.js` provides geometry, textures and draw batching.
@@ -97,7 +98,7 @@ The test serves local files under a simulated subdirectory and uses a fresh
 browser context. It advances the mission clock and finds free positions
 near objectives. It also tests audio output, live previews, keyboard and
 touch jumps, saving partial progress, a wrong wagon, sled
-boarding, all nine finale controllers, cancellation and replay, touch layouts,
+boarding, all nine final missions, cancellation and replay, touch layouts,
 a quality change, the five-star gate, gliding and the PNG download. Test instrumentation is only added by Playwright.
 
 ## Graphics quality

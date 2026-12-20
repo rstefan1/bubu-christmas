@@ -6,7 +6,7 @@ const setText=(node,text)=>{if(node.textContent!==text)node.textContent=text};
 
 // The main level, camera, physics and mission clock stay frozen. A finale owns
 // only its temporary scene. The renderer and input bindings are shared.
-export function session({orbit,canvas,model,bell,perform,touch,complete,leave},finale){
+export function session({model,bell,perform,touch,complete,leave},finale){
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(49,1,.05,160);
   const fixed=group(scene),hero=model.clone();
   scene.add(hero);
@@ -24,7 +24,7 @@ export function session({orbit,canvas,model,bell,perform,touch,complete,leave},f
   let time=0,last=0,help=false,finish=-1,notice='',expiry=0,medal='';
   let points=0,goal=1;
   let frame,lastView=0;
-  const ctx={orbit,canvas,scene,camera,fixed,hero,pos,bell,perform,touch,
+  const ctx={scene,camera,fixed,hero,pos,bell,perform,touch,
     get time(){return time},
     get idle(){return time-last},
     get easy(){return help||time-last>12},
@@ -84,7 +84,7 @@ export function session({orbit,canvas,model,bell,perform,touch,complete,leave},f
 
   function resize(){
     camera.aspect=innerWidth/innerHeight;
-    camera.fov=game.look?(camera.aspect<1?68:57):(camera.aspect<1?60:49);
+    camera.fov=camera.aspect<1?60:49;
     camera.updateProjectionMatrix();
   }
   function assist(){
@@ -128,7 +128,7 @@ export function session({orbit,canvas,model,bell,perform,touch,complete,leave},f
     releaseModel(scene);
   }
   resize();update(0,{x:0,z:0});
-  return {scene,camera,look:game.look,update,dispose,resize,assist,
+  return {scene,camera,update,dispose,resize,assist,
     action(){if(finish<0)game.action?.()},
     jump(){if(finish<0)game.jump?.()},
     get position(){return pos},get points(){return points},

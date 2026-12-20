@@ -107,7 +107,7 @@ export function adventure(api,create){
     checkpoint(){save.position=pos.toArray();write(id,save)}
   };
   const script=create(ctx);
-  const {gate}=script;
+  const {gate,finalStart}=script;
   mainEnd=script.tasks.length;
   const tasks=gate?[...script.tasks,gate]:script.tasks;
   if(gate){
@@ -139,17 +139,20 @@ export function adventure(api,create){
     save.position=pos.toArray();
     age=misses=0;
     assist=false;
-    write(id,save);
-    if(save.step===mainEnd){
-      // Play the original celebration before the new fourth mission.
+    if(save.step===mainEnd&&finalStart!==undefined)finishLevel();
+    else{
+      if(save.step===mainEnd&&!gate)save.finished=true;
+      write(id,save);
+    }
+    if(save.step===mainEnd||save.step===finalStart){
+      const last=save.step===tasks.length;
       burst();bell(523,659,784,1047);
       api.effect('finish');
       script.finish?.();
       animate(script.duration||4,script.finale||(()=>{}),()=>{
-        if(gate)say('Ultima misiune • '+api.finale.title,2.6);
-        else api.win(stars());
+        if(last)api.win(stars());
+        else say('Ultima misiune • '+script.names[which()],2.6);
       });
-      if(!gate){save.finished=true;write(id,save)}
     }else if(before!==which()){
       say('Minunat! Urmează „'+script.names[which()]+'”.',2.4);
       burst();
@@ -345,7 +348,18 @@ export function adventure(api,create){
     get props(){return p.children.filter(o=>o!==marker&&o!==trail&&o!==caption&&!o.isLight)},
     get choosing(){return !!choice},get locked(){return !!choice||!!clip||!!script.driving?.()},
     get task(){return current()},get atFinale(){return !!gate&&current()===gate},
-    replayFinale(){if(gate&&save.finalCleared&&!current())api.enterFinale(finishLevel)},
+    replayFinale(){
+      if(!save.finalCleared||current())return;
+      if(gate)api.enterFinale(finishLevel);
+      else if(finalStart!==undefined){
+        save.step=finalStart;
+        save.objective=current().text;
+        age=misses=0;assist=false;
+        script.replay();
+        ctx.checkpoint();
+        update(0,{x:0,z:0});
+      }
+    },
     resetTitle(){lastTitle=''},
     get view(){return choice?.view || script.view?.()},
     get objective(){return current()?.text||'Ai terminat toate misiunile!'}};

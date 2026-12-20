@@ -1,8 +1,8 @@
-import {session} from './finales/session.js?v=20261220-8';
+import {session} from './finales/session.js?v=20261220-12';
 import {soundscape} from './shared/soundscape.js?v=20261220-5';
 import {equip,magicWings} from './shared/accessories.js?v=20261219-6';
 import {read,write,record,prizes,canEnter,outfit,stars,wingsEnabled} from './shared/journal.js?v=20261219-6';
-import {adventure} from './missions/core.js?v=20261220-9';
+import {adventure} from './missions/core.js?v=20261220-12';
 import {profiles,steps,baseStep,FrameMonitor,startingProfile} from './shared/quality.js?v=20261219-6';
 import * as T from './vendor/three.module.min.js';
 import {createBubu} from './shared/bubu.js?v=20261219-6';
@@ -41,7 +41,7 @@ document.addEventListener('fullscreenchange',updateFullscreen);
 document.addEventListener('webkitfullscreenchange',updateFullscreen);
 const [{room,buildRoom},{create},finale]=await Promise.all([
   selected.load(),import('./missions/'+selected.id+'.js'+release),
-  selected.id==='village'?null:import('./finales/'+selected.id+'.js'+release)
+  ['village','forest'].includes(selected.id)?null:import('./finales/'+selected.id+'.js'+release)
 ]);
 document.title=selected.title+' • Bubu';
 const nextLevel=levels[levels.indexOf(selected)+1];
@@ -190,7 +190,7 @@ function enterFinale(complete){
   if(round)return;
   if(loading){announce('Se pregătește finala. Mai încearcă o dată.',1.5);return}
   clearInput();
-  round=session({orbit,canvas,model:bubu.root,bell,perform:audio.perform,touch,complete,leave(){
+  round=session({model:bubu.root,bell,perform:audio.perform,touch,complete,leave(){
     audio.stop();
     const done=round.done;
     round.dispose();
@@ -199,12 +199,12 @@ function enterFinale(complete){
     quest.resetTitle();expiry=0;
     updateUI();
     if(done){
-      if(!wings&&wingsEnabled())wings=magicWings(bubu.body);
       showWin(stars());
     }
   }},finale);
 }
 function showWin(count){
+  if(!wings&&wingsEnabled())wings=magicWings(bubu.body);
   won=true;
   const village=levels.find(l=>l.id==='village');
   if(count>=5&&selected!==village&&!record('village').finished){
@@ -340,7 +340,7 @@ window.addEventListener('keydown',e=>{
 });
 window.addEventListener('keyup',e=>keys.delete(e.code));
 canvas.onpointerdown=e=>{
-  if(lookId!==null||(round?!round.look:quest?.locked))return;
+  if(round||lookId!==null||quest?.locked)return;
   lookId=e.pointerId;
   canvas.setPointerCapture(lookId);
   lastX=e.clientX;
@@ -348,11 +348,8 @@ canvas.onpointerdown=e=>{
 };
 canvas.onpointermove=e=>{
   if(e.pointerId!==lookId)return;
-  if(round)round.look?.((lastX-e.clientX)*.008,(e.clientY-lastY)*.005);
-  else{
-    yaw-=(e.clientX-lastX)*.008;
-    tilt=T.MathUtils.clamp(tilt+(e.clientY-lastY)*.005,-.46,1.35);
-  }
+  yaw-=(e.clientX-lastX)*.008;
+  tilt=T.MathUtils.clamp(tilt+(e.clientY-lastY)*.005,-.46,1.35);
   lastX=e.clientX;
   lastY=e.clientY;
 };
@@ -499,7 +496,6 @@ renderer.setAnimationLoop(now=>{
   previous=now;
   audio.background(selected.id==='house'&&(!!round||save.step<4));
   if(round){
-    round.look?.((down('KeyQ')-down('KeyR'))*dt*2.35,0);
     round.update(dt,axes());
     if(round){
       renderer.render(round.scene,round.camera);
