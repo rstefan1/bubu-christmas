@@ -166,7 +166,7 @@ export function adventure(api,create){
     api.effect('finale');
     return unlock?'Ai primit Aripile magice!':'Bravo! Ai câștigat „'+prizes[id][1]+'”!';
   }
-  const aimOffset=()=>assist?0:47*Math.sin(age*2);
+  const aimOffset=()=>47*Math.sin(age*2);
   function run(t,value){
     const offset=t.aim?aimOffset():0;
     const miss=Math.abs(offset)>27?Math.sign(offset):0;
@@ -184,8 +184,8 @@ export function adventure(api,create){
         if(t.options&&next?.options&&!clip&&close(next))choose(next);
         return;
       }
-      if(++misses>=2)assist=true;
-      say(assist?'Încercăm împreună! Apasă E.':'Aproape! Apasă E când ajunge la mijloc.',1.8);
+      misses++;
+      say('Aproape! Apasă E când ajunge la mijloc.',1.8);
     }
     if(clip){
       const end=clip.end;

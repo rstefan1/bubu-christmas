@@ -186,7 +186,7 @@ window.testLevel=async function(){
         const ball=quest.props.find(o=>snow?o.scale.x===.36:
           o.position.x===t.at[0]&&o.position.z===t.at[1]);
         const start=ball.position.clone();
-        for(const side of before===0?[1,-1]:[before%2?-1:1]){
+        for(const side of before===0?[1,-1,1]:[before%2?-1:1]){
           for(let i=0;i<170&&side*offset()<30;i++)tick(.02);
           check(side*offset()>27,'needle outside red');
           interact();
@@ -199,7 +199,6 @@ window.testLevel=async function(){
           check(!quest.locked&&save.step===before,'miss advanced the mission');
           check(snow?!ball.visible:ball.position.equals(start),'ball not reset');
         }
-        if(!before)check(offset()===0,'missing aim assistance');
         for(let i=0;i<90&&Math.abs(offset())>=20;i++)tick(.02);
       }
       interact();

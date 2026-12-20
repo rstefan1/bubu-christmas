@@ -2,7 +2,7 @@ import {session} from './finales/session.js?v=20261220-8';
 import {soundscape} from './shared/soundscape.js?v=20261220-5';
 import {equip,magicWings} from './shared/accessories.js?v=20261219-6';
 import {read,write,record,prizes,canEnter,outfit,stars,wingsEnabled} from './shared/journal.js?v=20261219-6';
-import {adventure} from './missions/core.js?v=20261220-4';
+import {adventure} from './missions/core.js?v=20261220-9';
 import {profiles,steps,baseStep,FrameMonitor,startingProfile} from './shared/quality.js?v=20261219-6';
 import * as T from './vendor/three.module.min.js';
 import {createBubu} from './shared/bubu.js?v=20261219-6';
