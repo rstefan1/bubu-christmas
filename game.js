@@ -1,4 +1,4 @@
-import {session} from './finales/session.js?v=20261220-2';
+import {session} from './finales/session.js?v=20261220-8';
 import {soundscape} from './shared/soundscape.js?v=20261220-5';
 import {equip,magicWings} from './shared/accessories.js?v=20261219-6';
 import {read,write,record,prizes,canEnter,outfit,stars,wingsEnabled} from './shared/journal.js?v=20261219-6';
@@ -173,7 +173,7 @@ function enterFinale(complete){
   if(round)return;
   if(loading){announce('Se pregătește finala. Mai încearcă o dată.',1.5);return}
   clearInput();
-  round=session({model:bubu.root,bell,perform:audio.perform,touch,complete,leave(){
+  round=session({orbit,canvas,model:bubu.root,bell,perform:audio.perform,touch,complete,leave(){
     audio.stop();
     const done=round.done;
     round.dispose();
@@ -324,7 +324,7 @@ window.addEventListener('keydown',e=>{
 });
 window.addEventListener('keyup',e=>keys.delete(e.code));
 canvas.onpointerdown=e=>{
-  if(round||lookId!==null||quest?.locked)return;
+  if(lookId!==null||(round?!round.look:quest?.locked))return;
   lookId=e.pointerId;
   canvas.setPointerCapture(lookId);
   lastX=e.clientX;
@@ -332,8 +332,11 @@ canvas.onpointerdown=e=>{
 };
 canvas.onpointermove=e=>{
   if(e.pointerId!==lookId)return;
-  yaw-=(e.clientX-lastX)*.008;
-  tilt=T.MathUtils.clamp(tilt+(e.clientY-lastY)*.005,-.46,1.35);
+  if(round)round.look?.((lastX-e.clientX)*.008,(e.clientY-lastY)*.005);
+  else{
+    yaw-=(e.clientX-lastX)*.008;
+    tilt=T.MathUtils.clamp(tilt+(e.clientY-lastY)*.005,-.46,1.35);
+  }
   lastX=e.clientX;
   lastY=e.clientY;
 };
@@ -413,6 +416,18 @@ function move(dt){
   bubu.animate(time,speed,!grounded);
 }
 
+function orbit(camera,pos,yaw,tilt){
+  const portrait=camera.aspect<.86;
+  const radius=portrait?6.25:5.25;
+  const base=pos.y+.67;
+  const minPitch=Math.asin(-.45/radius);
+  const pitch=T.MathUtils.clamp((portrait?.38:.22)+tilt,minPitch,1.52);
+  const length=radius*Math.cos(pitch);
+  camera.position.set(pos.x+Math.sin(yaw)*length,base+radius*Math.sin(pitch),pos.z+Math.cos(yaw)*length);
+  camera.rotation.order='YXZ';
+  camera.rotation.set(-pitch+(portrait?.14:.18)*length/radius,yaw,0);
+}
+
 function follow(dt=1/90){
   const view=quest?.view;
   const props=quest?.props||[];
@@ -438,15 +453,7 @@ function follow(dt=1/90){
     camera.lookAt(target);
     return;
   }
-  const portrait=camera.aspect<.86;
-  const radius=portrait?6.25:5.25;
-  const base=pos.y+.67;
-  const minPitch=Math.asin(-.45/radius);
-  const pitch=T.MathUtils.clamp((portrait?.38:.22)+tilt,minPitch,1.52);
-  const length=radius*Math.cos(pitch);
-  camera.position.set(pos.x+Math.sin(yaw)*length,base+radius*Math.sin(pitch),pos.z+Math.cos(yaw)*length);
-  camera.rotation.order='YXZ';
-  camera.rotation.set(-pitch+(portrait?.14:.18)*length/radius,yaw,0);
+  orbit(camera,pos,yaw,tilt);
   level.cover.update(camera,pos,props,canvas);
 }
 
@@ -476,6 +483,7 @@ renderer.setAnimationLoop(now=>{
   previous=now;
   audio.background(selected.id==='house'&&(!!round||save.step<4));
   if(round){
+    round.look?.((down('KeyQ')-down('KeyR'))*dt*2.35,0);
     round.update(dt,axes());
     if(round){
       renderer.render(round.scene,round.camera);

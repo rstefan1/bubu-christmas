@@ -330,7 +330,10 @@ function playFinale(){
       break;
     }
     case 'forest':
-      for(const [x,z] of [[6,0],[0,-2],[0,6],[0,-2],[-6,0],[0,-2]]){
+      round.look(Math.PI,0);steer(0,-1,2);
+      if(round.position.z<=2.5||round.camera.position.z>=round.position.z)throw Error("Forest orbit");
+      round.look(-Math.PI,0);
+      for(const [x,z] of [[0,-3.65],[6,0],[1.6,-4],[3,7],[-1.6,-4],[-6,0]]){
         for(let i=0;i<180;i++){
           const dx=x-round.position.x,dz=z-round.position.z;
           if(Math.hypot(dx,dz)<1.55)break;
@@ -338,7 +341,7 @@ function playFinale(){
         }
         interact();steer(0,0,1);
       }
-      if(round.points!==3)throw Error('Missing gifts under tree');
+      if(round.points!==3)throw Error('Missing gifts for animals');
       break;
     case 'market':
       for(const [x,y] of [[-3,9],[3,12],[0,15],[-3.4,12],[2.5,8],[4,14],[-2,15],[-4,8.5],[1,11],[3.4,15],[-2.8,9],[0,13]]){
