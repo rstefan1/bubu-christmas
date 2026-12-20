@@ -1,8 +1,8 @@
 import {session} from './finales/session.js?v=20261220-12';
 import {soundscape} from './shared/soundscape.js?v=20261220-5';
 import {equip,magicWings} from './shared/accessories.js?v=20261219-6';
-import {read,write,record,prizes,canEnter,outfit,stars,wingsEnabled} from './shared/journal.js?v=20261219-6';
-import {adventure} from './missions/core.js?v=20261220-12';
+import {read,write,record,prizes,canEnter,outfit,wingsEnabled} from './shared/journal.js?v=20261220-14';
+import {adventure} from './missions/core.js?v=20261220-14';
 import {profiles,steps,baseStep,FrameMonitor,startingProfile} from './shared/quality.js?v=20261219-6';
 import * as T from './vendor/three.module.min.js';
 import {createBubu} from './shared/bubu.js?v=20261219-6';
@@ -199,15 +199,15 @@ function enterFinale(complete){
     quest.resetTitle();expiry=0;
     updateUI();
     if(done){
-      showWin(stars());
+      showWin();
     }
   }},finale);
 }
-function showWin(count){
+function showWin(){
   if(!wings&&wingsEnabled())wings=magicWings(bubu.body);
   won=true;
   const village=levels.find(l=>l.id==='village');
-  if(count>=5&&selected!==village&&!record('village').finished){
+  if(selected!==village&&canEnter('village')&&!record('village').finished){
     $('#next').href=playUrl(village);
     $('#next').textContent='Spre Satul lui Moș Crăciun →';
   }

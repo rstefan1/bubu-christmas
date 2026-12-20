@@ -2,7 +2,7 @@ import * as T from './vendor/three.module.min.js';
 import {beginScene,cloth,shadow,releaseModel,group} from './shared/art.js?v=20261219-6';
 import {startingProfile} from './shared/quality.js?v=20261219-6';
 import {createBubu} from './shared/bubu.js?v=20261219-6';
-import {record,outfit,prizes,write,read,wingsEnabled,finals} from './shared/journal.js?v=20261219-6';
+import {record,outfit,prizes,write,read,wingsEnabled,finals} from './shared/journal.js?v=20261220-14';
 import {equip,magicWings} from './shared/accessories.js?v=20261219-6';
 const {levels}=await import('./levels/catalog.js'+new URL(import.meta.url).search);
 const $=s=>document.querySelector(s);

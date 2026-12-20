@@ -1,4 +1,4 @@
-import {read,write,record,stars,finals,canEnter} from './shared/journal.js?v=20261219-6';
+import {read,write,record,stars,finals,canEnter} from './shared/journal.js?v=20261220-14';
 const release=new URL(import.meta.url).search;
 const {levels,playUrl}=await import('./levels/catalog.js'+release);
 const $=s=>document.querySelector(s);
@@ -27,18 +27,18 @@ function refresh(){
   $('#sound').textContent=sound?'Sunet pornit':'Sunet oprit';
   $('#sound').setAttribute('aria-pressed',String(sound));
   $('#collection').textContent='★ '+count+'/9 steluțe  ·  '+
-    (found===9?'Marele explorator • Aripi magice':count>=5?'Aripi magice • '+found+'/9 finale':'Cu 5 steluțe ajungi la Moșul');
+    (found===9?'Marele explorator • Aripi magice':canEnter('village')?'Aripi magice • '+found+'/9 finale':'Cu 9 steluțe ajungi la Moșul');
   document.body.classList.toggle('all-stars',count===9);
-  $('#diploma').hidden=!record('village').finished;
+  $('#diploma').hidden=!canEnter('village')||!record('village').finished;
   for(const {link,level} of cards){
     const {id}=level;
     const saved=record(id),locked=!canEnter(id);
     if(locked)link.removeAttribute('href');
     else link.href=playUrl(level);
     link.classList.toggle('locked',locked);
-    link.querySelector('.progress').textContent=locked?'★ '+count+'/5':
+    link.querySelector('.progress').textContent=locked?'★ '+count+'/9':
       (saved.finished?(id==='village'?'Coroană':'★'):'');
-    link.querySelector('.status').textContent=locked?'Ai nevoie de 5 steluțe':
+    link.querySelector('.status').textContent=locked?'Ai nevoie de 9 steluțe':
       saved.objective?'Continuă • '+saved.objective:saved.finished&&id!=='village'&&!saved.finalCleared?'Joacă noua finală':saved.finished?'Explorează din nou':id==='village'?'Spre atelierul Moșului':'';
 
   }

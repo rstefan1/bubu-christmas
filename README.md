@@ -13,8 +13,8 @@ Use HTTP, since browsers restrict module loading from file URLs.
 ## Adventures
 
 All nine main levels are available immediately. Each has four missions.
-The fourth mission awards a star and a wearable item. Finishing any five
-different levels unlocks Santa's village, including the direct link. Completing
+The fourth mission awards a star and a wearable item. Finishing all nine
+main levels unlocks Santa's village, including the direct link. Completing
 the village unlocks a crown and [a printable diploma](./diploma.html).
 
 | Level | First three missions | Final mission |
@@ -99,7 +99,7 @@ browser context. It advances the mission clock and finds free positions
 near objectives. It also tests audio output, live previews, keyboard and
 touch jumps, saving partial progress, a wrong wagon, sled
 boarding, all nine final missions, cancellation and replay, touch layouts,
-a quality change, the five-star gate, gliding and the PNG download. Test instrumentation is only added by Playwright.
+a quality change, the nine-star gate, gliding and the PNG download. Test instrumentation is only added by Playwright.
 
 ## Graphics quality
 

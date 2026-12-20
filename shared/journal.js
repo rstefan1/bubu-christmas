@@ -37,6 +37,6 @@ export const prizes={
 export const mainIds=Object.keys(prizes).filter(id=>id!=='village');
 export const stars=()=>mainIds.filter(id=>record(id).finished).length;
 export const finals=()=>mainIds.filter(id=>record(id).finalCleared).length;
-export const canEnter=id=>id!=='village'||stars()>=5;
+export const canEnter=id=>id!=='village'||stars()===mainIds.length;
 export const outfit=()=>Object.values(read('outfit',{})).filter(id=>prizes[id]&&record(id).finished);
 export const wingsEnabled=()=>finals()===mainIds.length&&read('wings',true);

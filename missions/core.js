@@ -1,6 +1,6 @@
 import * as T from '../vendor/three.module.min.js';
 import {group,ball,glow,light,star,detail,paint} from '../shared/art.js?v=20261219-6';
-import {write,prizes,stars,finals} from '../shared/journal.js?v=20261219-6';
+import {write,prizes,finals} from '../shared/journal.js?v=20261220-14';
 
 const $=s=>document.querySelector(s);
 const distance=(pos,[x,z])=>Math.hypot(pos.x-x,pos.z-z);
@@ -150,7 +150,7 @@ export function adventure(api,create){
       api.effect('finish');
       script.finish?.();
       animate(script.duration||4,script.finale||(()=>{}),()=>{
-        if(last)api.win(stars());
+        if(last)api.win();
         else say('Ultima misiune • '+script.names[which()],2.6);
       });
     }else if(before!==which()){

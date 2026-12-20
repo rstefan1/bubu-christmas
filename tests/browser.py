@@ -42,7 +42,11 @@ def verify(page):
     for i, key in enumerate(LEVELS):
         page.set_viewport_size({'width': 390, 'height': 820} if i % 2 else
                                {'width': 740, 'height': 360})
-        assert bool(page.locator('.village').get_attribute('href')) == (i >= 5)
+        assert bool(page.locator('.village').get_attribute('href')) == (key == 'village')
+        if key == 'school':
+            assert '8/9' in page.locator('.village .progress').inner_text()
+            page.goto(BASE + 'play.html?level=village')
+            page.wait_for_url('**/index.html*')
         card = page.locator('nav a').nth(i)
         assert f'level={key}' in card.get_attribute('href')
         card.click()
