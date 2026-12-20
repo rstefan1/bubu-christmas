@@ -1,5 +1,5 @@
 import {ball,box,cylinder,group,line,light,shadow,batch} from '../shared/art.js?v=20261219-6';
-import {arc,hoop,ink,red,wood} from '../missions/toys.js?v=20261219-6';
+import {arc,ink,red,wood} from '../missions/toys.js?v=20261219-6';
 import {winter,clamp} from './world.js?v=20261219-6';
 
 export const title='Bătaie cu bulgări';
@@ -28,8 +28,6 @@ export function create(c){
     shadow(fixed,x,0,2.3,5,3);
   }
   const behindWall=x=>walls.some(center=>Math.abs(center-x)<1.45);
-  const target=hoop(scene,[0,4.52,.055],1.22,light(0xe83f28));
-  target.name='Incoming target';
   const aim=group(scene);
   const dots=light(0x1d7fa6);
   for(let i=0;i<7;i++)ball(aim,dots,0,.045,3.15-i*.98,.077,.025,.24);
@@ -37,7 +35,7 @@ export function create(c){
   let hits=0,score=0,flinch=0,recoil=0;
   let direction=1,changeSide=0;
   const delay=()=>1.65+Math.random()*1.9;
-  let nextThrow=delay(),windup=0;
+  let nextThrow=delay(),windup=0,targetX=0;
   pos.set(0,.04,4.52);
   man.position.x=2.6;
 
@@ -73,7 +71,7 @@ export function create(c){
         elapsed+=dt;
         const t=Math.min(1,elapsed/duration);
         arc(model,from,to,t,height);
-        // The throw curves into the marked lane before it reaches cover.
+        // The throw curves into the aimed lane before it reaches cover.
         if(aimEarly)model.position.x=from.x+(to.x-from.x)*Math.min(1,t/.72);
         const {x,y,z}=model.position;
         shade.position.set(x,.023,z);
@@ -92,11 +90,12 @@ export function create(c){
     label:'Aruncă bulgărele',
     get status(){return score+' pct. · '+hits+'/'+goal},
     get tip(){
-      if(behindWall(pos.x))return target.visible?'Ești la adăpost!':'Ieși de după zid ca să arunci.';
-      if(target.visible&&Math.abs(pos.x-target.position.x)<1.12)return 'Ferește-te! Mergi la stânga sau la dreapta.';
+      const danger=windup>0||incoming.flying;
+      if(behindWall(pos.x))return danger?'Ești la adăpost!':'Ieși de după zid ca să arunci.';
+      if(danger&&Math.abs(pos.x-targetX)<1.12)return 'Ferește-te! Mergi la stânga sau la dreapta.';
       return 'Nimerește-l de 6 ori! Aruncă înainte cu E.';
     },
-    hint:'Aliniază punctele cu omul de zăpadă și apasă E. Ieși din cercul roșu!',
+    hint:'Aliniază punctele cu omul de zăpadă și apasă E. Ferește-te de bulgări!',
     action(){
       if(outgoing.flying||flinch>0)return;
       outgoing.launch(pos.x,1.04,pos.z-.78,pos.x,2.69,man.position.z+.87,.61);
@@ -117,26 +116,23 @@ export function create(c){
       man.rotation.z=.27*Math.sin(windup*5);
       if(!incoming.flying&&windup<=0&&c.time>=nextThrow){
         windup=.57;
-        target.position.x=pos.x;
+        targetX=pos.x;
       }
       if(windup>0){
         windup-=dt;
         if(windup<=0){
-          incoming.launch(man.position.x-1.52,3.93,-4.76,target.position.x,.63,pos.z,c.easy?1.49:1.07);
+          incoming.launch(man.position.x-1.52,3.93,-4.76,targetX,.63,pos.z,c.easy?1.49:1.07);
           nextThrow=c.time+delay()+(c.easy?.8:0);
         }
       }
       ready.visible=windup>0;
       ready.position.set(man.position.x-1.56,4.06,-4.81);
-      target.visible=ready.visible||incoming.flying;
-      target.scale.setScalar(1+.085*Math.sin(c.time*13));
       const theirShot=incoming.advance(dt,.47,true);
       if(theirShot){
-        target.visible=false;
         if(theirShot.wall||Math.abs(pos.x-theirShot.x)>1.09){
           score+=25;c.say(theirShot.wall?'Zidul te-a apărat! +25':'Te-ai ferit! +25',.8);
         }else{
-          flinch=.37;c.say('Te-a nimerit! Ieși din cercul roșu.',1.1);c.bell(247);
+          flinch=.37;c.say('Te-a nimerit! Mișcă-te lateral!',1.1);c.bell(247);
         }
       }
       const ours=outgoing.advance(dt,.92);
@@ -150,7 +146,7 @@ export function create(c){
       c.score(hits,goal);
       if(hits===goal){
         incoming.clear();outgoing.clear();
-        target.visible=ready.visible=aim.visible=false;
+        ready.visible=aim.visible=false;
         c.win();
       }
     },

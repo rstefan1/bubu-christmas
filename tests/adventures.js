@@ -310,7 +310,7 @@ function playFinale(){
     }
     case 'yard':{
       const man=round.scene.getObjectByName('Snowman');
-      const target=round.scene.getObjectByName('Incoming target');
+      if(round.scene.getObjectByName('Incoming target'))throw Error('Snowball landing marker');
       const status=()=>$('#finaleStatus').textContent;
       // Standing still must not start a scripted turn or count a miss as a hit.
       interact();steer(0,0,320);
@@ -326,7 +326,7 @@ function playFinale(){
         if(Math.abs(dx)<.4&&i%12===0)interact();
         steer(Math.max(-1,Math.min(1,dx*6)),0,1);
       }
-      if(round.points!==6||target.visible||parseInt(status())<625)throw Error('Snowball score');
+      if(round.points!==6||parseInt(status())<625)throw Error('Snowball score');
       break;
     }
     case 'forest':

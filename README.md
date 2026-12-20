@@ -58,8 +58,8 @@ never sent or saved by the game.
 ## Snowball fight
 
 Move left or right to line up a throw. The dotted line turns green when
-Bubu faces the snowman. Use E to throw straight ahead. Move clear of the red
-circle or take cover behind a wall before the snowball lands. A hit scores
+Bubu faces the snowman. Use E to throw straight ahead. When the snowman raises
+a snowball, dodge sideways or take cover behind a wall. A hit scores
 100 points and a dodge or block scores 25. Six hits finish the round.
 
 ## Music and cameras
