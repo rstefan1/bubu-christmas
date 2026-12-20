@@ -85,7 +85,7 @@ export function create(c){
       }
       snowball.visible=throwing>=0;
       targets.forEach((g,i)=>{if(throwing!==i)g.rotation.x=c.step>i?-1.56:0});
-      if(c.step===8)followBack(wheel,c.player);
+      if(c.step===8)followBack(wheel,c.player,2.9);
       else if(c.step>8){wheel.position.set(-10.6,.68,-3.48);wheel.rotation.z=c.time}
       else wheel.rotation.y=c.time;
       balloon.position.y=c.step===10?.9:11;
