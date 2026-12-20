@@ -1,5 +1,5 @@
 import {marketTray} from './market-tray.js?v=20261219-8';
-import {pony} from '../shared/animals.js?v=20261219-6';
+import {pony} from '../shared/animals.js?v=20261220-1';
 import * as T from '../vendor/three.module.min.js';
 import {ball,batch,box,cylinder,group,glow,gold,light,line,mat,mesh,shadow,star} from '../shared/art.js?v=20261219-6';
 import {platform} from './scene.js?v=20261219-6';
@@ -88,7 +88,7 @@ function carousel(scene,p,solid){
     axis.rotation.y=i*Math.PI/3;
     const horse=group(axis,0,3.77+(i%2)*.82,4.56);
     cylinder(axis,gold,0,5.23,4.56,.096,.096,7.59,8);
-    pony(horse,i%2?green:red);
+    pony(horse,i%2?green:red,i%2?0xa9522a:0xfff3db);
   }
   batch(ride);
   return ride;
