@@ -232,6 +232,14 @@ window.testLevel=async function(){
       }
       yaw=heading;
     }
+    if(selected.id==='forest'&&before===11){
+      check(pos.z>-2&&record('forest').position[2]===pos.z,'rabbit gathering checkpoint');
+      const start=pos.x;
+      stickX=1;
+      for(let i=0;i<60;i++)move(1/90);
+      stickX=0;
+      check(pos.x>start+4,'cannot walk past the rabbits toward the owl');
+    }
     if(selected.id==='room'&&before===9){
       const [x,z]=room.tree;
       check(quest.blocked(x,z+4.25,null),'train collision missing');

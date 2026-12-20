@@ -112,7 +112,19 @@ export function create(c){
     }));
     return firefly(c.p,x,z,i);
   });
-  tasks.push(task([0,-4],'Caută singurul brad împodobit','Cheamă prietenii','🎄',{range:3}));
+  const gathering=[0,-1];
+  // Older saves can resume inside the family before the owl mission.
+  const saved=c.save.position;
+  if(c.save.step===tasks.length+1&&Array.isArray(saved)&&Math.hypot(saved[0],saved[2]+4)<=3){
+    c.save.position=[gathering[0],0,gathering[1]];
+  }
+  tasks.push(task([0,-4],'Caută singurul brad împodobit','Cheamă prietenii','🎄',{
+    range:3,
+    act(){
+      c.place(...gathering);
+      c.player.rotation.y=Math.PI;
+    }
+  }));
   const owl=animal(c.p,[24,-8],'owl');
   owl.position.y=1.44;
   owl.userData.cover='subject';
