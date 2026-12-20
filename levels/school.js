@@ -1,8 +1,8 @@
 import * as T from '../vendor/three.module.min.js';
 import {ball,box,cylinder,group,line,mat,mesh,paint,shadow} from '../shared/art.js?v=20261219-6';
-import {floor} from './scene.js?v=20261219-6';
-import {winter,fir,snow} from './winter.js?v=20261219-6';
-import {clock,bench,windows,sign} from './town.js?v=20261219-6';
+import {floor} from './scene.js?v=20261220-3';
+import {winter,fir,snow} from './winter.js?v=20261220-3';
+import {clock,bench,windows,sign} from './town.js?v=20261220-3';
 
 export const room={
   width:60,depth:54,start:[0,13],tilt:-.05,tree:[6.5,-8.7],maps:[],outside:true,

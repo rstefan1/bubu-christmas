@@ -1,6 +1,6 @@
 import {wildlife} from '../shared/animals.js?v=20261219-6';
 import {ball,box,cylinder,group,shadow,random} from '../shared/art.js?v=20261219-6';
-import {winter,fir,snow,bark} from './winter.js?v=20261219-6';
+import {winter,fir,snow,bark} from './winter.js?v=20261220-3';
 
 export const room={
   width:64,depth:62,start:[-6.6,6],tree:[0,-8],maps:[],outside:true,

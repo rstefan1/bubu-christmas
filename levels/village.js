@@ -1,5 +1,5 @@
 import {ball,box,cylinder,group,glow,light,star,gold} from '../shared/art.js?v=20261219-6';
-import {winter,fir,snow,bark} from './winter.js?v=20261219-6';
+import {winter,fir,snow,bark} from './winter.js?v=20261220-3';
 import {sign,lampPost,windows} from './town.js?v=20261219-6';
 import {garland} from '../room/christmas.js?v=20261219-6';
 

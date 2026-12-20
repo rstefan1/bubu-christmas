@@ -1,6 +1,6 @@
 import {ball,box,cylinder,group,glow,light,paint,shadow,gold} from '../shared/art.js?v=20261219-6';
-import {print} from './scene.js?v=20261219-6';
-import {snow} from './winter.js?v=20261219-6';
+import {print} from './scene.js?v=20261220-3';
+import {snow} from './winter.js?v=20261220-3';
 
 const iron=0x203046;
 const lamp=light(0xffedac);

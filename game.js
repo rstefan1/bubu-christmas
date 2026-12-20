@@ -445,7 +445,7 @@ function follow(dt=1/90){
   camera.position.set(pos.x+Math.sin(yaw)*length,base+radius*Math.sin(pitch),pos.z+Math.cos(yaw)*length);
   camera.rotation.order='YXZ';
   camera.rotation.set(-pitch+(portrait?.14:.18)*length/radius,yaw,0);
-  level.cover.update(camera,pos,props);
+  level.cover.update(camera,pos,props,canvas);
 }
 
 function updateUI(){

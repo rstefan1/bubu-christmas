@@ -1,6 +1,6 @@
 import {fairyLights} from './decor.js?v=20261219-6';
 import {createFire} from './fire.js?v=20261219-6';
-import {visibility} from '../shared/visibility.js?v=20261219-6';
+import {visibility} from '../shared/visibility.js?v=20261220-3';
 import * as T from '../vendor/three.module.min.js';
 import {detail,batchGlows,ball,box,cylinder,group,glow,light,line,mat,mesh,paint,random,shadow,star,gold,batch,cloth} from '../shared/art.js?v=20261219-6';
 import {tree,garland} from './christmas.js?v=20261219-6';
@@ -214,7 +214,9 @@ export function buildRoom(scene,[wood,rugMap]){
   }
   fireplace(p,flames);
   solid(-3,-14,11.5,4.2,8);
-  tree(p,...room.tree,false).scale.y=.91;
+  const fir=tree(p,...room.tree,false);
+  fir.userData.cover='foliage';
+  fir.scale.y=.91;
   solid(...room.tree,5,5,10);
   furniture(p,solid);
   solid(-8,5,3.3,3.2,2.66);

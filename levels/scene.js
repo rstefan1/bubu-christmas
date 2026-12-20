@@ -1,4 +1,4 @@
-import {visibility} from '../shared/visibility.js?v=20261219-6';
+import {visibility} from '../shared/visibility.js?v=20261220-3';
 import * as T from '../vendor/three.module.min.js';
 import {box,group,mat,mesh,paint,random,shadow,detail,batch,batchGlows} from '../shared/art.js?v=20261219-6';
 import {tree} from '../room/christmas.js?v=20261219-6';
@@ -89,7 +89,9 @@ export function stage(scene,room){
   function finish(animate=()=>{}){
     const [x,z]=room.tree;
     const height=room.treeHeight??1;
-    tree(p,x,z).scale.y=height;
+    const fir=tree(p,x,z);
+    fir.userData.cover='foliage';
+    fir.scale.y=height;
     solid(x,z,5.1,5.1,10*height);
     const cover=visibility(p);
     batchGlows(p,cover);

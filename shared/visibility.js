@@ -1,8 +1,98 @@
 import * as T from '../vendor/three.module.min.js';
+import {batch,batchGlows,group} from './art.js?v=20261219-6';
+
+// Mission props survive a graphics quality change. Keep their uniforms in
+// sync with the rebuilt scenery and the single exploration camera.
+const focus=new T.Vector4(),center=new T.Vector3(),feet={value:0};
+const prepared=new WeakSet();
+// Radius of the feathered edge, lens fade distance and minimum opacity.
+const masks={
+  foliage:new T.Vector3(2.6,3.8,0),
+  local:new T.Vector3(2.25,2.4,0),
+  platform:new T.Vector3(1.7,1.3,.16)
+};
+
+function soften(root,mode,scenery=false){
+  prepared.add(root);
+  root.traverse(o=>{
+    if(!o.isMesh)return;
+    const glow=o.material.isShaderMaterial;
+    if(!glow&&o.material.transparent)return; // Ground shadows
+    if(!glow){
+      if(scenery)o.castShadow=o.receiveShadow=true;
+      const source=o.material;
+      o.material=source.clone();
+      o.material.color=source.color; // The giant keys change colour during play.
+      o.material.transparent=true;
+      o.material.forceSinglePass=true;
+      o.renderOrder=-1;
+    }
+    o.material.onBeforeCompile=shader=>{
+      shader.uniforms.coverFocus={value:focus};
+      shader.uniforms.coverMask={value:masks[mode]};
+      shader.uniforms.coverFeet=feet;
+      shader.vertexShader='varying float coverHeight;\n'+shader.vertexShader.replace(/}\s*$/, `
+        coverHeight=(modelMatrix*vec4(position,1.0)).y;
+      }`);
+      shader.fragmentShader=`
+        varying float coverHeight;
+        uniform vec4 coverFocus;
+        uniform vec3 coverMask;
+        uniform float coverFeet;
+      `+shader.fragmentShader.replace(/}\s*$/, `
+        if(coverFocus.w>0.0){
+          float radius=length(gl_FragCoord.xy-coverFocus.xy)/coverFocus.z;
+          float depth=1.0/gl_FragCoord.w;
+          float front=smoothstep(-0.2,0.5,coverFocus.w-depth);
+          float fade=front*(1.0-smoothstep(1.02,coverMask.x,radius));
+          // Near the lens a single branch or board can fill the screen.
+          float opacity=(1.0-fade)*smoothstep(0.65,coverMask.y,depth);
+          if(coverMask.z>0.0){
+            // Preserve a platform's outline and the surface beneath Bubu.
+            opacity=mix(1.0,max(coverMask.z,opacity),smoothstep(0.0,0.22,coverHeight-coverFeet));
+          }
+          gl_FragColor.a*=opacity;
+          if(gl_FragColor.a<0.005)discard;
+        }
+      }`);
+    };
+  });
+}
+
+function updateFocus(camera,player,canvas){
+  if(!camera){focus.w=0;return}
+  camera.updateMatrixWorld();
+  feet.value=player.y;
+  center.copy(player);
+  center.y+=.86;
+  center.applyMatrix4(camera.matrixWorldInverse);
+  const depth=-center.z;
+  center.applyMatrix4(camera.projectionMatrix);
+  const scale=canvas.height*.5*camera.projectionMatrix.elements[5]/depth;
+  focus.set((center.x+1)*canvas.width*.5,(center.y+1)*canvas.height*.5,scale,depth);
+}
+
+// Batch by fade behaviour, keeping these objects out of the all-or-nothing
+// visibility test used for walls and large pieces of furniture.
+function batchCover(root){
+  const groups=new Map();
+  for(const item of [...root.children]){
+    const mode=item.userData.cover;
+    if(!mode)continue;
+    if(!groups.has(mode))groups.set(mode,group(root.parent));
+    groups.get(mode).add(item);
+  }
+  for(const [mode,objects] of groups){
+    if(mode!=='platform')batchGlows(objects);
+    batch(objects);
+    soften(objects,mode,true);
+  }
+}
 
 // Keep each prop independently hideable even when hundreds of props share
 // one draw call. Only upload changed index ranges on entering/leaving cover.
 export function visibility(root){
+  batchCover(root);
   const parts=new WeakMap(),props=[];
   root.updateWorldMatrix(true,true);
   for(const item of root.children){
@@ -52,7 +142,8 @@ export function visibility(root){
       (ray.intersectBox(bounds,hit)!==null&&ray.origin.distanceToSquared(hit)<length);
   }
   const hidden=[];
-  function update(camera,player,dynamic){
+  function update(camera,player,dynamic,canvas){
+    updateFocus(camera,player,canvas);
     if(camera){
       ray.origin.copy(camera.position);
       ray.direction.copy(player);
@@ -71,7 +162,11 @@ export function visibility(root){
     for(const o of hidden)o.layers.enable(0);
     hidden.length=0;
     for(const item of dynamic){
-      if(!camera||!item.visible)continue;
+      if(!camera||!item.visible||item.userData.cover==='keep')continue;
+      if(item.userData.cover){
+        if(!prepared.has(item))soften(item,item.userData.cover);
+        continue;
+      }
       let hide=false;
       item.updateWorldMatrix(true,true);
       item.traverseVisible(o=>{
