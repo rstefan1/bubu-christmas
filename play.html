@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Bubu și magia Crăciunului</title>
-<link rel="stylesheet" href="./game.css?v=20261220-3">
+<link rel="stylesheet" href="./game.css?v=20261220-10">
 </head>
 <body>
 <svg style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg">
@@ -31,6 +31,7 @@
 </div>
 <button id="hint" title="Indiciu (H)" aria-label="Indiciu"><svg><use href="#bulb"/></svg></button>
 <button id="audio" title="Sunet" aria-label="Sunet"><svg><use href="#sound"/></svg></button>
+<button id="video" title="Setări video" aria-label="Setări video" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M12 17v4m-5 0h10M6 13v-2m4 2V9m4 4V7"/></svg></button>
 <button id="fullscreen" title="Ecran complet" aria-label="Ecran complet"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
 <button id="pause" title="Pauză (Esc)" aria-label="Pauză"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="5" y="4" rx="1.5" width="5" height="16"/><rect x="14" y="4" rx="1.5" width="5" height="16"/></svg></button>
 </header>
@@ -57,12 +58,6 @@
 <div id="place"></div>
 <h1></h1>
 <p></p>
-<label id="graphics">Grafică <select id="quality">
-<option value="auto">Automat</option>
-<option value="0">Economic</option>
-<option value="1">Normal</option>
-<option value="2">Ridicat</option>
-</select></label>
 <a id="next" hidden>Planșa următoare →</a>
 <a id="diploma" href="./diploma.html?v=20261219-6" hidden>Diploma mea</a>
 <button id="resume"></button>
@@ -70,6 +65,21 @@
 <a id="replay">Joacă din nou</a>
 <a id="home" href="./index.html">Toate planșele</a>
 </dialog>
-<script type="module" src="./start.js?v=20261220-9"></script>
+<dialog id="videoMenu" aria-labelledby="videoTitle">
+<form id="graphics" method="dialog">
+<h2 id="videoTitle">Setări video</h2>
+<p id="profile"></p>
+<fieldset>
+<legend>Calitatea imaginii</legend>
+<label><input type="radio" name="quality" value="auto"><span>Automat<small>Se adaptează la viteza dispozitivului.</small></span></label>
+<label><input type="radio" name="quality" value="0"><span>Economic<small>Consum redus, până la 30 de cadre pe secundă.</small></span></label>
+<label><input type="radio" name="quality" value="1"><span>Normal<small>Detalii și umbre la rezoluție medie.</small></span></label>
+<label><input type="radio" name="quality" value="2"><span>Ridicat<small>Texturi și umbre mai detaliate.</small></span></label>
+</fieldset>
+<p id="videoNote"></p>
+<button>Înapoi la joc</button>
+</form>
+</dialog>
+<script type="module" src="./start.js?v=20261220-10"></script>
 </body>
 </html>

@@ -102,8 +102,8 @@ a quality change, the five-star gate, gliding and the PNG download. Test instrum
 
 ## Graphics quality
 
-Quality defaults to **Automat**. The pause menu shows the active
-profile and lets players lock a profile in this browser. Changing
+Quality defaults to **Automat**. The monitor button opens **Setări video** in every level. It shows the active
+profile and saves the selection across levels in this browser. Changing
 quality replaces visual models without resetting progress.
 
 | Profile | Floor and rug textures | Shadow map | Maximum 3D pixels |

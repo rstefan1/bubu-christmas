@@ -86,14 +86,16 @@ const {bell}=audio;
 $('#audio use').setAttribute('href',sound?'#sound':'#muted');
 const touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
 document.body.classList.toggle('touch',touch);
-const quality=$('#quality');
+const videoMenu=$('#videoMenu');
+const quality=$('#graphics').elements.quality;
+let pendingQuality=false;
 quality.value=preference;
 const monitor=new FrameMonitor(navigator.connection?.saveData ? baseStep(0) : undefined);
 let step=baseStep(firstProfile);
 let loading=false,request=0;
 function showProfile(){
   const current=profiles[steps[step].profile];
-  quality.options[0].textContent=quality.value==='auto' ? 'Automat ('+current.name+')' : 'Automat';
+  $('#profile').textContent='Profil activ · '+current.name;
 }
 async function setQuality(next){
   const token=++request;
@@ -139,9 +141,24 @@ async function setQuality(next){
   showProfile();
   resize();
 }
-quality.onchange=()=>{
+$('#video').onclick=()=>{
+  if(paused)return;
+  paused=true;
+  clearInput();
+  audio.enable(false);
+  showProfile();
+  $('#videoNote').textContent=round?'Schimbarea se aplică la întoarcerea în planșă.':
+    quest?.locked?'Schimbarea se aplică după acțiunea curentă.':'Alegerea se păstrează pentru toate planșele.';
+  videoMenu.showModal();
+};
+$('#graphics').onchange=()=>{
   write('quality',quality.value);
-  setQuality(quality.value==='auto' ? Math.min(step,monitor.maxStep) : baseStep(Number(quality.value)));
+  pendingQuality=true;
+};
+videoMenu.onclose=()=>{
+  monitor.reset();
+  paused=false;
+  unlock();
 };
 function resize(){
   camera.aspect=innerWidth/innerHeight;
@@ -233,7 +250,6 @@ function togglePause(){
   }
   paused=true;
   audio.enable(false);
-  $('#graphics').hidden=won||!!quest?.locked||!!round;
   $('#replay').hidden=!!round;
   $('#replayFinale').hidden=won||!!round||!save.finalCleared||!!quest.task;
   $('#next').hidden=!won || !nextLevel || !canEnter(nextLevel.id);
@@ -490,7 +506,10 @@ renderer.setAnimationLoop(now=>{
     }
     return;
   }
-  if(!loading && !quest.locked && quality.value==='auto'){
+  if(pendingQuality&&!quest.locked){
+    pendingQuality=false;
+    setQuality(quality.value==='auto'?Math.min(step,monitor.maxStep):baseStep(Number(quality.value)));
+  }else if(!loading && !quest.locked && quality.value==='auto'){
     const next=monitor.sample(elapsed,step);
     if(next!==step)setQuality(next);
   }
