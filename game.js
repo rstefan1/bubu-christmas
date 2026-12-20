@@ -1,5 +1,5 @@
 import {session} from './finales/session.js?v=20261220-2';
-import {soundscape} from './shared/soundscape.js?v=20261219-6';
+import {soundscape} from './shared/soundscape.js?v=20261220-5';
 import {equip,magicWings} from './shared/accessories.js?v=20261219-6';
 import {read,write,record,prizes,canEnter,outfit,stars,wingsEnabled} from './shared/journal.js?v=20261219-6';
 import {adventure} from './missions/core.js?v=20261220-4';
@@ -266,7 +266,7 @@ $('#audio').onclick=()=>{
   if(!sound)audio.enable(false);
   write('sound',sound);
   $('#audio use').setAttribute('href',sound?'#sound':'#muted');
-  unlock();bell(784);
+  unlock();
 };
 function hint(value){
   if(round){round.assist();return}
@@ -384,11 +384,13 @@ function move(dt){
     const angle=Math.atan2(x,z)+yaw;
     const delta=angle-player.rotation.y;
     player.rotation.y+=Math.atan2(Math.sin(delta),Math.cos(delta))*(1-Math.exp(-dt*15));
+    const oldX=pos.x,oldZ=pos.z;
     const step=dt*6.35*speed;
     const px=T.MathUtils.clamp(pos.x+step*Math.sin(angle),-room.width/2+1,room.width/2-1);
     const pz=T.MathUtils.clamp(pos.z+step*Math.cos(angle),-room.depth/2+1,room.depth/2-1);
     if(surface(px,pos.z,.56)<=pos.y+.05&&!quest.blocked(px,pos.z))pos.x=px;
     if(surface(pos.x,pz,.56)<=pos.y+.05&&!quest.blocked(pos.x,pz))pos.z=pz;
+    if(grounded&&(pos.x!==oldX||pos.z!==oldZ))audio.footstep(time);
   }
   const floor=surface(pos.x,pos.z,.56);
   const gliding=wings&&!grounded&&vertical<=0&&glideLeft>0&&
@@ -491,7 +493,6 @@ renderer.setAnimationLoop(now=>{
   level.animate(time);
   const axis=axes();
   quest.update(dt,axis);
-  audio.update(time,save.step,!quest.locked&&grounded&&(axis.x||axis.z),quest.locked);
   contact.visible=!quest.locked;
   follow(dt);
   updateUI();

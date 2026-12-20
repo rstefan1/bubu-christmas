@@ -1,8 +1,7 @@
 import {music} from './carols.js?v=20261219-6';
-// One short noise buffer supplies the wind, fire, wheels and applause.
-// All scheduling follows the game clock so paused scenes stay quiet.
 export function soundscape(id){
-  let context,buff,enabled=false,next=0,stepAt=0,player;
+  const snow=['forest','yard','school','village','market','station'].includes(id);
+  let context,buff,enabled=false,stepAt=0,player;
   function enable(on){
     enabled=on;
     if(!on){context?.suspend();return}
@@ -10,9 +9,11 @@ export function soundscape(id){
     if(!context){
       context=new AudioContext();
       player=music(context,id);
-      buff=context.createBuffer(1,context.sampleRate*2,context.sampleRate);
-      const data=buff.getChannelData(0);
-      for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
+      if(snow){
+        buff=context.createBuffer(1,context.sampleRate,context.sampleRate);
+        const data=buff.getChannelData(0);
+        for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
+      }
     }
     if(context.state==='suspended')context.resume();
   }
@@ -58,27 +59,12 @@ export function soundscape(id){
       if(id==='village'||id==='market')for(const s of [.1,1.24,2.4])play(s,182,.76,.22,'noise');
     }
   }
-  function update(time,step,moving,busy){
-    if(!context||!enabled)return;
-    if(moving&&time>=stepAt&&['forest','yard','school','village','market','station'].includes(id)){
-      stepAt=time+.32;
-      play(0,1520,.14,.026,'noise');
-    }
-    if(time<next)return;
-    next=time+3.4+Math.random()*3;
-    if(id==='room'||id==='house'){
-      for(let i=0;i<4;i++)play(i*.08,380+Math.random()*1100,.11,.037,'noise');
-    }
-    if(id==='lab'&&!busy)play(0,740,.24,.014,'triangle',1280);
-    if(id==='kitchen'){
-      play(0,1590,.26,.018);
-      play(.12,1350,.23,.016);
-    }
-    if(id==='forest'||id==='yard')play(0,430,1.95,.069,'noise');
-    if(id==='yard'&&step===13&&busy){play(0,940,.54,.05,'noise');next=time+.37}
-    if(id==='station')play(0,700,1.42,.041,'noise');
+  function footstep(time){
+    if(!snow||!enabled||!context||time<stepAt)return;
+    stepAt=time+.32;
+    play(0,1520,.14,.026,'noise');
   }
-  return {enable,bell,event,update,
+  return {enable,bell,event,footstep,
     background(quiet){if(enabled)player?.update(quiet)},
     perform(bar){if(enabled)player?.perform(bar)},
     stop(){player?.stop()}
