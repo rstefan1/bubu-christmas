@@ -1,6 +1,6 @@
 import {ball,box,cylinder,group,glow,light,line,mat,shadow} from '../shared/art.js?v=20261219-6';
 import {garland} from '../room/christmas.js?v=20261219-6';
-import {winter,fir,bark,snow} from './winter.js?v=20261220-3';
+import {winter,fir,bark,snow} from './winter.js?v=20261220-4';
 
 export const room={
   width:52,depth:48,start:[0,8],tree:[6.5,-8.6],maps:['oak'],outside:true,
@@ -55,6 +55,7 @@ export function buildRoom(scene,[map]){
     for(const y of [1,3.8])box(side,bark,0,y,z+.23,w*2,.36,.33);
   }
   const well=group(p,-16,0,10);
+  well.userData.cover='local';
   solid(-16,10,6.9,6.9,8);
   cylinder(well,0x73778b,0,1.55,0,3.37,3.37,3.1,14);
   cylinder(well,snow,0,3.12,0,3.55,3.55,.47);

@@ -6,6 +6,7 @@ import {red,blue,ink,wood,green,prop} from './toys.js?v=20261219-6';
 
 export function create(c){
   const center=[-7,-3.5],man=prop(c.p,center),tasks=[];
+  man.userData.cover='subject';
   const base=shadow(c.p,-7,0,-3.5,7,7,.81);
   const balls=[],sizes=[1.93,1.52,1.14];
   const previous=c.pos.clone();
@@ -53,6 +54,7 @@ export function create(c){
   let digging;
   const snowdrifts=[[-1,11],[4,15],[9,18]].map(([x,z],i)=>{
     const snowbank=group(c.p,x,0,z);
+    snowbank.userData.cover='subject';
     c.block(snowbank,2.04,1.18);
     for(const s of [-1,0,1])ball(snowbank,snow,s*.81,.18,s*.22,1.35,1.57-.4*Math.abs(s),1.26);
     tasks.push(task([x,z],'Deschide drumul spre sanie • '+(i+1)+'/3','Dă zăpada la o parte','❄',{
@@ -78,15 +80,18 @@ export function create(c){
     const z=12-i*5;
     for(const s of [-1,1]){
       const pole=prop(c.p,[16+x+2*s,z]);
+      c.keepVisible(pole);
       c.block(pole,.08);
       cylinder(pole,wood,0,1,0,.052,.061,2.4);
       box(pole,s>0?blue:red,.39*s,1.95,0,.8,.54,.06);
     }
     const token=group(c.p,16+x,1.2,z);
     star(token,light(0xffc336),0,0,0,.55);
+    c.keepVisible(token);
     return token;
   });
   let driving=false,points=0;
+  ride.userData.cover='subject';
   c.block(ride,1.35,3.2,()=>!driving);
   tasks.push(task([16,17],'Apropie-te de sanie','Pornește sania','🛷',{range:4.6,act(){
     driving=true;
@@ -103,8 +108,8 @@ export function create(c){
       });
     },()=>{driving=false;c.place(13,-6)});
   }}));
-  for(const s of [-1,0,1])c.block(ball(c.p,snow,-4+s,.61,15+Math.abs(s)*.54,.67),.67);
-  ball(c.p,snow,-4,1.54,15.46,.65);
+  const pile=[-1,0,1].map(s=>c.block(ball(c.p,snow,-4+s,.61,15+Math.abs(s)*.54,.67),.67));
+  c.keepVisible(...pile,ball(c.p,snow,-4,1.54,15.46,.65));
   const gate=task([-4,15],'Caută bulgării de la poartă','Începe joaca','★');
   let level,baseCollider;
   return {tasks,names:['Omul de zăpadă','Drum prin zăpadă','La săniuș'],ends:[9,13,14],gate,
