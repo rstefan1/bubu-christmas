@@ -1,4 +1,4 @@
-import {visibility} from '../shared/visibility.js?v=20261220-3';
+import {visibility} from '../shared/visibility.js?v=20261220-4';
 import * as T from '../vendor/three.module.min.js';
 import {box,group,mat,mesh,paint,random,shadow,detail,batch,batchGlows} from '../shared/art.js?v=20261219-6';
 import {tree} from '../room/christmas.js?v=20261219-6';

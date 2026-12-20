@@ -4,20 +4,22 @@ import {batch,batchGlows,group} from './art.js?v=20261219-6';
 // Mission props survive a graphics quality change. Keep their uniforms in
 // sync with the rebuilt scenery and the single exploration camera.
 const focus=new T.Vector4(),center=new T.Vector3(),feet={value:0};
-const prepared=new WeakSet();
+// A snowman grows by attaching new meshes to its root.
+const prepared=new WeakMap();
 // Radius of the feathered edge, lens fade distance and minimum opacity.
 const masks={
   foliage:new T.Vector3(2.6,3.8,0),
   local:new T.Vector3(2.25,2.4,0),
+  subject:new T.Vector3(2.1,2.4,.18),
   platform:new T.Vector3(1.7,1.3,.16)
 };
 
 function soften(root,mode,scenery=false){
-  prepared.add(root);
+  prepared.set(root,root.children.length);
   root.traverse(o=>{
     if(!o.isMesh)return;
     const glow=o.material.isShaderMaterial;
-    if(!glow&&o.material.transparent)return; // Ground shadows
+    if(!glow&&o.material.transparent&&!o.userData.coverGlass)return;
     if(!glow){
       if(scenery)o.castShadow=o.receiveShadow=true;
       const source=o.material;
@@ -31,6 +33,7 @@ function soften(root,mode,scenery=false){
       shader.uniforms.coverFocus={value:focus};
       shader.uniforms.coverMask={value:masks[mode]};
       shader.uniforms.coverFeet=feet;
+      shader.uniforms.coverPlatform={value:mode==='platform'};
       shader.vertexShader='varying float coverHeight;\n'+shader.vertexShader.replace(/}\s*$/, `
         coverHeight=(modelMatrix*vec4(position,1.0)).y;
       }`);
@@ -39,17 +42,21 @@ function soften(root,mode,scenery=false){
         uniform vec4 coverFocus;
         uniform vec3 coverMask;
         uniform float coverFeet;
+        uniform bool coverPlatform;
       `+shader.fragmentShader.replace(/}\s*$/, `
         if(coverFocus.w>0.0){
-          float radius=length(gl_FragCoord.xy-coverFocus.xy)/coverFocus.z;
           float depth=1.0/gl_FragCoord.w;
           float front=smoothstep(-0.2,0.5,coverFocus.w-depth);
-          float fade=front*(1.0-smoothstep(1.02,coverMask.x,radius));
-          // Near the lens a single branch or board can fill the screen.
-          float opacity=(1.0-fade)*smoothstep(0.65,coverMask.y,depth);
-          if(coverMask.z>0.0){
+          // Spread the transition across the foreground as it nears the lens.
+          float proximity=1.0-smoothstep(0.0,coverFocus.w,depth);
+          vec2 offset=(gl_FragCoord.xy-coverFocus.xy)/coverFocus.z;
+          offset.x/=1.0+0.38*proximity;
+          float edge=coverMask.x+2.2*proximity;
+          float fade=front*(1.0-smoothstep(0.88,edge,length(offset)));
+          float opacity=max(coverMask.z,(1.0-fade)*smoothstep(0.65,coverMask.y,depth));
+          if(coverPlatform){
             // Preserve a platform's outline and the surface beneath Bubu.
-            opacity=mix(1.0,max(coverMask.z,opacity),smoothstep(0.0,0.22,coverHeight-coverFeet));
+            opacity=mix(1.0,opacity,smoothstep(0.0,0.22,coverHeight-coverFeet));
           }
           gl_FragColor.a*=opacity;
           if(gl_FragColor.a<0.005)discard;
@@ -73,7 +80,7 @@ function updateFocus(camera,player,canvas){
 }
 
 // Batch by fade behaviour, keeping these objects out of the all-or-nothing
-// visibility test used for walls and large pieces of furniture.
+// visibility test used for walls.
 function batchCover(root){
   const groups=new Map();
   for(const item of [...root.children]){
@@ -164,7 +171,7 @@ export function visibility(root){
     for(const item of dynamic){
       if(!camera||!item.visible||item.userData.cover==='keep')continue;
       if(item.userData.cover){
-        if(!prepared.has(item))soften(item,item.userData.cover);
+        if(prepared.get(item)!==item.children.length)soften(item,item.userData.cover);
         continue;
       }
       let hide=false;
