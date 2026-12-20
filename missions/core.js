@@ -65,6 +65,32 @@ export function adventure(api,create){
     }
     return false;
   }
+  // A checkpoint, a new prop or a moving obstacle can put Bubu inside
+  // a solid without a movement step. Search outwards on the same floor.
+  function clearOverlap(){
+    if(clip||choice||script.driving?.()||!blocked(pos.x,pos.z,null))return;
+    const floor=api.surface(pos.x,pos.z,.56);
+    const walls=new Set();
+    for(let r=.125;r<=8;r+=.125){
+      for(let i=0;i<32;i++){
+        if(walls.has(i))continue;
+        const a=i*Math.PI/16,dx=Math.sin(a),dz=Math.cos(a);
+        const x=pos.x+r*dx,z=pos.z+r*dz;
+        if(Math.abs(x)>room.width/2-1||Math.abs(z)>room.depth/2-1||
+           Math.abs(api.surface(x,z,.56)-floor)>.05){
+          walls.add(i);
+          continue;
+        }
+        if(blocked(x,z,null))continue;
+        // Leave room for a step, even between several touching objects.
+        const u=x+.35*dx,v=z+.35*dz;
+        if(Math.abs(u)>room.width/2-1||Math.abs(v)>room.depth/2-1||
+           api.surface(u,v,.56)>floor+.05||blocked(u,v,null))continue;
+        pos.x=x;pos.z=z;
+        return;
+      }
+    }
+  }
   let preview;
   const ctx={...api,p,animate,burst,
     get data(){return preview??save.data},
@@ -243,6 +269,7 @@ export function adventure(api,create){
       if(f>=1){clip=null;old.end?.()}
     }
     script.update?.(dt,axis);
+    clearOverlap();
     const t=current();
     if(dt>0 && t?.auto && !clip && !choice && close(t) && api.grounded)run(t);
     const target=current();
@@ -300,7 +327,7 @@ export function adventure(api,create){
     if(!t)return 'Ai terminat planșa!';
     return '';
   }
-  return {update,ui,interact,blocked,closeChoices,
+  return {update,ui,interact,blocked,clearOverlap,closeChoices,
     land(){
       const t=available();
       if(!clip&&!choice&&t?.onLand&&Math.abs(pos.y-t.at[2])<.05&&t.onLand())complete();

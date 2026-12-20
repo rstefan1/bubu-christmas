@@ -87,6 +87,12 @@ def verify(page):
     page.wait_for_function('document.querySelector("#guide span").textContent === "Du cadoul la brad"')
     progress = page.evaluate("JSON.parse(localStorage.getItem('bubu-christmas:v2:room'))")
     assert progress['step'] == 1 and progress['finished'] and progress['finalCleared']
+    # Reload an older checkpoint inside the newly spawned locomotive.
+    page.evaluate("""localStorage.setItem('bubu-christmas:v2:room',
+        JSON.stringify({step:10, position:[5.6,.022,-3.65], data:{}}))""")
+    page.reload()
+    page.wait_for_function('document.querySelector("#count")?.textContent === "Micul mecanic"')
+    assert page.evaluate('clearPosition()')
     # A previous release awarded the star immediately after the toy train.
     page.evaluate("""localStorage.setItem('bubu-christmas:v2:room',
         JSON.stringify({step:15, finished:true, data:{}}))""")

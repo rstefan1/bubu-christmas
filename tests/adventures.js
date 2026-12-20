@@ -1,6 +1,7 @@
 // Appended by the local browser test only. Drive the same physics, checkpoint
 // and interaction handlers at a fixed timestep, without a real-time delay.
 // Select a free position within interaction range, never inside a prop.
+window.clearPosition=()=>!quest.blocked(pos.x,pos.z,null)&&surface(pos.x,pos.z,.56)<=pos.y+.05;
 window.approach=()=>{
   const t=quest.task;
   if(quest.locked)return;
@@ -133,6 +134,12 @@ window.testLevel=async function(){
     if(selected.id==='room'&&before>=6&&before<=8||
        selected.id==='forest'&&before>=3&&before<=5){
       jumpTo(...t.at);
+    }else if(selected.id==='room'&&(before===5||before===9)){
+      // Stand where the last gift or the locomotive is about to appear.
+      const [x,z]=room.tree;
+      place(x+(before===5?1.44:0),z+(before===5?3.15:4.05));
+      tick();
+      check(!quest.blocked(pos.x,pos.z,null),'invalid starting position by tree');
     }else if(t.onLand){
       approach();interact();tick();
       check(save.step===before,'key activated without jumping');
@@ -192,6 +199,16 @@ window.testLevel=async function(){
       }
     }
     finishAnimation();tick();
+    if(!quest.locked)check(clearPosition(),'trapped by a mission object');
+    if(selected.id==='room'&&before===9){
+      const [x,z]=room.tree;
+      check(quest.blocked(x,z+4.25,null),'train collision missing');
+      const start=pos.clone();
+      yaw=0;stickY=1;
+      for(let i=0;i<20;i++)move(1/90);
+      stickY=0;
+      check(pos.z>start.z+1,'cannot walk away from train');
+    }
     check(save.step===before+1,t.text+' at '+pos.toArray());
     check(record(selected.id).step===save.step,'checkpoint');
     if(before===1&&selected.id==='room'){

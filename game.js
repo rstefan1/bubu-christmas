@@ -2,7 +2,7 @@ import {session} from './finales/session.js?v=20261219-6';
 import {soundscape} from './shared/soundscape.js?v=20261219-6';
 import {equip,magicWings} from './shared/accessories.js?v=20261219-6';
 import {read,write,record,prizes,canEnter,outfit,stars,wingsEnabled} from './shared/journal.js?v=20261219-6';
-import {adventure} from './missions/core.js?v=20261219-7';
+import {adventure} from './missions/core.js?v=20261220-2';
 import {profiles,steps,baseStep,FrameMonitor,startingProfile} from './shared/quality.js?v=20261219-6';
 import * as T from './vendor/three.module.min.js';
 import {createBubu} from './shared/bubu.js?v=20261219-6';
@@ -211,7 +211,10 @@ function startAdventure(){
   if(Array.isArray(save.position)){
     const [x,y,z]=save.position;
     if(Number.isFinite(x)&&Number.isFinite(z)&&Math.abs(x)<room.width/2 && Math.abs(z)<room.depth/2 &&
-       surface(x,z,.56)<=Math.max(3.8,y+.1))place(x,z);
+       surface(x,z,.56)<=Math.max(3.8,y+.1)){
+      place(x,z);
+      quest.clearOverlap();
+    }
   }
   clearInput();
 }
