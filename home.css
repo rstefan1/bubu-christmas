@@ -125,3 +125,5 @@ dialog .start{font-size:18px;background:#ffcf74;color:#142f50;padding:12px 35px}
 @media(prefers-reduced-motion:no-preference){
  .all-stars header::before,.all-stars header::after{animation:drift 2s ease-in-out infinite alternate}
 }
+#diploma{background:#b52136;color:#fff;border-color:#ffda8b}
+#diploma:hover,#diploma:focus-visible{background:#ce283e;outline:2px solid #ffda8b;outline-offset:2px}

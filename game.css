@@ -101,7 +101,7 @@ dialog a{display:block;color:var(--gold);padding:12px 0 0;text-underline-offset:
 #choices .confirm:disabled{opacity:.52}
 #choices .cancel{background:#263348;color:#fff4d8}
 .choosing footer,.choosing #touch,.choosing #guide{display:none!important}
-#replay,#home,#diploma{display:inline-block;margin:0 6px 9px}
+#replay,#home{display:inline-block;margin:0 6px 9px}
 @media(max-width:700px),(max-height:510px){
  #score svg{display:none}
  #guide{top:80px;font-size:13px}
@@ -207,3 +207,5 @@ header>*:not(#score){flex-shrink:0}
 @media(orientation:landscape) and (min-width:675px) and (max-width:1100px){
  #finaleInfo,#guide{left:47%;max-width:32%}
 }
+#diploma{display:grid;place-items:center;width:100%;min-height:var(--size);padding:8px 16px;margin-bottom:10px;text-decoration:none;border:1.5px solid var(--gold);border-radius:99px;background:#b52136;color:#fff;box-shadow:inset 0 -3px #730e2644}
+#diploma:hover,#diploma:focus-visible{background:#ce283e;outline:2px solid var(--gold);outline-offset:2px}
