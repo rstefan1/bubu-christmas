@@ -65,6 +65,11 @@ export function create(c){
     floor:false,label:'Schimbă macazul',
     get tip(){
       if(backing)return 'Linie închisă. Revenim la macaz!';
+      if(!c.touch){
+        if(running)return 'Ține apăsat ↑ sau W ca să conduci trenul.';
+        if(side)return 'Ține apăsat ↑ sau W ca să pleci. E schimbă macazul.';
+        return 'Alege linia cu ← / → sau A / D, apoi ține apăsat ↑ sau W.';
+      }
       if(running)return 'Ține înainte ca să conduci trenul.';
       return side?'Înainte pentru plecare. E schimbă macazul.':'Alege linia liberă cu stânga sau dreapta.';
     },
