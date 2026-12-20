@@ -30,7 +30,8 @@ export function create(c){
   batch(wheel);
   c.keepVisible(wheel);
   c.block(wheel,.72,undefined,()=>c.step<8);
-  c.block(group(c.p,0,0,19),3,1.15);
+  const table=c.block(group(c.p,0,0,19),3,1.15);
+  table.userData.cover='platform';
   const anchor=[-23,-11];
   const balloon=prop(c.p,anchor);
   cylinder(balloon,wood,0,.32,0,.11,.14,.7);
@@ -39,6 +40,7 @@ export function create(c){
   cylinder(balloon,red,.42,2.28,0,.06,.17,.22);
   ball(balloon,red,.42,3.75,0,1.1,1.47,1.1);
   batch(balloon);
+  c.keepVisible(balloon);
   c.block(balloon,.16);
   const gate=task(anchor,'Găsește balonul de la turta dulce','Zboară cu balonul','★');
   const stalls=[[-21,-16],[0,-17],[21,-16],[18,16],[-19,16]];
@@ -56,8 +58,8 @@ export function create(c){
   }
   const delivery=tasks.length;
   tasks.push(task([0,17],'Du tava la masa de sărbătoare','Așază tava','🎁'));
-  box(c.p,wood,0,1.41,19,6,.26,2.31);
-  for(const x of [-2.46,2.46])box(c.p,green,x,.66,19,.32,1.35,2);
+  box(table,wood,0,1.41,0,6,.26,2.31);
+  for(const x of [-2.46,2.46])box(table,green,x,.66,0,.32,1.35,2);
   let riding=false,angle=0;
   const lights=fireworks(c.p);
   tasks.push(task([20,-14],'Caută rotița aurie','Ia rotița','⚙️'),
