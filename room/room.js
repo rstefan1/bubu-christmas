@@ -1,6 +1,6 @@
 import {fairyLights} from './decor.js?v=20261219-6';
 import {createFire} from './fire.js?v=20261219-6';
-import {visibility} from '../shared/visibility.js?v=20261220-3';
+import {visibility} from '../shared/visibility.js?v=20261220-4';
 import * as T from '../vendor/three.module.min.js';
 import {detail,batchGlows,ball,box,cylinder,group,glow,light,line,mat,mesh,paint,random,shadow,star,gold,batch,cloth} from '../shared/art.js?v=20261219-6';
 import {tree,garland} from './christmas.js?v=20261219-6';
@@ -113,6 +113,7 @@ function fireplace(parent,flames){
 
 function chair(parent){
   const p=group(parent,-11,0,-3);
+  p.userData.cover='local';
   p.rotation.y=.47;
   shadow(p,0,0,0,12,10,.94);
   for(const x of [-2.7,2.7])for(const z of [-2.3,2.3]){
@@ -138,6 +139,7 @@ function furniture(p,solid){
   chair(p);
   solid(-11,-3,7.36,6.6,8.45);
   const bed=group(p,12.5,0,10.95);
+  bed.userData.cover='local';
   shadow(bed,0,0,0,17,16,.96);
   box(bed,oak,0,2.65,0,10.6,.74,9.3,.24);
   for(const x of [-4.84,4.84])for(const z of [-4.1,4.1])box(bed,oak,x,1.25,z,.55,2.5,.55);
@@ -158,6 +160,7 @@ function furniture(p,solid){
   shadow(p,-12,0,6,7,6);
   solid(-12,6,4.4,3.5,1.34);
   const shelf=group(p,-12,0,14.4);
+  shelf.userData.cover='local';
   shelf.rotation.y=Math.PI;
   for(let i=0;i<4;i++){
     box(shelf,oak,0,i*3.13+.28,0,10,.48,3);
@@ -181,6 +184,7 @@ function furniture(p,solid){
   for(let i=0;i<7;i++){
     const x=[-6,-4.7,-5.4,6,5,-15,14][i],z=[9,9,9,5.6,6.8,2,-3][i],y=i===2?1.26:0;
     const block=group(p,x,y,z);
+    block.userData.cover='platform';
     block.rotation.y=i*.43;
     box(block,[red,green,0xe49830][i%3],0,.63,0,1.26,1.26,1.26,.11);
     star(block,ivory,0,.63,.64,.34);

@@ -15,6 +15,7 @@ export function create(c){
       task([x,z],'Du cadoul la brad','Lasă cadoul','🎁',{range:4.88}));
   }
   const toy=animal(p,[8.25,8],'bear');
+  toy.userData.cover='subject';
   c.block(toy,.76);
   toy.rotation.y=-1.52;
   const gate=task([6.7,8],'Mergi la ursulețul de sub pat','Ajută ursulețul','★');
