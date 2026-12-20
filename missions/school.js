@@ -51,6 +51,7 @@ export function create(c){
   tasks.push(task([-19,7],'Caută torța lângă teren','Ridică torța','🔥'));
   const flags=[[-21,0],[-15,-10],[-3,-11],[10,-3]].map(([x,z],i)=>{
     const g=group(c.p,x,0,z);
+    c.keepVisible(g);
     for(const s of [-1,1]){
       c.block(group(c.p,x+2.4*s,0,z),.07);
       cylinder(g,blue,2.4*s,2,0,.07,.07,4);
@@ -63,6 +64,7 @@ export function create(c){
   });
   for(const [i,at] of [[2,5],[9,9],[14,4],[19,0]].entries()){
     const g=prop(c.p,at);
+    c.keepVisible(g);
     for(const s of [-1,1]){
       c.block(group(c.p,at[0]+s*2,0,at[1]),.57);
       cylinder(g,0xff6821,s*2,.68,0,.09,.57,1.36);
@@ -94,6 +96,7 @@ export function create(c){
     g.fillText('Vacanță frumoasă!',384,89);
   }),16,7.5,-15,12,2);
   const bell=bellModel(c.p,[-11,-16],gold);
+  c.keepVisible(bell);
   c.block(bell,.79);
   const gate=task([-11,-16],'Mergi la clopoțelul școlii','Deschide patinoarul','★');
   let level;
