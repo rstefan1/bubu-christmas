@@ -42,14 +42,18 @@ export function create(c){
   }
   batch(rail);
   const battery=group(p,-14,.45,10);
+  battery.name='Train battery';
   c.keepVisible(top,...gifts,...cars);
+  c.keepVisible(battery);
   c.block(battery,.97,.4,()=>c.step!==11);
   cars.forEach(car=>c.block(car,1.04));
   cylinder(battery,blue,0,0,0,.39,.39,1.65).rotation.z=Math.PI/2;
   cylinder(battery,0xffa231,.7,0,0,.4,.4,.42).rotation.z=Math.PI/2;
   cylinder(battery,0xdddddd,.94,0,0,.19,.19,.12).rotation.z=Math.PI/2;
-  box(battery,0xffffff,.48,0,.39,.32,.067,.041);
-  box(battery,0xffffff,.48,0,.39,.066,.32,.041);
+  for(const s of [-1,1]){
+    box(battery,0xffffff,.48,0,s*.39,.32,.067,.041);
+    box(battery,0xffffff,.48,0,s*.39,.066,.32,.041);
+  }
   tasks.push(task([-14,10],'Trenulețul nu pornește. Caută bateria!','Ia bateria','🔋'),
     task([x,z+4.25],'Găsește locomotiva','Pune bateria','🚂'),
     task([x+4.25,z],'Cuplăm vagonul albastru','Leagă vagonul','🚃',{act(){c.bell(330,523)}}),
@@ -77,7 +81,10 @@ export function create(c){
       cars.forEach(g=>g.visible=done);
       rail.visible=done;
       battery.visible=done&&c.step<12;
-      if(c.step===11)followBack(battery,player,1.37);
+      if(c.step===11){
+        followBack(battery,player,2.22);
+        battery.rotation.y=c.yaw;
+      }
       shine.intensity=done?33:0;
       if(done){
         cars.forEach((g,i)=>{

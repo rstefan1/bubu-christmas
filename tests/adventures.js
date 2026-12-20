@@ -203,6 +203,17 @@ window.testLevel=async function(){
     finishAnimation();tick();
     if(t.options)check(quest.choosing===!!quest.task?.options,'choice sequence interrupted');
     if(!quest.locked)check(clearPosition(),'trapped by a mission object');
+    if(selected.id==='room'&&(before===9||before===10)){
+      const battery=scene.getObjectByName('Train battery');
+      check(battery.visible,'missing train battery');
+      if(before===10)check(battery.position.y>pos.y+2,'battery intersects Bubu');
+      const heading=yaw;
+      for(let i=0;i<8;i++){
+        yaw=i*Math.PI/4;tick();
+        battery.traverse(o=>check(o.layers.isEnabled(0),'camera hid battery'));
+      }
+      yaw=heading;
+    }
     if(selected.id==='room'&&before===9){
       const [x,z]=room.tree;
       check(quest.blocked(x,z+4.25,null),'train collision missing');
