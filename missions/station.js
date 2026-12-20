@@ -107,6 +107,6 @@ export function create(c){
     },
     finish(){leaving=true;c.bell(1047,1047,784,784)},
     finale(t){c.level.train.position.x=-73*t*t;if(t===1)leaving=false},
-    view:()=>leaving?[[-19,7,11],[-8,6,-18]]:c.step===8&&c.busy?[[-14,4,-2],[-14,4,-11]]:null
+    view:()=>leaving?[[-24,10,2.5],[-15,4.25,-18],true]:c.step===8&&c.busy?[[-14,4,-2],[-14,4,-11]]:null
   };
 }
