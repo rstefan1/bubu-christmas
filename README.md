@@ -20,7 +20,7 @@ the village unlocks a crown and [a printable diploma](./diploma.html).
 | Level | First three missions | Final mission |
 | --- | --- | --- |
 | [Camera de Crăciun](./play.html?level=room) | Return gifts, climb to the star and start the toy train | Push blocks off the rug to free a teddy bear |
-| [Laboratorul de informatică](./play.html?level=lab) | Catch the mouse, design a card and land on the keys 1, 2, 3 and 4 times | Enter the monitor and jump across a floating keyboard |
+| [Laboratorul de informatică](./play.html?level=lab) | Catch the mouse, design a card and land on the keys 1, 2, 3 and 4 times | Enter the monitor and jump across numbered chips on a motherboard |
 | [Bucătăria](./play.html?level=kitchen) | Jump onto the table to fill the bowl, decorate biscuits, bake and serve | Roll yarn through the kitchen for the kitten |
 | [Casa bunicilor](./play.html?level=house) | Repeat a melody, open the chest and light lanterns | Play eight phrases of “Astăzi s-a născut Hristos” and hear the concert |
 | [Curtea înzăpezită](./play.html?level=yard) | Roll a snowman, clear a path and steer a sled | Dodge incoming snowballs and hit the snowman six times |

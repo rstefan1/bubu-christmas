@@ -1,3 +1,4 @@
+import {motherboard,platform} from './hardware.js?v=20261220-6';
 import {box,group,light,star,glow} from '../shared/art.js?v=20261219-6';
 import {sign,clamp} from './world.js?v=20261219-6';
 
@@ -6,24 +7,10 @@ export function create(c){
   const {scene,fixed,pos}=c;
   scene.background.setHex(0x16143e);
   const neon=light(0x53e7f7),purple=light(0xae78ff),gold=light(0xffcc48);
-  for(let i=-12;i<=12;i++){
-    box(fixed,purple,i*2,-4,-20,.038,.06,110);
-    box(fixed,neon,0,-4,i*3-19,64,.04,.044);
-    for(const s of [-1,1]){
-      const h=3+Math.sin(i*12)*3;
-      box(fixed,0x423484,s*(9+Math.cos(i)),h/2-4,i*3-19,2,h,2);
-      box(fixed,purple,s*(9+Math.cos(i)),h-4,i*3-19,2,.15,2);
-    }
-  }
   const route=[0,0,-1.7,-3.3,-1.4,.6,2.7,1,-1.2,-3,-1,1.2,3,1,0];
-  const keys=route.map((x,i)=>{
-    const y=.48*Math.sin(i*1.4),z=-i*3.85;
-    box(fixed,0x1b366d,x,y-.56,z,3.12,.88,2.88,.18);
-    box(fixed,i%2?purple:neon,x,y-.17,z,3.16,.14,2.94);
-    box(fixed,0x224688,x,y-.08,z,3.05,.16,2.81,.08);
-    sign(fixed,i===0?'START':String(i),x,y+.016,z,2.55,1.45,'#1b3970',true);
-    return {x,y,z};
-  });
+  const keys=route.map((x,i)=>({x,y:.48*Math.sin(i*1.4),z:-i*3.85}));
+  const spin=motherboard(c,keys,neon,purple);
+  keys.forEach((key,i)=>platform(fixed,key,i,i%2?purple:neon));
   const end=keys[keys.length-1];
   star(fixed,gold,0,end.y+1.6,end.z,.89);
   glow(scene,0,end.y+1.6,end.z,4);
@@ -72,7 +59,8 @@ export function create(c){
       }
     },
     view(){
-      c.view(pos.x*.82,pos.y*.45+.29,pos.z-2.21,7.9,10.3,.77);
+      spin(c.time);
+      c.view(pos.x*.82,pos.y*.45+.29,pos.z-2.21,10.4,10.3,.77);
     }
   };
 }
