@@ -30,10 +30,16 @@ export function create(c){
   batch(wheel);
   c.block(wheel,.72,undefined,()=>c.step<8);
   c.block(group(c.p,0,0,19),3,1.15);
-  const balloon=prop(c.p,[-21,-19,11]);
-  ball(balloon,red,0,2,0,1.1,1.47,1.1);
-  line(balloon,cream,[[0,.61,0],[.4,-.54,0],[0,-1.7,0]],.04);
-  const gate=task([-21,-17],'Găsește balonul de la turta dulce','Zboară cu balonul','★');
+  const anchor=[-23,-11];
+  const balloon=prop(c.p,anchor);
+  cylinder(balloon,wood,0,.32,0,.11,.14,.7);
+  cylinder(balloon,gold,0,.6,0,.14,.14,.12);
+  line(balloon,cream,[[0,.54,0],[.09,1.35,.12],[.42,2.25,0]],.045);
+  cylinder(balloon,red,.42,2.28,0,.06,.17,.22);
+  ball(balloon,red,.42,3.75,0,1.1,1.47,1.1);
+  batch(balloon);
+  c.block(balloon,.16);
+  const gate=task(anchor,'Găsește balonul de la turta dulce','Zboară cu balonul','★');
   const stalls=[[-21,-16],[0,-17],[21,-16],[18,16],[-19,16]];
   const shoppingStart=tasks.length;
   const recipe=[3,0,4];
@@ -88,7 +94,6 @@ export function create(c){
       if(c.step===8)followBack(wheel,c.player,2.9);
       else if(c.step>8){wheel.position.set(-10.6,.68,-3.48);wheel.rotation.z=c.time}
       else wheel.rotation.y=c.time;
-      balloon.position.y=c.step===10?.9:11;
       lights(c.step===10&&c.busy?c.time:null);
     },
     view(){
