@@ -71,6 +71,7 @@ export function fir(p,x,z,h,solid){
     }
   }
   if(solid){
+    g.userData.cover='foliage';
     solid(x,z,r*1.52,r*1.52,h);
     shadow(g,0,0,0,r*3.5,r*3.5,.51);
   }
