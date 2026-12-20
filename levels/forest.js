@@ -1,6 +1,6 @@
 import {wildlife} from '../shared/animals.js?v=20261219-6';
 import {ball,box,cylinder,group,shadow,random} from '../shared/art.js?v=20261219-6';
-import {winter,fir,snow,bark} from './winter.js?v=20261220-3';
+import {winter,fir,snow,bark} from './winter.js?v=20261220-4';
 
 export const room={
   width:64,depth:62,start:[-6.6,6],tree:[0,-8],maps:[],outside:true,
@@ -19,6 +19,7 @@ export function buildRoom(scene){
     }
   }
   const stump=group(p,24,0,-8);
+  stump.userData.cover='platform';
   cylinder(stump,bark,0,.67,0,1.94,2.21,1.34);
   cylinder(stump,0xd29b62,0,1.37,0,1.96,1.96,.14);
   solid(24,-8,3.98,3.98,1.44);
@@ -30,7 +31,9 @@ export function buildRoom(scene){
   box(p,snow,-24,2.91,-20,8.56,.36,1.35,.17);
   solid(-24,-20,8.6,3.3,3.09);
   for(const [x,z,fox] of [[22,20,true],[-24,22,false]]){
-    wildlife(p,fox?'fox':'rabbit',x,z,1.25).rotation.y=fox?-2.3:2.55;
+    const animal=wildlife(p,fox?'fox':'rabbit',x,z,1.25);
+    animal.userData.cover='subject';
+    animal.rotation.y=fox?-2.3:2.55;
     solid(x,z,2.98,2.98,3.8);
   }
   for(let i=0;i<32;i++){

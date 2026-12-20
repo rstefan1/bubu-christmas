@@ -7,6 +7,7 @@ import {animal} from './toys.js?v=20261219-6';
 
 function firefly(parent,x,z,index){
   const g=group(parent,x,1.43,z);
+  g.userData.cover='keep';
   const dark=0x241925,amber=0xda6220;
   const lamp=light(0xe4ff6b);
   const membrane=new T.MeshPhongMaterial({
@@ -71,6 +72,7 @@ export function create(c){
   const bunny=animal(c.p,[-13,14],'rabbit');
   bunny.scale.setScalar(.72);
   const parents=[-1,1].map(s=>animal(c.p,[s*1.6,22],'rabbit'));
+  for(const rabbit of [bunny,...parents])rabbit.userData.cover='subject';
   c.block(bunny,.88,undefined,()=>c.step!==2);
   parents.forEach(g=>c.block(g,1.16));
   const paw=group(c.p);
@@ -113,6 +115,7 @@ export function create(c){
   tasks.push(task([0,-4],'Caută singurul brad împodobit','Cheamă prietenii','🎄',{range:3}));
   const owl=animal(c.p,[24,-8],'owl');
   owl.position.y=1.44;
+  owl.userData.cover='subject';
   const shine=glow(owl,0,1,1.14,4);
   const gate=task([24,-8],'Caută bufnița pe buturugă','Adună cadourile','★',{range:3.75});
   const sky=northernLights(c.p);
