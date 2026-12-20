@@ -1,7 +1,7 @@
 import * as T from '../vendor/three.module.min.js';
 import {ball,box,cylinder,group,glow,gold,light,line,mat,shadow,detail,batch} from '../shared/art.js?v=20261219-6';
-import {winter,snow,fir} from './winter.js?v=20261220-3';
-import {bench,clock,lampPost,sign,windows} from './town.js?v=20261220-3';
+import {winter,snow,fir} from './winter.js?v=20261220-4';
+import {bench,clock,lampPost,sign,windows} from './town.js?v=20261220-4';
 
 export const room={
   width:64,depth:50,start:[0,12],tilt:-.047,tree:[-6,-6.8],maps:['oak'],outside:true,
@@ -54,7 +54,9 @@ function locomotive(p){
   }
 }
 
-function suitcase(p,solid,x,z,color){
+function suitcase(parent,solid,x,z,color){
+  const p=group(parent);
+  p.userData.cover='platform';
   box(p,color,x,.71,z,4.69,1.42,3.15,.22);
   for(const s of [-1,1]){
     box(p,0x864524,x+1.57*s,.71,z,.28,1.46,3.18,.06);
@@ -69,6 +71,7 @@ export function buildRoom(scene,[map]){
   const {p,solid,finish}=winter(scene,room,false);
   const wood=mat(0xc3966f,map);
   const train=group(scene);
+  train.userData.cover='local';
   locomotive(train);
   batch(train);
   // Keep the entire search on the platform side of the tracks.

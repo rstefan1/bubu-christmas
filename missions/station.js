@@ -64,6 +64,7 @@ export function create(c){
       }
     }));
   const signal=prop(c.p,[-14,-11]);
+  signal.userData.cover='subject';
   cylinder(signal,ink,0,3,0,.14,.21,6);
   box(signal,ink,0,6,0,1.5,3.34,.83,.21);
   const lamps=[0xff3112,0x24ff89].map((color,i)=>{
@@ -77,10 +78,11 @@ export function create(c){
   tasks.push(task([-14,-10],'Mergi la macaz','Trage maneta','🚦',{
     act(){c.animate(1,t=>lever.rotation.z=1-2*t)}
   }),task([-19,-10],'Dă semnalul de plecare','Fluieră','🚂'));
-  railway(c.p,[-21,14]);
+  const toyTrain=railway(c.p,[-21,14]);
+  toyTrain.userData.cover='subject';
   c.block(group(c.p,-21,0,15.72),.56,2.52);
   c.block(signal,.54);
-  c.keepVisible(coupling,...bags);
+  c.keepVisible(coupling,...bags,...signs,...bays,...connectors);
   c.block(coupling,.65,undefined,()=>c.step===6);
   const gate=task([-21,14],'Caută trenulețul de lângă gară','Condu trenulețul','★');
   let leaving=false;
