@@ -18,9 +18,12 @@ export function create(c){
   const tasks=[],deer=[],carrots=[],parts=[],gifts=[],benches=[];
   const ride=sleigh(c.p,[0,20]);
   ride.name='Delivery sleigh';
+  ride.userData.cover='subject';
   const slots=[-1.11,0,1.11].map(x=>new T.Vector3(x,1.68,1.41));
   const ground=shadow(c.p,0,0,20,7.8,9,.75);
-  c.block(helper(c.p,[5,23],true),1.29).rotation.y=-.7;
+  const santa=c.block(helper(c.p,[5,23],true),1.29);
+  santa.userData.cover='subject';
+  santa.rotation.y=-.7;
   c.block(ride,2.1,3.2,()=>!airborne);
   for(const [i,at] of [[-18,19],[-26,24]].entries()){
     const food=[-10-i*7,27];
@@ -29,6 +32,7 @@ export function create(c){
     for(const s of [-1,0,1])ball(carrot,green,.14*s,1.59,0,.11,.44,.12).rotation.z=-s*.52;
     carrots.push(carrot);
     const g=reindeer(c.p,at);
+    g.userData.cover='subject';
     deer.push(g);
     c.block(g,.95,1.97,()=>c.step<2+2*i||c.step>=5&&!airborne);
     c.block(carrot,.4,undefined,()=>c.step<=2*i);
@@ -41,9 +45,11 @@ export function create(c){
   const sites=[[15,22],[22,22],[29,22]];
   for(const [i,[x,z]] of sites.entries()){
     const bench=prop(c.p,[x,z-2.6]);
+    bench.userData.cover='subject';
     box(bench,wood,0,.77,0,4,.28,2.1);
     for(const s of [-1,1])box(bench,red,s*1.52,.38,0,.31,.76,1.9);
-    c.block(helper(c.p,[x+1.33,z-4.1]),.72);
+    const elf=c.block(helper(c.p,[x+1.33,z-4.1]),.72);
+    elf.userData.cover='subject';
     c.block(bench,2,1.05);
     const toy=group(bench,0,.98,0);
     if(i===0){

@@ -1,6 +1,6 @@
 import {ball,box,cylinder,group,glow,light,star,gold} from '../shared/art.js?v=20261219-6';
-import {winter,fir,snow,bark} from './winter.js?v=20261220-3';
-import {sign,lampPost,windows} from './town.js?v=20261219-6';
+import {winter,fir,snow,bark} from './winter.js?v=20261220-4';
+import {sign,lampPost,windows} from './town.js?v=20261220-4';
 import {garland} from '../room/christmas.js?v=20261219-6';
 
 export const room={
@@ -55,10 +55,12 @@ export function buildRoom(scene){
     for(const z of [-23,-7,31])lampPost(p,solid,s*13,z);
     for(const z of [-34,-18,0])fir(p,23*s,z,18,solid);
   }
+  const fence=group(p);
+  fence.userData.cover='local';
   for(let i=0;i<9;i++){
-    box(p,bark,-27+i*1.52,1,30,.31,2,.28);
-    box(p,snow,-27+i*1.52,2,30,.42,.23,.42);
+    box(fence,bark,-27+i*1.52,1,30,.31,2,.28);
+    box(fence,snow,-27+i*1.52,2,30,.42,.23,.42);
   }
-  for(const y of [.65,1.41])box(p,bark,-21,y,30,12.6,.24,.31);
+  for(const y of [.65,1.41])box(fence,bark,-21,y,30,12.6,.24,.31);
   return finish();
 }
