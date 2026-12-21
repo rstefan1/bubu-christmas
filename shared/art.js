@@ -144,8 +144,18 @@ export function releaseModel(root) {
   root.clear();
 }
 
+// Merging scenery leaves empty transform groups in the render tree.
+function pruneEmptyGroups(root){
+  for(let i=root.children.length-1;i>=0;i--){
+    const child=root.children[i];
+    if(!child.isGroup)continue;
+    pruneEmptyGroups(child);
+    if(!child.children.length)root.remove(child);
+  }
+}
+
 // Combine fixed details into one indexed draw per material.
-export function batch(root,cover) {
+export function batch(root,cover,scenery=!!cover) {
   root.updateWorldMatrix(true,true);
   const inverse=root.matrixWorld.clone().invert();
   const buckets=new Map();
@@ -184,6 +194,7 @@ export function batch(root,cover) {
     geo.setIndex(new T.BufferAttribute(indices,1));
     mesh(root,material,geo).castShadow=objects.some(o=>o.castShadow);
   }
+  if(scenery)pruneEmptyGroups(root);
 }
 
 // Render the room's fixed glow sprites together as camera-facing quads.

@@ -91,7 +91,7 @@ function batchCover(root){
   }
   for(const [mode,objects] of groups){
     if(mode!=='platform')batchGlows(objects);
-    batch(objects);
+    batch(objects,null,true);
     soften(objects,mode,true);
   }
 }
