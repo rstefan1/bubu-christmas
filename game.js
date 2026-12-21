@@ -391,12 +391,17 @@ function axes(){
     z:T.MathUtils.clamp(stickY+down('ArrowDown','KeyS')-down('ArrowUp','KeyW'),-1,1)
   };
 }
-function move(dt){
-  yaw+=(down('KeyQ')-down('KeyR'))*dt*2.35;
-  const {x,z}=axes();
-  const speed=Math.min(1,Math.hypot(x,z));
+function movementInput(axis){
+  return {
+    speed:Math.min(1,Math.hypot(axis.x,axis.z)),
+    direction:Math.atan2(axis.x,axis.z),
+    turn:(down('KeyQ')-down('KeyR'))*2.35
+  };
+}
+function move(dt,{speed,direction,turn}=movementInput(axes()),draw=true){
+  yaw+=turn*dt;
   if(speed>.05){
-    const angle=Math.atan2(x,z)+yaw;
+    const angle=direction+yaw;
     const delta=angle-player.rotation.y;
     player.rotation.y+=Math.atan2(Math.sin(delta),Math.cos(delta))*(1-Math.exp(-dt*15));
     const oldX=pos.x,oldZ=pos.z;
@@ -415,13 +420,14 @@ function move(dt){
     glideLeft-=dt;
     vertical=Math.max(-.84,vertical);
   }
-  wings?.(time,gliding);
   pos.y+=vertical*dt;
   grounded=pos.y<=floor;
   if(grounded){
     pos.y=floor;vertical=glideLeft=0;
     if(jumped){jumped=false;quest.land()}
   }
+  if(!draw)return;
+  wings?.(time,gliding);
   contact.position.set(pos.x,floor+.008,pos.z);
   contact.rotation.z=player.rotation.y;
   contact.material.opacity=.93/(1+pos.y-floor);
@@ -509,11 +515,13 @@ renderer.setAnimationLoop(now=>{
     if(next!==step)setQuality(next);
   }
   time+=dt;
+  const axis=axes();
   if(!quest.locked){
-    for(let left=dt;left>0;left-=1/90)move(Math.min(left,1/90));
+    // Physics needs small steps, but only the final pose reaches the screen.
+    const input=movementInput(axis);
+    for(let left=dt;left>0;left-=1/90)move(Math.min(left,1/90),input,left<=1/90);
   }else bubu.animate(time,0,false);
   level.animate(time);
-  const axis=axes();
   quest.update(dt,axis);
   contact.visible=!quest.locked;
   follow(dt);
