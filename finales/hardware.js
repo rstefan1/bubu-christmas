@@ -1,6 +1,6 @@
 import * as T from '../vendor/three.module.min.js';
-import {batch,box,cylinder,group,mat,mesh,paint} from '../shared/art.js?v=20261219-6';
-import {sign} from './world.js?v=20261219-6';
+import {batch,box,cylinder,group,mat,mesh,paint} from '../shared/art.js?v=20261221-1';
+import {sign} from './world.js?v=20261221-1';
 
 const boardY=-2.45;
 const ink=0x142038,chip=0x283954,steel=0x9daec6,copper=0xf5af51,pcb=0x117464;

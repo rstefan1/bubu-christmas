@@ -1,12 +1,12 @@
-import {session} from './finales/session.js?v=20261220-12';
+import {session} from './finales/session.js?v=20261221-1';
 import {soundscape} from './shared/soundscape.js?v=20261220-5';
-import {equip,magicWings} from './shared/accessories.js?v=20261219-6';
+import {equip,magicWings} from './shared/accessories.js?v=20261221-1';
 import {read,write,record,prizes,canEnter,outfit,wingsEnabled} from './shared/journal.js?v=20261220-15';
-import {adventure} from './missions/core.js?v=20261220-15';
+import {adventure} from './missions/core.js?v=20261221-1';
 import {profiles,steps,baseStep,FrameMonitor,startingProfile} from './shared/quality.js?v=20261219-6';
 import * as T from './vendor/three.module.min.js';
-import {createBubu} from './shared/bubu.js?v=20261219-6';
-import {beginScene,loadMaps,releaseModel,shadow,group} from './shared/art.js?v=20261219-6';
+import {createBubu} from './shared/bubu.js?v=20261221-1';
+import {beginScene,loadMaps,releaseModel,shadow,group} from './shared/art.js?v=20261221-1';
 
 
 const release=new URL(import.meta.url).search;
@@ -165,9 +165,9 @@ function resize(){
   camera.updateProjectionMatrix();
   const {profile,scale}=steps[step];
   const {pixels,ratio}=profiles[profile];
-  renderer.setPixelRatio(scale*Math.min(devicePixelRatio,ratio,Math.sqrt(pixels/(innerWidth*innerHeight))));
+  const density=scale*Math.min(devicePixelRatio,ratio,Math.sqrt(pixels/(innerWidth*innerHeight)));
   monitor.reset();
-  renderer.setSize(innerWidth,innerHeight,false);
+  renderer.setDrawingBufferSize(innerWidth,innerHeight,density);
   if(round){round.resize();if(paused)renderer.render(round.scene,round.camera)}
   else if(paused && level){
     follow();

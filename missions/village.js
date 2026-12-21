@@ -1,12 +1,12 @@
-import {northernLights} from '../shared/aurora.js?v=20261219-6';
+import {northernLights} from '../shared/aurora.js?v=20261221-1';
 import {followFriend,separate} from '../shared/companions.js?v=20261219-6';
 import * as T from '../vendor/three.module.min.js';
-import {ball,box,cylinder,gold,group,glow,star,light,shadow} from '../shared/art.js?v=20261219-6';
-import {chimneys,chimneyHeight} from '../levels/village.js?v=20261219-6';
-import {present} from '../room/christmas.js?v=20261219-6';
-import {task,world} from './core.js?v=20261219-6';
-import {prop,red,green,blue,wood,cream,ink,arc,followBack,fireworks} from './toys.js?v=20261219-6';
-import {helper,reindeer,sleigh} from './north.js?v=20261219-6';
+import {ball,box,cylinder,gold,group,glow,star,light,shadow} from '../shared/art.js?v=20261221-1';
+import {chimneys,chimneyHeight} from '../levels/village.js?v=20261221-1';
+import {present} from '../room/christmas.js?v=20261221-1';
+import {task,world} from './core.js?v=20261221-1';
+import {prop,red,green,blue,wood,cream,ink,arc,followBack,fireworks} from './toys.js?v=20261221-1';
+import {helper,reindeer,sleigh} from './north.js?v=20261221-1';
 
 function piece(p,i,color){
   if(i===0)cylinder(p,color,0,0,0,.51,.51,.27).rotation.x=Math.PI/2;

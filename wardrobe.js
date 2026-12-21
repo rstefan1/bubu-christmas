@@ -1,9 +1,9 @@
 import * as T from './vendor/three.module.min.js';
-import {beginScene,cloth,shadow,releaseModel,group} from './shared/art.js?v=20261219-6';
+import {beginScene,cloth,shadow,releaseModel,group} from './shared/art.js?v=20261221-1';
 import {startingProfile} from './shared/quality.js?v=20261219-6';
-import {createBubu} from './shared/bubu.js?v=20261219-6';
+import {createBubu} from './shared/bubu.js?v=20261221-1';
 import {record,outfit,prizes,write,read,wingsEnabled,finals} from './shared/journal.js?v=20261220-15';
-import {equip,magicWings} from './shared/accessories.js?v=20261219-6';
+import {equip,magicWings} from './shared/accessories.js?v=20261221-1';
 const {levels}=await import('./levels/catalog.js'+new URL(import.meta.url).search);
 const $=s=>document.querySelector(s);
 const selected=Object.fromEntries(outfit().map(id=>[prizes[id][0],id]));
@@ -30,9 +30,9 @@ function render(){
   renderer.render(scene,camera);
 }
 function resize(){
-  renderer.setPixelRatio(Math.min(profile?1.6:1,devicePixelRatio));
-  renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);
-  camera.aspect=canvas.clientWidth/canvas.clientHeight;
+  const width=canvas.clientWidth,height=canvas.clientHeight;
+  renderer.setDrawingBufferSize(width,height,Math.min(profile?1.6:1,devicePixelRatio));
+  camera.aspect=width/height;
   camera.updateProjectionMatrix();render();
 }
 function update(){
