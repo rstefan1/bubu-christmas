@@ -127,3 +127,11 @@ automatic mode stays within Economic. UI and controls retain CSS resolution.
 Manual Economic targets at most 30 FPS. Other modes target at most 60 FPS.
 These are limits, not guaranteed frame rates. Hardware WebGL 2 acceleration
 is recommended. The game has no WebGL 1 or 2D fallback.
+
+### Testing the WebGL 2 help screen
+
+Open `index.html?test=webgl2`, `play.html?level=room&test=webgl2` or
+`wardrobe.html?test=webgl2`. The preview applies only to that URL.
+**Încearcă din nou** removes the test parameter and checks the same page
+again, preserving the selected level. To test a real context failure,
+launch Chromium with `--disable-webgl` and open the regular URLs.

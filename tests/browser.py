@@ -24,6 +24,43 @@ def serve(route):
         route.fulfill(path=path)
 
 
+def verify_graphics_help(page):
+    errors = []
+    page.on('pageerror', lambda error: errors.append(str(error)))
+    page.route(BASE + '**', serve)
+    page.set_viewport_size({'width': 360, 'height': 640})
+    page.add_init_script("""if (sessionStorage.block) {
+        const get = HTMLCanvasElement.prototype.getContext;
+        HTMLCanvasElement.prototype.getContext = function(type, ...args) {
+            if (type === 'webgl2') {
+                if (sessionStorage.block === 'throw') throw Error('Disabled');
+                return null;
+            }
+            return get.call(this, type, ...args);
+        };
+    }""")
+    page.goto(BASE + 'play.html?level=room&test=webgl2')
+    retry = page.get_by_role('button', name='Încearcă din nou')
+    retry.click()
+    page.wait_for_url(BASE + 'play.html?level=room')
+    page.wait_for_function('window.testLevel && document.querySelector("#count").textContent !== "Se încarcă…"')
+    for route, mode in [('index.html', 'null'), ('play.html?level=room', 'null'),
+                        ('wardrobe.html', 'throw')]:
+        page.evaluate('mode => sessionStorage.block = mode', mode)
+        page.goto(BASE + route)
+        retry.wait_for()
+        assert page.locator('details p').is_hidden()
+        page.locator('summary').click()
+        assert 'WebGL 2' in page.locator('details p').inner_text()
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        page.wait_for_function('document.querySelector("main img").naturalWidth > 0')
+    page.evaluate('delete sessionStorage.block')
+    retry.click()
+    page.locator('#items #room').wait_for()
+    assert not errors, errors
+    page.close()
+
+
 def verify(page):
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
@@ -57,6 +94,7 @@ def verify(page):
             print('Instrumental tracks OK')
         page.locator('#back').click()
         page.wait_for_url('**/index.html*')
+    page.locator('nav a').first.wait_for()
     assert 'Marele explorator' in page.locator('#collection').inner_text()
     page.locator('.tools a').first.click()
     page.wait_for_url('**/wardrobe.html*')
@@ -134,6 +172,7 @@ def verify(page):
     page.locator('#leaveFinale').tap()
     page.locator('#back').tap()
     page.wait_for_url('**/index.html*')
+    page.locator('nav a').first.wait_for()
     assert '9/9 steluțe' in page.locator('#collection').inner_text()
     assert '8/9 finale' in page.locator('#collection').inner_text()
     # In a replay, walking or pressing E must leave the key untouched.
@@ -159,5 +198,6 @@ def verify(page):
 if __name__ == '__main__':
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(args=['--enable-unsafe-swiftshader'])
+        verify_graphics_help(browser.new_page(has_touch=True))
         verify(browser.new_page(has_touch=True))
         browser.close()

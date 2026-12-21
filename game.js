@@ -1,9 +1,10 @@
+import {preference,profile as firstProfile,gl} from './shared/graphics.js?v=20261221-2';
 import {session} from './finales/session.js?v=20261221-1';
 import {soundscape} from './shared/soundscape.js?v=20261220-5';
 import {equip,magicWings} from './shared/accessories.js?v=20261221-1';
 import {read,write,record,prizes,canEnter,outfit,wingsEnabled} from './shared/journal.js?v=20261220-15';
 import {adventure} from './missions/core.js?v=20261221-1';
-import {profiles,steps,baseStep,FrameMonitor,startingProfile} from './shared/quality.js?v=20261219-6';
+import {profiles,steps,baseStep,FrameMonitor} from './shared/quality.js?v=20261219-6';
 import * as T from './vendor/three.module.min.js';
 import {createBubu} from './shared/bubu.js?v=20261221-1';
 import {beginScene,loadMaps,releaseModel,shadow,group} from './shared/art.js?v=20261221-1';
@@ -53,13 +54,6 @@ if(new URLSearchParams(location.search).has('replay')){
   save.data={};
   delete save.position;
   history.replaceState({replay:selected.id,save},'',playUrl(selected));
-}
-const preference=read('quality','auto');
-const firstProfile=['0','1','2'].includes(preference)?Number(preference):startingProfile(navigator);
-const gl=canvas.getContext('webgl2',{antialias:firstProfile!==0,alpha:false});
-if(!gl){
-  message.textContent='Jocul are nevoie de WebGL 2. Încearcă un browser actualizat, cu accelerarea grafică activată.';
-  throw Error('WebGL 2 unavailable');
 }
 const renderer=new T.WebGLRenderer({canvas,context:gl});
 
