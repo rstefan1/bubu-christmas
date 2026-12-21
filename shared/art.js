@@ -79,9 +79,10 @@ export function box(p,m,x,y,z,w,h,d,r=0) {
   const geo=new T.BoxGeometry(w,h,d,segments,segments,segments);
   const {position,normal}=geo.attributes;
   const bound=new T.Vector3(w/2-r,h/2-r,d/2-r);
+  const lower=bound.clone().negate(),point=new T.Vector3(),center=new T.Vector3();
   for(let i=0;i<position.count;i++){
-    const point=new T.Vector3().fromBufferAttribute(position,i);
-    const center=point.clone().clamp(bound.clone().negate(),bound);
+    point.fromBufferAttribute(position,i);
+    center.copy(point).clamp(lower,bound);
     const n=point.sub(center).normalize();
     normal.setXYZ(i,n.x,n.y,n.z);
     center.addScaledVector(n,r);
@@ -159,20 +160,28 @@ export function batch(root,cover) {
     const geo=new T.BufferGeometry();
     for(const [key,n] of [['position',3],['normal',3],['uv',2]])
       geo.setAttribute(key,new T.BufferAttribute(new Float32Array(size*n),n));
-    let offset=0;
-    const indices=[];
+    const length=objects.reduce((sum,{geometry:g})=>sum+(g.index?.count??g.attributes.position.count),0);
+    const indices=size>65535?new Uint32Array(length):new Uint16Array(length);
+    const transform=new T.Matrix4(),normal=new T.Matrix3();
+    let offset=0,cursor=0;
     for(const obj of objects){
-      const g=obj.geometry.clone().applyMatrix4(new T.Matrix4().multiplyMatrices(inverse,obj.matrixWorld));
-      for(const [key,attr] of Object.entries(geo.attributes))
-        attr.array.set(g.attributes[key].array,offset*attr.itemSize);
-      const count=g.attributes.position.count;
-      cover?.bind(obj,geo,indices.length,g.index?.count??count);
-      if(g.index) for(const i of g.index.array) indices.push(i+offset);
-      else for(let i=0;i<count;i++) indices.push(i+offset);
+      const g=obj.geometry,count=g.attributes.position.count;
+      transform.multiplyMatrices(inverse,obj.matrixWorld);
+      normal.getNormalMatrix(transform);
+      // Transform views into the final buffer, leaving shared primitives intact.
+      for(const [key,attr] of Object.entries(geo.attributes)){
+        const view=attr.array.subarray(offset*attr.itemSize,(offset+count)*attr.itemSize);
+        view.set(g.attributes[key].array);
+        if(key==='position')new T.BufferAttribute(view,3).applyMatrix4(transform);
+        if(key==='normal')new T.BufferAttribute(view,3).applyNormalMatrix(normal);
+      }
+      cover?.bind(obj,geo,cursor,g.index?.count??count);
+      if(g.index) for(const i of g.index.array) indices[cursor++]=i+offset;
+      else for(let i=0;i<count;i++) indices[cursor++]=i+offset;
       offset+=count;
       obj.removeFromParent();
     }
-    geo.setIndex(indices);
+    geo.setIndex(new T.BufferAttribute(indices,1));
     mesh(root,material,geo).castShadow=objects.some(o=>o.castShadow);
   }
 }
