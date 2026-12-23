@@ -68,7 +68,8 @@ a snowball, dodge sideways or take cover behind a wall. A hit scores
 
 ## Music and cameras
 
-Five instrumental arrangements play locally after the first input. The sound
+Five instrumental arrangements play locally as soon as the level is ready, or
+after the first input when the browser blocks sound until then. The sound
 button controls music and effects together. Opening the pause menu suspends
 the audio clock. In the house the backing music falls silent during the bell
 exercises so the player can hear each cue. The final song plays in full once

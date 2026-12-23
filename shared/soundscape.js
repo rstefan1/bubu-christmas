@@ -15,7 +15,8 @@ export function soundscape(id){
         for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
       }
     }
-    if(context.state==='suspended')context.resume();
+    // iOS reports "interrupted" after a call or an alarm.
+    if(context.state!=='running')context.resume();
   }
   function play(start,hz,length,volume,type='sine',end=hz){
     const t=context.currentTime+start;

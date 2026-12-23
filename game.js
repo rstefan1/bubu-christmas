@@ -1,6 +1,6 @@
 import {preference,profile as firstProfile,gl} from './shared/graphics.js?v=20261223-5';
 import {session} from './finales/session.js?v=20261223-5';
-import {soundscape} from './shared/soundscape.js?v=20261220-5';
+import {soundscape} from './shared/soundscape.js?v=20261223-6';
 import {equip,magicWings} from './shared/accessories.js?v=20261223-5';
 import {read,write,record,prizes,canEnter,outfit,wingsEnabled} from './shared/journal.js?v=20261220-15';
 import {adventure} from './missions/core.js?v=20261223-5';
@@ -169,6 +169,8 @@ async function prepare(){
   }
   monitor.reset();
   preparing=false;
+  // The music starts by itself if the browser allows it, else on the first input.
+  unlock();
 }
 $('#video').onclick=()=>{
   if(paused)return;
@@ -207,7 +209,7 @@ function resize(){
 onresize=resize;
 
 function unlock(){
-  if(sound&&!paused)audio.enable(true);
+  if(sound&&!paused&&!document.hidden)audio.enable(true);
 }
 function place(x,z){
   pos.set(x,surface(x,z,.56),z);
@@ -346,9 +348,11 @@ function clearInput(){
 }
 window.addEventListener('blur',clearInput);
 document.addEventListener('visibilitychange',()=>{
-  if(document.hidden&&!paused)togglePause();
+  if(!document.hidden)unlock();
+  else if(!paused)togglePause();
 });
-window.addEventListener('pointerdown',unlock);
+// iOS does not count every one of these as a gesture that may start sound.
+for(const type of ['pointerdown','touchend','click'])window.addEventListener(type,unlock,true);
 window.addEventListener('keydown',e=>{
   if(paused)return;
   if(quest?.choosing){
