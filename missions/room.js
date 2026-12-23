@@ -1,8 +1,8 @@
 import * as T from '../vendor/three.module.min.js';
-import {group,mesh,batch,cylinder,box,glow,light,mat,star,cloth} from '../shared/art.js?v=20261221-1';
-import {present} from '../room/christmas.js?v=20261221-1';
-import {task} from './core.js?v=20261221-1';
-import {animal,blue,green,railway,red,prop,followBack} from './toys.js?v=20261221-1';
+import {group,mesh,batch,cylinder,box,glow,light,mat,star,cloth} from '../shared/art.js?v=20261223-1';
+import {present} from '../room/christmas.js?v=20261223-1';
+import {task} from './core.js?v=20261223-1';
+import {animal,blue,green,railway,red,prop,followBack} from './toys.js?v=20261223-1';
 
 export function create(c){
   const {p,player,room}=c;

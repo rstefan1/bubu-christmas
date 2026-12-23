@@ -1,85 +1,116 @@
 import * as T from '../vendor/three.module.min.js';
-import {detail, ball, cloth, group, line, mat, paint, random, batch} from './art.js?v=20261221-1';
+import {detail, ball, group, line, mat, batch} from './art.js?v=20261223-1';
 
-const dark = mat(0x231b25,cloth);
-const peach = mat(0xffd5cd,cloth);
-const cream = mat(0xfff9df,cloth);
-const eye = mat(0x140d15,null,.17);
+const eye = mat(0x140d15,null,.45);
 
-const spheres = [[20,14],[28,18],[48,32]].map(([w,h])=>new T.SphereGeometry(1,w,h));
-function plush(parent,material,x,y,z,w,h,d) {
-  return ball(parent,material,x,y,z,w,h,d,spheres[detail]);
+// Place of each part in assets/plush*.webp, in pixels of the 1024 atlas.
+// Must match tools/plush.py.
+const parts = {
+  shell:[0,0,1024,448], cheeks:[0,448,1024,256],
+  head:[0,704,512,160], collar:[512,704,512,160],
+  nose:[0,864,512,160], leg:[512,864,512,160],
+  thread:[700,930,40,30]
+};
+const gutter = 6;
+function dye(geometry,name) {
+  const [x,y,w,h]=parts[name],geo=geometry.clone(),{uv}=geo.attributes;
+  for(let i=0;i<uv.count;i++){
+    uv.setXY(i,(x+gutter+uv.getX(i)*(w-2*gutter))/1024,
+      1-(y+gutter+(1-uv.getY(i))*(h-2*gutter))/1024);
+  }
+  return geo;
 }
 
-export function createBubu(scene){
+// Plush has no highlights. Its fibres catch the light along the outline.
+// With `layers`, copies of the skin rise along the normals and keep only the
+// strands which are that tall in the alpha channel of the atlas.
+function plush(map,layers) {
+  const material=new T.MeshLambertMaterial({map});
+  material.onBeforeCompile=shader=>{
+    shader.fragmentShader=shader.fragmentShader.replace('#include <aomap_fragment>',`
+      float rim=1.-saturate(dot(normal,normalize(vViewPosition)));
+      reflectedLight.indirectDiffuse*=1.+1.5*rim*rim*rim;`);
+    if(!layers)return;
+    shader.vertexShader='attribute float layer;varying float tall;\n'+
+      shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+      tall=layer;
+      transformed+=normal*layer*.022;`);
+    shader.fragmentShader='varying float tall;\n'+
+      shader.fragmentShader.replace('#include <map_fragment>',`
+      vec4 pile=texture2D(map,vMapUv);
+      if((pile.a-.25)/.75<tall)discard;
+      diffuseColor.rgb*=pile.rgb*(.85+.4*tall);`);
+  };
+  material.customProgramCacheKey=()=>'plush'+!!layers;
+  return material;
+}
+
+const spheres = [[20,14],[28,18],[48,32]].map(([w,h])=>new T.SphereGeometry(1,w,h));
+
+// The fluffy outline costs several layers, so only the close-up pages ask for it.
+export function createBubu(scene,map,fluffy=false){
   const root=group(scene), body=group(root);
-  const wings=paint(1024,512,c=>{
-    c.fillStyle='#f33128';
-    c.fillRect(0,0,1024,512);
-    c.fillStyle='#411622';
-    for(const u of [.25,.75]) {
-      c.fillRect(u*1024-3,0,6,512);
-      for(const s of [-1,1]){
-        for(const [offset,v,r] of [[.11,.23,28],[.046,.39,25],[.205,.39,27],[.155,.56,22]]){
-          c.beginPath();
-          c.ellipse((u+s*offset)*1024,v*512,r/Math.sin(v*Math.PI),r,0,0,Math.PI*2);
-          c.fill();
-        }
-      }
-      c.beginPath();
-      c.ellipse(u*1024,67,48,19,0,0,Math.PI*2);
-      c.fill();
-    }
-    const pixels=c.getImageData(0,0,c.canvas.width,c.canvas.height);
-    for(let i=0;i<pixels.data.length;i+=4){
-      const f=(random()-.56)*28;
-      for(let j=0;j<3;j++) pixels.data[i+j]+=f;
-    }
-    c.putImageData(pixels,0,0);
-  });
-  plush(body,mat(0xffffff,wings),0,.57,-.28,.61,.535,.854);
-  plush(body,cream,0,.62,.365,.492,.459,.19);
+  const skin=plush(map);
   const antennae=new T.Group();
   const head=group(body,0,0,.365);
   head.scale.z=.75;
-  plush(head,dark,0,.67,.315,.487,.475,.46);
   const face=group(head,0,.625,.537);
   face.rotation.x=-.28;
   // A single oval, pinched at the forehead and along the centre seam.
-  const cheeks=spheres[Math.max(1,detail)].clone();
-  const pos=cheeks.attributes.position;
   function surface(x,y,z){
     const seam=Math.exp(-Math.abs(x)*8);
     return [x*.442, y*.371-.127*seam*Math.max(0,y)**2,
       z*.344-.026*seam+.03];
   }
-  for(let i=0;i<pos.count;i++){
-    pos.setXYZ(i,...surface(pos.getX(i),pos.getY(i),pos.getZ(i)));
+  function cover(material,level){
+    const part=(parent,name,...place)=>ball(parent,material,...place,dye(spheres[level],name));
+    part(body,'shell',0,.57,-.28,.61,.535,.854);
+    part(body,'collar',0,.62,.365,.492,.459,.19);
+    part(head,'head',0,.67,.315,.487,.475,.46);
+    const cheeks=dye(spheres[Math.max(1,level)],'cheeks');
+    const pos=cheeks.attributes.position;
+    for(let i=0;i<pos.count;i++){
+      pos.setXYZ(i,...surface(pos.getX(i),pos.getY(i),pos.getZ(i)));
+    }
+    cheeks.computeVertexNormals();
+    ball(face,material,0,0,0,1,1,1,cheeks);
+    part(face,'nose',0,-.091,.378,.132,.131,.126);
   }
-  cheeks.computeVertexNormals();
-  ball(face,peach,0,0,0,1,1,1,cheeks);
+  cover(skin,detail);
+  const pile=fluffy&&detail===2?plush(map,true):null;
+  if(pile)cover(pile,1);
   function stitch(x){
     const y=-.923+.54*(x/.737)**2;
     const [u,v,w]=surface(x,y,Math.sqrt(Math.max(0,1-x*x-y*y)));
     return [u,v,w+.004];
   }
-  line(face,dark,Array.from({length:41},(_,i)=>stitch((i-20)*.03685)),.007,44);
+  const thread=m=>{m.geometry=dye(m.geometry,'thread')};
+  thread(line(face,skin,Array.from({length:41},(_,i)=>stitch((i-20)*.03685)),.007,44));
   for(const s of [-1,1]){
     ball(face,eye,.082*s,.086,.351,.056,.056,.047);
-    line(antennae,dark,[[s*.155,1,.385],[s*.191,1.15,.418],[s*.235,1.226,.437]],.035);
-    plush(antennae,dark,s*.235,1.226,.437,.109,.123,.145);
-    ball(face,dark,...stitch(s*.737),.03,.014,.017);
+    thread(line(antennae,skin,[[s*.155,1,.385],[s*.191,1.15,.418],[s*.235,1.226,.437]],.035));
+    ball(antennae,skin,s*.235,1.226,.437,.109,.123,.145,dye(spheres[detail],'leg'));
+    thread(ball(face,skin,...stitch(s*.737),.03,.014,.017));
   }
-  plush(face,peach,0,-.091,.378,.132,.131,.126);
+  const foot=dye(spheres[detail],'leg');
   const legs=[];
   for(const s of [-1,1]){
     for(let i=0;i<3;i++){
-      const leg=plush(root,dark,s*(i===1?.545:.45),.111,.362-i*.50,.169,.104,.206);
+      const leg=ball(root,skin,s*(i===1?.545:.45),.111,.362-i*.50,.169,.104,.206,foot);
       leg.rotation.y=s*(1-i)*.54;
       legs.push(leg);
     }
   }
   batch(body);
+  if(pile){
+    const fur=body.children.find(m=>m.material===pile),layers=4;
+    // Draw the tallest strands first, so they hide the work underneath.
+    fur.renderOrder=-1;
+    fur.geometry=new T.InstancedBufferGeometry().copy(fur.geometry);
+    fur.geometry.instanceCount=layers;
+    fur.geometry.setAttribute('layer',new T.InstancedBufferAttribute(
+      Float32Array.from({length:layers},(_,i)=>(layers-i)/(layers+1)),1));
+  }
   batch(antennae);
   head.add(antennae);
   function animate(time,speed,airborne){

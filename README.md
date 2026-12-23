@@ -91,6 +91,9 @@ Separate finales frame their own play area.
   same renderer as the main level. Separate finales live under `finales/`.
 - `shared/bubu.js` builds Bubu using smooth geometry based on the plush toy.
   Bubu is about 13.5 cm tall including the antennae.
+- `tools/plush.py` paints Bubu's fur strand by strand into `assets/plush*.webp`,
+  including the soft shade between parts. The game only shows this texture. The
+  wardrobe and the model viewer add four thin fur layers on the Ridicat profile.
 - `shared/art.js` provides geometry, textures and draw batching.
 - `vendor/` contains Three.js r170 and its MIT license.
 

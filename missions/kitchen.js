@@ -1,9 +1,9 @@
 import {followFriend} from '../shared/companions.js?v=20261219-6';
 import * as T from '../vendor/three.module.min.js';
-import {ball,cylinder,box,gold,group,shadow,paint,batch,mesh} from '../shared/art.js?v=20261221-1';
-import {print} from '../levels/scene.js?v=20261221-1';
-import {animal,prop,arc,blue,cream,cookie,followBack,red,green,wood,ink} from './toys.js?v=20261221-1';
-import {task,world} from './core.js?v=20261221-1';
+import {ball,cylinder,box,gold,group,shadow,paint,batch,mesh} from '../shared/art.js?v=20261223-1';
+import {print} from '../levels/scene.js?v=20261223-1';
+import {animal,prop,arc,blue,cream,cookie,followBack,red,green,wood,ink} from './toys.js?v=20261223-1';
+import {task,world} from './core.js?v=20261223-1';
 
 function ingredient(p,at,i,name){
   const g=prop(p,at);

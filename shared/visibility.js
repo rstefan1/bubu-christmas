@@ -1,5 +1,5 @@
 import * as T from '../vendor/three.module.min.js';
-import {batch,batchGlows,group} from './art.js?v=20261221-1';
+import {batch,batchGlows,group} from './art.js?v=20261223-1';
 
 // Mission props survive a graphics quality change. Keep their uniforms in
 // sync with the rebuilt scenery and the single exploration camera.

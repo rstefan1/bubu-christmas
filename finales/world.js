@@ -1,7 +1,7 @@
 import * as T from '../vendor/three.module.min.js';
-import {box,ball,paint,mesh,light,star} from '../shared/art.js?v=20261221-1';
-import {fir,snow} from '../levels/winter.js?v=20261221-1';
-import {cream,wood,green} from '../missions/toys.js?v=20261221-1';
+import {box,ball,paint,mesh,light,star} from '../shared/art.js?v=20261223-1';
+import {fir,snow} from '../levels/winter.js?v=20261223-1';
+import {cream,wood,green} from '../missions/toys.js?v=20261223-1';
 
 export const clamp=T.MathUtils.clamp;
 export const distance=(p,x,z)=>Math.hypot(p.x-x,p.z-z);

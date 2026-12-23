@@ -7,12 +7,12 @@
 <p>Trage pentru a o roti pe Bubu</p>
 <script type="module">
 import * as T from './vendor/three.module.min.js';
-import {createBubu} from './shared/bubu.js?v=20261221-1';
-import {shadow} from './shared/art.js?v=20261221-1';
+import {createBubu} from './shared/bubu.js?v=20261223-1';
+import {shadow,loadMaps} from './shared/art.js?v=20261223-1';
 const renderer=new T.WebGLRenderer({antialias:true,alpha:true});
 document.body.append(renderer.domElement);
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(36,1,.05,30);
-const bubu=createBubu(scene);
+const bubu=createBubu(scene,...await loadMaps(2,['plush']),true);
 shadow(bubu.root,0,0,0,2.4,3.8);
 scene.add(new T.HemisphereLight(0xfffaff,0xffd5bf,1.8));
 for(const [x,z] of [[-3,4],[2,-3]]){

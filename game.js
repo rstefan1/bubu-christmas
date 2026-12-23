@@ -1,13 +1,13 @@
-import {preference,profile as firstProfile,gl} from './shared/graphics.js?v=20261221-2';
-import {session} from './finales/session.js?v=20261221-1';
+import {preference,profile as firstProfile,gl} from './shared/graphics.js?v=20261223-1';
+import {session} from './finales/session.js?v=20261223-1';
 import {soundscape} from './shared/soundscape.js?v=20261220-5';
-import {equip,magicWings} from './shared/accessories.js?v=20261221-1';
+import {equip,magicWings} from './shared/accessories.js?v=20261223-1';
 import {read,write,record,prizes,canEnter,outfit,wingsEnabled} from './shared/journal.js?v=20261220-15';
-import {adventure} from './missions/core.js?v=20261221-1';
+import {adventure} from './missions/core.js?v=20261223-1';
 import {profiles,steps,baseStep,FrameMonitor} from './shared/quality.js?v=20261219-6';
 import * as T from './vendor/three.module.min.js';
-import {createBubu} from './shared/bubu.js?v=20261221-1';
-import {beginScene,loadMaps,releaseModel,shadow,group} from './shared/art.js?v=20261221-1';
+import {createBubu} from './shared/bubu.js?v=20261223-1';
+import {beginScene,loadMaps,releaseModel,shadow,group} from './shared/art.js?v=20261223-1';
 
 
 const release=new URL(import.meta.url).search;
@@ -95,9 +95,12 @@ async function setQuality(next){
   const index=steps[next].profile;
   if(!level || index!==steps[step].profile){
     loading=true;
-    let maps;
+    let maps,plush;
     try{
-      maps=await loadMaps(index,room.maps);
+      // The largest plush atlas only adds detail for close-ups.
+      [maps,[plush]]=await Promise.all([
+        loadMaps(index,room.maps),loadMaps(Math.min(index,1),['plush'])
+      ]);
     }catch{
       if(token!==request)return;
       loading=false;
@@ -121,7 +124,7 @@ async function setQuality(next){
     releaseModel(model);
 
     level=buildRoom(environment,maps);
-    bubu=createBubu(model);
+    bubu=createBubu(model,plush);
     equip(bubu.body,outfit(),bubu.antennae);
     wings=wingsEnabled()?magicWings(bubu.body):null;
     if(!quest)startAdventure();
