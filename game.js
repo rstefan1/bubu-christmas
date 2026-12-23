@@ -160,6 +160,8 @@ function frameCost(limit){
 async function prepare(){
   await setQuality(step);
   while(level&&quality.value==='auto'&&step>0){
+    // Browsers slow down hidden tabs, so the device is only timed in view.
+    if(document.hidden)await new Promise(done=>document.addEventListener('visibilitychange',done,{once:true}));
     const cost=frameCost(30),{profile}=steps[step],previous=step;
     if(cost<=30)break;
     await new Promise(done=>setTimeout(done));
