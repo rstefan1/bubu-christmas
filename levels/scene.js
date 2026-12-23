@@ -1,7 +1,7 @@
-import {visibility} from '../shared/visibility.js?v=20261223-1';
+import {visibility} from '../shared/visibility.js?v=20261223-3';
 import * as T from '../vendor/three.module.min.js';
-import {box,group,mat,mesh,paint,random,shadow,detail,batch,batchGlows} from '../shared/art.js?v=20261223-1';
-import {tree} from '../room/christmas.js?v=20261223-1';
+import {box,group,mat,mesh,paint,random,shadow,detail,batch,batchGlows} from '../shared/art.js?v=20261223-3';
+import {tree} from '../room/christmas.js?v=20261223-3';
 
 export function print(p,map,x,y,z,w,h){
   return mesh(p,new T.MeshBasicMaterial({map}),new T.PlaneGeometry(w,h),x,y,z);
@@ -91,9 +91,8 @@ export function stage(scene,room){
   function finish(animate=()=>{}){
     const [x,z]=room.tree;
     const height=room.treeHeight??1;
-    const fir=tree(p,x,z);
+    const fir=tree(p,x,z,true,height);
     fir.userData.cover='foliage';
-    fir.scale.y=height;
     solid(x,z,5.1,5.1,10*height);
     const cover=visibility(p);
     batchGlows(p,cover);

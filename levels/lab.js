@@ -1,7 +1,7 @@
 import * as T from '../vendor/three.module.min.js';
-import {ball,box,cylinder,group,light,line,mat,mesh,paint,shadow} from '../shared/art.js?v=20261223-1';
-import {garland} from '../room/christmas.js?v=20261223-1';
-import {stage,print,walls,windowPane,tiledFloor,platform} from './scene.js?v=20261223-1';
+import {ball,box,cylinder,group,light,line,mat,mesh,paint,shadow} from '../shared/art.js?v=20261223-3';
+import {garland} from '../room/christmas.js?v=20261223-3';
+import {stage,print,walls,windowPane,tiledFloor,platform} from './scene.js?v=20261223-3';
 
 export const room={
   width:58,depth:56,start:[0,16],tree:[7.4,-10],treeHeight:1.75,maps:['oak'],

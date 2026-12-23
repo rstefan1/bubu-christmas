@@ -1,5 +1,5 @@
 import * as T from '../vendor/three.module.min.js';
-import {mesh,glow} from '../shared/art.js?v=20261223-1';
+import {mesh,glow} from '../shared/art.js?v=20261223-3';
 
 // Rising layers of value noise bend the hotter cores inside the flame.
 export function createFire(parent){

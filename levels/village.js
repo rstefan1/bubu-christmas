@@ -1,7 +1,7 @@
-import {ball,box,cylinder,group,glow,light,star,gold} from '../shared/art.js?v=20261223-1';
-import {winter,fir,snow,bark} from './winter.js?v=20261223-1';
-import {sign,lampPost,windows} from './town.js?v=20261223-1';
-import {garland} from '../room/christmas.js?v=20261223-1';
+import {ball,box,cylinder,group,glow,light,star,gold} from '../shared/art.js?v=20261223-3';
+import {winter,fir,snow,bark} from './winter.js?v=20261223-3';
+import {sign,lampPost,windows} from './town.js?v=20261223-3';
+import {garland} from '../room/christmas.js?v=20261223-3';
 
 export const room={
   width:78,depth:88,start:[-3,33],tree:[11,18],outside:true,maps:[],

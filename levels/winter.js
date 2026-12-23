@@ -1,6 +1,6 @@
 import * as T from '../vendor/three.module.min.js';
-import {ball,box,cylinder,group,mat,mesh,paint,random,shadow,detail,fade} from '../shared/art.js?v=20261223-1';
-import {floor,stage} from './scene.js?v=20261223-1';
+import {ball,box,cylinder,group,mat,mesh,paint,random,shadow,detail,fade} from '../shared/art.js?v=20261223-3';
+import {floor,stage} from './scene.js?v=20261223-3';
 
 export const snow=0xeaf7ff, bark=0x5b3327;
 const pine=0x164044;
