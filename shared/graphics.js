@@ -1,7 +1,10 @@
 import {read} from './journal.js?v=20261220-15';
-import {startingProfile} from './quality.js?v=20261219-6';
+import {startingProfile} from './quality.js?v=20261223-3';
 
 export const preference=read('quality','auto');
-export const profile=['0','1','2'].includes(preference)?Number(preference):startingProfile(navigator);
+// Automatic mode opens each level with the profile learned in earlier ones.
+const learned=read('auto',{}).profile;
+const automatic=!navigator.connection?.saveData&&[0,1,2].includes(learned)?learned:startingProfile(navigator);
+export const profile=['0','1','2'].includes(preference)?Number(preference):automatic;
 const canvas=document.querySelector('#world, #model');
 export const gl=window.bubuContext(canvas,{antialias:profile>0,alpha:canvas.id==='model'});

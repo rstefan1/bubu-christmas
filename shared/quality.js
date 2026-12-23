@@ -5,14 +5,13 @@ export const profiles = [
   {name:'Ridicat', pixels:2100000, ratio:1.75}
 ];
 
-// Extra resolution steps preserve the same economical models and controls.
-export const steps = [
-  {profile:0, scale:.57}, {profile:0, scale:.76}, {profile:0, scale:1},
-  {profile:1, scale:1}, {profile:2, scale:1}
-];
+// Each profile has three resolutions, which can change during play. Changing the
+// profile rebuilds the whole level, so automatic mode leaves it for the next one.
+const scales=[.57,.76,1];
+export const steps = profiles.flatMap((_,profile)=>scales.map(scale=>({profile,scale})));
 
 export function baseStep(profile) {
-  return steps.findIndex(s=>s.profile===profile && s.scale===1);
+  return (profile+1)*scales.length-1;
 }
 
 export function startingProfile(device) {
@@ -20,11 +19,19 @@ export function startingProfile(device) {
   return 1;
 }
 
-// Use a wider margin and a longer sample for promotion. If a promotion
-// proves too expensive, delay the next attempt to avoid repeated rebuilds.
+// What automatic mode learned on this device. A profile that proved too slow
+// is not suggested again for a day.
+const day=864e5;
+export function suggestion(saved,profile,slow,now=Date.now()) {
+  if(slow)return {profile,slow:now};
+  return now-(saved.slow??-Infinity)<day ? saved : {...saved,profile};
+}
+
+// Use a wider margin and a longer sample for a higher resolution. If it proves
+// too expensive, delay the next attempt.
 export class FrameMonitor {
-  constructor(maxStep=steps.length-1){
-    this.maxStep=maxStep;
+  constructor(suggest=()=>{}){
+    this.suggest=suggest;
     this.retry=0;
     this.reset();
   }
@@ -34,6 +41,7 @@ export class FrameMonitor {
     this.seconds=this.frames=this.fast=this.slow=0;
   }
 
+  // Returns the next step. Its profile is always the current one.
   sample(dt,index){
     if(dt<=0)return index;
     if(this.warmup>0){
@@ -48,14 +56,19 @@ export class FrameMonitor {
     this.seconds=this.frames=0;
     this.fast=fps>49 ? this.fast+1 : 0;
     this.slow=fps<27 ? this.slow+1 : 0;
+    const {profile}=steps[index],lowest=baseStep(profile)-scales.length+1;
     if(this.slow>=2 || fps<16){
       this.retry=45;
       this.reset();
-      return Math.max(0,index-1);
+      const next=Math.max(lowest,index-1);
+      // The lowest resolution is a stopgap: the next level needs less detail.
+      this.suggest(Math.max(0,next===lowest||fps<16 ? profile-1 : profile),true);
+      return next;
     }
-    if(this.fast>=6 && !this.retry && index<this.maxStep){
+    if(this.fast>=6 && !this.retry){
       this.reset();
-      return index+1;
+      if(index<baseStep(profile))return index+1;
+      if(profile<profiles.length-1)this.suggest(profile+1,false);
     }
     return index;
   }

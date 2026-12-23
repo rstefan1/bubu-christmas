@@ -61,6 +61,32 @@ def verify_graphics_help(page):
     page.close()
 
 
+def verify_automatic_quality(page):
+    """Automatic mode never rebuilds a level during play."""
+    errors = []
+    page.on('pageerror', lambda error: errors.append(str(error)))
+    page.route(BASE + '**', serve)
+    page.set_viewport_size({'width': 360, 'height': 300})
+    page.add_init_script("""for (const key of ['hardwareConcurrency', 'deviceMemory'])
+        Object.defineProperty(navigator, key, {get: () => 8})""")
+
+    def load():
+        page.goto(BASE + 'play.html?level=yard')
+        page.wait_for_function('window.testAutomaticQuality && document.querySelector("#count").textContent !== "Se încarcă…"')
+
+    load()
+    result = page.evaluate('testAutomaticQuality()')
+    assert result == {'profile': 1, 'scales': [.57, 1], 'fast': 2, 'slow': 0,
+                      'recovered': 0, 'rebuilt': False}, result
+    for profile, name in [(0, 'Economic'), (2, 'Ridicat')]:
+        page.evaluate("p => localStorage.setItem('bubu-christmas:v2:auto', JSON.stringify({profile: p}))", profile)
+        load()
+        assert name in page.locator('#profile').text_content()
+    assert not errors, errors
+    print('Automatic quality OK')
+    page.close()
+
+
 def verify(page):
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
@@ -199,5 +225,6 @@ if __name__ == '__main__':
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(args=['--enable-unsafe-swiftshader'])
         verify_graphics_help(browser.new_page(has_touch=True))
+        verify_automatic_quality(browser.new_page(has_touch=True))
         verify(browser.new_page(has_touch=True))
         browser.close()

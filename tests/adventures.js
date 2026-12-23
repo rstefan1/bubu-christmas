@@ -386,3 +386,26 @@ window.testMusic=async function(){
     }
   }
 };
+
+// Feed the frame monitor through the real game loop's entry points.
+window.testAutomaticQuality=async()=>{
+  const run=async(fps,seconds)=>{
+    for(let i=0;i<fps*seconds;i++){
+      const next=monitor.sample(1/fps,step);
+      if(next!==step)await setQuality(next);
+    }
+  };
+  const world=level,profile=steps[step].profile,out={profile,scales:[]};
+  const saved=()=>JSON.parse(localStorage.getItem('bubu-christmas:v2:auto'))?.profile;
+  paused=true;
+  await run(60,10);
+  out.fast=saved();
+  await run(24,12);
+  out.scales.push(steps[step].scale);
+  out.slow=saved();
+  await run(60,120);
+  out.scales.push(steps[step].scale);
+  out.recovered=saved();
+  out.rebuilt=level!==world||steps[step].profile!==profile;
+  return out;
+};

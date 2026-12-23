@@ -4,7 +4,7 @@ import {soundscape} from './shared/soundscape.js?v=20261220-5';
 import {equip,magicWings} from './shared/accessories.js?v=20261223-3';
 import {read,write,record,prizes,canEnter,outfit,wingsEnabled} from './shared/journal.js?v=20261220-15';
 import {adventure} from './missions/core.js?v=20261223-3';
-import {profiles,steps,baseStep,FrameMonitor} from './shared/quality.js?v=20261219-6';
+import {profiles,steps,baseStep,suggestion,FrameMonitor} from './shared/quality.js?v=20261223-3';
 import * as T from './vendor/three.module.min.js';
 import {createBubu} from './shared/bubu.js?v=20261223-3';
 import {beginScene,loadMaps,releaseModel,shadow,group} from './shared/art.js?v=20261223-3';
@@ -83,7 +83,10 @@ const videoMenu=$('#videoMenu');
 const quality=$('#graphics').elements.quality;
 let pendingQuality=false;
 quality.value=preference;
-const monitor=new FrameMonitor(navigator.connection?.saveData ? baseStep(0) : undefined);
+const saveData=navigator.connection?.saveData;
+const monitor=new FrameMonitor((profile,slow)=>{
+  if(!saveData)write('auto',suggestion(read('auto',{}),profile,slow));
+});
 let step=baseStep(firstProfile);
 let loading=false,request=0;
 function showProfile(){
@@ -506,7 +509,7 @@ renderer.setAnimationLoop(now=>{
   }
   if(pendingQuality&&!quest.locked){
     pendingQuality=false;
-    setQuality(quality.value==='auto'?Math.min(step,monitor.maxStep):baseStep(Number(quality.value)));
+    setQuality(quality.value!=='auto'?baseStep(Number(quality.value)):saveData?baseStep(0):step);
   }else if(!loading && !quest.locked && quality.value==='auto'){
     const next=monitor.sample(elapsed,step);
     if(next!==step)setQuality(next);
