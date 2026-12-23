@@ -1,6 +1,6 @@
 import * as T from '../vendor/three.module.min.js';
-import {ball,box,cylinder,group,mat,mesh,paint,random,shadow,detail,fade} from '../shared/art.js?v=20261223-4';
-import {floor,stage} from './scene.js?v=20261223-4';
+import {ball,box,cylinder,group,mat,mesh,paint,random,shadow,detail,fade} from '../shared/art.js?v=20261223-5';
+import {floor,stage} from './scene.js?v=20261223-5';
 
 export const snow=0xeaf7ff, bark=0x5b3327;
 const pine=0x164044;
@@ -50,6 +50,7 @@ function snowfall(scene,room){
   };
 }
 
+// Bubu can walk below the boughs. Only the trunk is solid.
 export function fir(p,x,z,h,solid){
   const g=group(p,x,0,z);
   const r=h*.215;
@@ -72,8 +73,9 @@ export function fir(p,x,z,h,solid){
   }
   if(solid){
     g.userData.cover='foliage';
-    solid(x,z,r*1.52,r*1.52,h);
-    shadow(g,0,0,0,r*3.5,r*3.5,.51);
+    solid(x,z,r*.316,r*.316,h);
+    // Drawn before the trunk, which would mask it while fading near the camera.
+    shadow(g,0,0,0,r*3.5,r*3.5,.51).renderOrder=-3;
   }
 }
 

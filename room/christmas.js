@@ -1,5 +1,5 @@
 import * as T from '../vendor/three.module.min.js';
-import {detail,ball,box,cylinder,group,glow,light,line,mat,mesh,paint,random,shadow,star,gold,batch,cloth} from '../shared/art.js?v=20261223-4';
+import {detail,ball,box,cylinder,group,glow,light,line,mat,mesh,paint,random,shadow,star,gold,batch,cloth} from '../shared/art.js?v=20261223-5';
 
 const bulb=light(0xfff6bd);
 // One spruce bough, from the trunk (left) to its tip. It is painted dark near
@@ -90,12 +90,14 @@ function foliage(list){
 }
 
 // Ornaments stay round when a tall room stretches the tree.
+// Bubu can walk below the boughs. Only the trunk is solid.
+export const trunk=.68;
 export function tree(parent,x,z,withStar=true,height=1){
   const small=detail?ornaments[detail]:spark;
   const tree=group(parent,x,0,z);
   tree.scale.y=height;
-  shadow(tree,0,0,0,10,10,.95);
-  cylinder(tree,0x522516,0,1.4,0,.24,.34,2.8);
+  shadow(tree,0,0,0,10,10,.95).renderOrder=-3; // Before the fading trunk.
+  cylinder(tree,0x522516,0,1.4,0,.24,trunk/2,2.8);
   cylinder(tree,shade,0,5.35,0,.04,2.15,7.7,[14,18,26][detail]);
   // Shorter boughs fill the gaps on the richer profiles.
   const outer=tiers.map(grow);

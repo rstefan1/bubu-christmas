@@ -6,7 +6,7 @@
 
   function winter(){
     var script=document.createElement('script');
-    script.src='./shared/winter.js?v=20261223-4';
+    script.src='./shared/winter.js?v=20261223-5';
     document.body.appendChild(script);
   }
 
@@ -14,7 +14,7 @@
     document.title='Bubu are nevoie de puțin ajutor!';
     var style=document.createElement('link');
     style.rel='stylesheet';
-    style.href='./shared/help.css?v=20261223-4';
+    style.href='./shared/help.css?v=20261223-5';
     document.head.appendChild(style);
     document.body.className='help';
     document.body.innerHTML=[

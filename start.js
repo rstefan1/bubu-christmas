@@ -11,7 +11,7 @@ async function start(){
       return;
     }
   }
-  const {gl}=await import('./shared/graphics.js?v=20261223-4');
+  const {gl}=await import('./shared/graphics.js?v=20261223-5');
   if(gl)await import((wardrobe?'./wardrobe.js':'./game.js')+release);
 }
 await start();

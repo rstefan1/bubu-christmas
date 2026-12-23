@@ -1,7 +1,7 @@
 import * as T from '../vendor/three.module.min.js';
-import {box,ball,line,gold,group,glow,light,star,cylinder} from '../shared/art.js?v=20261223-4';
-import {task} from './core.js?v=20261223-4';
-import {prop,blue,green,ink,cream,red,wood,bellModel,hoop,followBack} from './toys.js?v=20261223-4';
+import {box,ball,line,gold,group,glow,light,star,cylinder} from '../shared/art.js?v=20261223-5';
+import {task} from './core.js?v=20261223-5';
+import {prop,blue,green,ink,cream,red,wood,bellModel,hoop,followBack} from './toys.js?v=20261223-5';
 
 export function create(c){
   const at=[-24,0],notes=[523,659,784],order=[0,2,1];

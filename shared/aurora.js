@@ -1,5 +1,5 @@
 import * as T from '../vendor/three.module.min.js';
-import {detail,mesh} from './art.js?v=20261223-4';
+import {detail,mesh} from './art.js?v=20261223-5';
 
 // Precompute light density once around the full horizon. Periodic harmonics
 // close the seam and the glow fades before the pole and horizon.

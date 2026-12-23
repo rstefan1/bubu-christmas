@@ -1,5 +1,5 @@
 import {read} from './journal.js?v=20261220-15';
-import {startingProfile} from './quality.js?v=20261223-4';
+import {startingProfile} from './quality.js?v=20261223-5';
 
 export const preference=read('quality','auto');
 // Automatic mode opens each level with the profile learned in earlier ones.

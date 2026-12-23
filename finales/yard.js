@@ -1,6 +1,6 @@
-import {ball,box,cylinder,group,line,light,shadow,batch} from '../shared/art.js?v=20261223-4';
-import {arc,ink,red,wood} from '../missions/toys.js?v=20261223-4';
-import {winter,clamp} from './world.js?v=20261223-4';
+import {ball,box,cylinder,group,line,light,shadow,batch} from '../shared/art.js?v=20261223-5';
+import {arc,ink,red,wood} from '../missions/toys.js?v=20261223-5';
+import {winter,clamp} from './world.js?v=20261223-5';
 
 export const title='Bătaie cu bulgări';
 export function create(c){

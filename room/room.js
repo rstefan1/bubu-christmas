@@ -1,9 +1,9 @@
-import {fairyLights} from './decor.js?v=20261223-4';
-import {createFire} from './fire.js?v=20261223-4';
-import {visibility} from '../shared/visibility.js?v=20261223-4';
+import {fairyLights} from './decor.js?v=20261223-5';
+import {createFire} from './fire.js?v=20261223-5';
+import {visibility} from '../shared/visibility.js?v=20261223-5';
 import * as T from '../vendor/three.module.min.js';
-import {detail,batchGlows,ball,box,cylinder,group,glow,light,line,mat,mesh,paint,random,shadow,star,gold,batch,cloth} from '../shared/art.js?v=20261223-4';
-import {tree,garland} from './christmas.js?v=20261223-4';
+import {detail,batchGlows,ball,box,cylinder,group,glow,light,line,mat,mesh,paint,random,shadow,star,gold,batch,cloth} from '../shared/art.js?v=20261223-5';
+import {tree,trunk,garland} from './christmas.js?v=20261223-5';
 
 // World units are decimetres.
 export const room={
@@ -221,7 +221,7 @@ export function buildRoom(scene,[wood,rugMap]){
   solid(-3,-14,11.5,4.2,8);
   const fir=tree(p,...room.tree,false,.91);
   fir.userData.cover='foliage';
-  solid(...room.tree,5,5,10);
+  solid(...room.tree,trunk,trunk,10);
   furniture(p,solid);
   solid(-8,5,3.3,3.2,2.66);
   solid(-5.7,1.75,3.5,3.6,4);

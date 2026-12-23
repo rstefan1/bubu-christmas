@@ -1,5 +1,5 @@
 import * as T from '../vendor/three.module.min.js';
-import {group,ball,glow,light,star,detail,paint} from '../shared/art.js?v=20261223-4';
+import {group,ball,glow,light,star,detail,paint} from '../shared/art.js?v=20261223-5';
 import {checkpoint,prizes,finals} from '../shared/journal.js?v=20261220-15';
 
 const $=s=>document.querySelector(s);

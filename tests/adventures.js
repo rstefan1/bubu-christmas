@@ -85,6 +85,22 @@ window.testLevel=async function(){
     check(pos.z>.5&&pos.z<.64,'walked through a present');
     place(...room.start);
   }
+  // Walk under the boughs until the trunk stops Bubu, then pass beside it.
+  const firs={forest:[[15,5,21],[-8.9,-2.5,19]],yard:[[-21,0,16],[20,-10,20]],
+    school:[[-26,3,13],[25,4,13]],village:[[23,-18,18],[-33,1,17]]}[selected.id]||[];
+  for(const [x,z,trunk] of [[...room.tree,.34],...firs.map(([x,z,h])=>[x,z,h*.215*.158])]){
+    place(x,z+3);
+    stickY=-1;
+    for(let i=0;i<60;i++)move(1/90);
+    const gap=pos.z-z-trunk-.56;
+    check(gap>-.01&&gap<.1,'trunk collision at '+x+','+z+': '+pos.toArray());
+    // Santa's workshop stands to the right of the village tree.
+    place(x+(selected.id==='village'?-1.7:1.7),z+3);
+    for(let i=0;i<75;i++)move(1/90);
+    stickY=0;
+    check(pos.z<z-2,'cannot walk under the tree at '+x+','+z+': '+pos.toArray());
+  }
+  place(...room.start);
   let steps=0;
   while(quest.task&&steps++<45){
     const before=save.step,t=quest.task;

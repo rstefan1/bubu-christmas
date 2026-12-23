@@ -1,10 +1,10 @@
-import {marketTray} from './market-tray.js?v=20261223-4';
-import {pony} from '../shared/animals.js?v=20261223-4';
+import {marketTray} from './market-tray.js?v=20261223-5';
+import {pony} from '../shared/animals.js?v=20261223-5';
 import * as T from '../vendor/three.module.min.js';
-import {ball,batch,box,cylinder,group,glow,gold,light,line,mat,mesh,shadow,star} from '../shared/art.js?v=20261223-4';
-import {platform} from './scene.js?v=20261223-4';
-import {winter,snow,bark} from './winter.js?v=20261223-4';
-import {lampPost,sign} from './town.js?v=20261223-4';
+import {ball,batch,box,cylinder,group,glow,gold,light,line,mat,mesh,shadow,star} from '../shared/art.js?v=20261223-5';
+import {platform} from './scene.js?v=20261223-5';
+import {winter,snow,bark} from './winter.js?v=20261223-5';
+import {lampPost,sign} from './town.js?v=20261223-5';
 
 export const room={
   width:64,depth:56,start:[0,16],tree:[5.5,-8.5],maps:['oak'],outside:true,

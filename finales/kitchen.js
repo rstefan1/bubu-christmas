@@ -1,7 +1,7 @@
 import {separate} from '../shared/companions.js?v=20261219-6';
-import {group,ball,box,cylinder,shadow} from '../shared/art.js?v=20261223-4';
-import {animal,hoop,wood,red,green,blue} from '../missions/toys.js?v=20261223-4';
-import {interior,walk,distance,trail} from './world.js?v=20261223-4';
+import {group,ball,box,cylinder,shadow} from '../shared/art.js?v=20261223-5';
+import {animal,hoop,wood,red,green,blue} from '../missions/toys.js?v=20261223-5';
+import {interior,walk,distance,trail} from './world.js?v=20261223-5';
 
 export const title='Ghemul pisicii';
 export function create(c){

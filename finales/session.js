@@ -1,5 +1,5 @@
 import * as T from '../vendor/three.module.min.js';
-import {group,batch,releaseModel,shadow,fade,glow,light,star} from '../shared/art.js?v=20261223-4';
+import {group,batch,releaseModel,shadow,fade,glow,light,star} from '../shared/art.js?v=20261223-5';
 
 const $=s=>document.querySelector(s);
 const setText=(node,text)=>{if(node.textContent!==text)node.textContent=text};

@@ -1,8 +1,8 @@
 import * as T from '../vendor/three.module.min.js';
-import {ball,box,cylinder,group,batch,line,light,star,shadow} from '../shared/art.js?v=20261223-4';
-import {sled,snow} from '../levels/winter.js?v=20261223-4';
-import {task} from './core.js?v=20261223-4';
-import {red,blue,ink,wood,green,prop} from './toys.js?v=20261223-4';
+import {ball,box,cylinder,group,batch,line,light,star,shadow} from '../shared/art.js?v=20261223-5';
+import {sled,snow} from '../levels/winter.js?v=20261223-5';
+import {task} from './core.js?v=20261223-5';
+import {red,blue,ink,wood,green,prop} from './toys.js?v=20261223-5';
 
 export function create(c){
   const center=[-7,-3.5],man=prop(c.p,center),tasks=[];
