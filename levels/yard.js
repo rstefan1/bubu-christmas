@@ -1,6 +1,6 @@
-import {ball,box,cylinder,group,glow,light,line,mat,shadow} from '../shared/art.js?v=20261223-3';
-import {garland} from '../room/christmas.js?v=20261223-3';
-import {winter,fir,bark,snow} from './winter.js?v=20261223-3';
+import {ball,box,cylinder,group,glow,light,line,mat,shadow} from '../shared/art.js?v=20261223-4';
+import {garland} from '../room/christmas.js?v=20261223-4';
+import {winter,fir,bark,snow} from './winter.js?v=20261223-4';
 
 export const room={
   width:52,depth:48,start:[0,8],tree:[6.5,-8.6],maps:['oak'],outside:true,

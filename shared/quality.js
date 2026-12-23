@@ -6,7 +6,7 @@ export const profiles = [
 ];
 
 // Each profile has three resolutions, which can change during play. Changing the
-// profile rebuilds the whole level, so automatic mode leaves it for the next one.
+// profile rebuilds the whole level, so automatic mode picks it while loading.
 const scales=[.57,.76,1];
 export const steps = profiles.flatMap((_,profile)=>scales.map(scale=>({profile,scale})));
 
@@ -41,7 +41,8 @@ export class FrameMonitor {
     this.seconds=this.frames=this.fast=this.slow=0;
   }
 
-  // Returns the next step. Its profile is always the current one.
+  // Returns the next step. Its profile only changes, straight to Economic, when
+  // the game stays slow at the lowest resolution. That is worth one short pause.
   sample(dt,index){
     if(dt<=0)return index;
     if(this.warmup>0){
@@ -60,9 +61,13 @@ export class FrameMonitor {
     if(this.slow>=2 || fps<16){
       this.retry=45;
       this.reset();
-      const next=Math.max(lowest,index-1);
+      if(index===lowest&&profile>0){
+        this.suggest(0,true);
+        return baseStep(0);
+      }
+      const next=fps<16 ? lowest : Math.max(lowest,index-1);
       // The lowest resolution is a stopgap: the next level needs less detail.
-      this.suggest(Math.max(0,next===lowest||fps<16 ? profile-1 : profile),true);
+      this.suggest(Math.max(0,next===lowest ? profile-1 : profile),true);
       return next;
     }
     if(this.fast>=6 && !this.retry){

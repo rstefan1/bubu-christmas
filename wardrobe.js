@@ -1,9 +1,9 @@
 import * as T from './vendor/three.module.min.js';
-import {beginScene,loadMaps,cloth,shadow,releaseModel,group} from './shared/art.js?v=20261223-3';
-import {profile,gl} from './shared/graphics.js?v=20261223-3';
-import {createBubu} from './shared/bubu.js?v=20261223-3';
+import {beginScene,loadMaps,cloth,shadow,releaseModel,group} from './shared/art.js?v=20261223-4';
+import {profile,gl} from './shared/graphics.js?v=20261223-4';
+import {createBubu} from './shared/bubu.js?v=20261223-4';
 import {record,outfit,prizes,write,wingsEnabled,finals} from './shared/journal.js?v=20261220-15';
-import {equip,magicWings} from './shared/accessories.js?v=20261223-3';
+import {equip,magicWings} from './shared/accessories.js?v=20261223-4';
 const {levels}=await import('./levels/catalog.js'+new URL(import.meta.url).search);
 const $=s=>document.querySelector(s);
 const selected=Object.fromEntries(outfit().map(id=>[prizes[id][0],id]));

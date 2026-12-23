@@ -1,5 +1,5 @@
 import * as T from '../vendor/three.module.min.js';
-import {detail,ball,box,cylinder,group,glow,light,line,mat,mesh,paint,random,shadow,star,gold,batch,cloth} from '../shared/art.js?v=20261223-3';
+import {detail,ball,box,cylinder,group,glow,light,line,mat,mesh,paint,random,shadow,star,gold,batch,cloth} from '../shared/art.js?v=20261223-4';
 
 const bulb=light(0xfff6bd);
 // One spruce bough, from the trunk (left) to its tip. It is painted dark near

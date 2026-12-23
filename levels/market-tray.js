@@ -1,5 +1,5 @@
 import * as T from '../vendor/three.module.min.js';
-import {ball,batch,box,cylinder,detail,gold,group,line,mat,mesh,shadow,star} from '../shared/art.js?v=20261223-3';
+import {ball,batch,box,cylinder,detail,gold,group,line,mat,mesh,shadow,star} from '../shared/art.js?v=20261223-4';
 
 const icing=0xfff8de,berry=0xcd1530,pine=0x11684f;
 

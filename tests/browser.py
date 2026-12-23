@@ -62,7 +62,7 @@ def verify_graphics_help(page):
 
 
 def verify_automatic_quality(page):
-    """Automatic mode never rebuilds a level during play."""
+    """Automatic mode picks the profile while loading and keeps it during play."""
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
     page.route(BASE + '**', serve)
@@ -70,18 +70,29 @@ def verify_automatic_quality(page):
     page.add_init_script("""for (const key of ['hardwareConcurrency', 'deviceMemory'])
         Object.defineProperty(navigator, key, {get: () => 8})""")
 
-    def load():
+    def load(costs, learned=None):
+        """Open a level on a device with these frame times per profile."""
+        page.goto(BASE + 'index.html')
+        page.evaluate("""([costs, profile]) => {
+            sessionStorage.costs = JSON.stringify(costs);
+            const key = 'bubu-christmas:v2:auto';
+            if (profile === null) localStorage.removeItem(key);
+            else localStorage.setItem(key, JSON.stringify({profile}));
+        }""", [costs, learned])
         page.goto(BASE + 'play.html?level=yard')
-        page.wait_for_function('window.testAutomaticQuality && document.querySelector("#count").textContent !== "Se încarcă…"')
+        page.wait_for_function('window.currentStep && !currentStep().preparing')
+        saved = page.evaluate("JSON.parse(localStorage.getItem('bubu-christmas:v2:auto'))?.profile")
+        state = page.evaluate('currentStep()')
+        return state['profile'], state['scale'], saved
 
-    load()
+    assert load([5, 45, 90], 2) == (0, 1, 0)
+    assert load([5, 12, 45], 2) == (1, 1, 1)
+    assert load([50, 90, 90]) == (0, .57, 0)
+    assert load([5, 10, 20], 0) == (0, 1, 0)
+    assert load([5, 10, 20]) == (1, 1, None)
     result = page.evaluate('testAutomaticQuality()')
-    assert result == {'profile': 1, 'scales': [.57, 1], 'fast': 2, 'slow': 0,
-                      'recovered': 0, 'rebuilt': False}, result
-    for profile, name in [(0, 'Economic'), (2, 'Ridicat')]:
-        page.evaluate("p => localStorage.setItem('bubu-christmas:v2:auto', JSON.stringify({profile: p}))", profile)
-        load()
-        assert name in page.locator('#profile').text_content()
+    assert result == [[1, 1, False, 2], [1, .57, False, 0], [1, 1, False, 0],
+                      [1, .57, False, 0], [0, 1, True, 0]], result
     assert not errors, errors
     print('Automatic quality OK')
     page.close()

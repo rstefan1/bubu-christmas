@@ -121,14 +121,19 @@ quality replaces visual models without resetting progress.
 
 Automatic mode starts at Normal, or Economic when the browser reports at
 most 2 GB of memory, at most four logical processors, or data saving.
-During play it only changes the resolution, in three steps, because changing
-the profile rebuilds the level and freezes the screen. The resolution drops
-after two slow samples (under 27 FPS) or one very slow sample (under 16 FPS).
-It rises after six fast samples (over 49 FPS), but not within 45 seconds of a drop.
+While the loading message is visible, it times a few frames and switches to a
+lighter profile, or to a lower resolution on Economic, if they take over 30 ms.
+
+During play it changes the resolution, in three steps, because changing the
+profile rebuilds the level and freezes the screen. The resolution drops one step
+after two slow samples (under 27 FPS) and to the minimum after one very slow
+sample (under 16 FPS). It rises after six fast samples (over 49 FPS), but not
+within 45 seconds of a drop. Only a game that stays slow at the lowest
+resolution moves to Economic on the spot, once, with a message.
 
 The profile that suits the device is saved and used from the next level on:
-a higher one after six fast samples at full resolution, a lower one after a
-very slow sample or at the lowest resolution. After a slowdown, automatic mode
+a higher one after six fast samples at full resolution, a lower one if loading
+or the lowest resolution showed that it is too heavy. After a slowdown, automatic mode
 does not try a higher profile for a day. With data saving enabled it stays
 within Economic. UI and controls retain CSS resolution.
 

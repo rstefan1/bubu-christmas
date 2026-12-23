@@ -1,7 +1,7 @@
 import * as T from '../vendor/three.module.min.js';
-import {ball,box,cylinder,group,glow,gold,mat,paint,shadow} from '../shared/art.js?v=20261223-3';
-import {stage,walls,windowPane,floor} from './scene.js?v=20261223-3';
-import {createFire} from '../room/fire.js?v=20261223-3';
+import {ball,box,cylinder,group,glow,gold,mat,paint,shadow} from '../shared/art.js?v=20261223-4';
+import {stage,walls,windowPane,floor} from './scene.js?v=20261223-4';
+import {createFire} from '../room/fire.js?v=20261223-4';
 
 export const room={
   width:82,depth:34,start:[-24,6],tree:[-17.8,-7.7],maps:['oak'],

@@ -1,13 +1,13 @@
-import {preference,profile as firstProfile,gl} from './shared/graphics.js?v=20261223-3';
-import {session} from './finales/session.js?v=20261223-3';
+import {preference,profile as firstProfile,gl} from './shared/graphics.js?v=20261223-4';
+import {session} from './finales/session.js?v=20261223-4';
 import {soundscape} from './shared/soundscape.js?v=20261220-5';
-import {equip,magicWings} from './shared/accessories.js?v=20261223-3';
+import {equip,magicWings} from './shared/accessories.js?v=20261223-4';
 import {read,write,record,prizes,canEnter,outfit,wingsEnabled} from './shared/journal.js?v=20261220-15';
-import {adventure} from './missions/core.js?v=20261223-3';
-import {profiles,steps,baseStep,suggestion,FrameMonitor} from './shared/quality.js?v=20261223-3';
+import {adventure} from './missions/core.js?v=20261223-4';
+import {profiles,steps,baseStep,suggestion,FrameMonitor} from './shared/quality.js?v=20261223-4';
 import * as T from './vendor/three.module.min.js';
-import {createBubu} from './shared/bubu.js?v=20261223-3';
-import {beginScene,loadMaps,releaseModel,shadow,group} from './shared/art.js?v=20261223-3';
+import {createBubu} from './shared/bubu.js?v=20261223-4';
+import {beginScene,loadMaps,releaseModel,shadow,group} from './shared/art.js?v=20261223-4';
 
 
 const release=new URL(import.meta.url).search;
@@ -88,7 +88,7 @@ const monitor=new FrameMonitor((profile,slow)=>{
   if(!saveData)write('auto',suggestion(read('auto',{}),profile,slow));
 });
 let step=baseStep(firstProfile);
-let loading=false,request=0;
+let loading=false,request=0,preparing=true;
 function showProfile(){
   const current=profiles[steps[step].profile];
   $('#profile').textContent='Profil activ · '+current.name;
@@ -139,6 +139,36 @@ async function setQuality(next){
   step=next;
   showProfile();
   resize();
+}
+// Time of a frame in milliseconds, including the work of the graphics card.
+// One quick frame is enough proof, since chips need a moment to speed up.
+function frameCost(limit){
+  const pixel=new Uint8Array(4);
+  let best=Infinity;
+  follow();
+  // The first frame also compiles shaders and uploads textures.
+  for(let i=0;i<7&&best>limit;i++){
+    const start=performance.now();
+    renderer.render(scene,camera);
+    gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel);
+    if(i)best=Math.min(best,performance.now()-start);
+  }
+  return best;
+}
+// Settle on a comfortable quality behind the loading message, so that a slow
+// device never has to start a mission with a heavy level.
+async function prepare(){
+  await setQuality(step);
+  while(level&&quality.value==='auto'&&step>0){
+    const cost=frameCost(30),{profile}=steps[step],previous=step;
+    if(cost<=30)break;
+    await new Promise(done=>setTimeout(done));
+    await setQuality(profile ? baseStep(cost>60?0:profile-1) : step-1);
+    if(step===previous)break;
+    if(profile)monitor.suggest(steps[step].profile,true);
+  }
+  monitor.reset();
+  preparing=false;
 }
 $('#video').onclick=()=>{
   if(paused)return;
@@ -483,10 +513,10 @@ function updateUI(){
   message.hidden=!text;
   if($('#hint').getAttribute('aria-pressed')!==String(hints))$('#hint').setAttribute('aria-pressed',String(hints));
 }
-setQuality(step);
+prepare();
 let previous=performance.now(),due=0;
 renderer.setAnimationLoop(now=>{
-  if(paused||!level){
+  if(paused||preparing||!level){
     previous=now;
     due=0;
     return;
@@ -512,6 +542,7 @@ renderer.setAnimationLoop(now=>{
     setQuality(quality.value!=='auto'?baseStep(Number(quality.value)):saveData?baseStep(0):step);
   }else if(!loading && !quest.locked && quality.value==='auto'){
     const next=monitor.sample(elapsed,step);
+    if(steps[next].profile!==steps[step].profile)announce('Pregătesc o imagine mai ușoară…',4);
     if(next!==step)setQuality(next);
   }
   time+=dt;

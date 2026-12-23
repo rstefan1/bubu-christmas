@@ -1,7 +1,7 @@
-import {wildlife} from '../shared/animals.js?v=20261223-3';
+import {wildlife} from '../shared/animals.js?v=20261223-4';
 import * as T from '../vendor/three.module.min.js';
-import {cloth,group,ball,box,cylinder,line,mesh,shadow,star,gold,batch,light,mat} from '../shared/art.js?v=20261223-3';
-import {world} from './core.js?v=20261223-3';
+import {cloth,group,ball,box,cylinder,line,mesh,shadow,star,gold,batch,light,mat} from '../shared/art.js?v=20261223-4';
+import {world} from './core.js?v=20261223-4';
 
 export const red=0xcf2433,blue=0x235794,green=0x197863,wood=0x894026,cream=0xffebc0,ink=0x241933;
 export function prop(p,at,scale=1){

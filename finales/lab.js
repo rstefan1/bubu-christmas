@@ -1,6 +1,6 @@
-import {motherboard,platform} from './hardware.js?v=20261223-3';
-import {box,group,light,star,glow} from '../shared/art.js?v=20261223-3';
-import {sign,clamp} from './world.js?v=20261223-3';
+import {motherboard,platform} from './hardware.js?v=20261223-4';
+import {box,group,light,star,glow} from '../shared/art.js?v=20261223-4';
+import {sign,clamp} from './world.js?v=20261223-4';
 
 export const title='În calculator';
 export function create(c){

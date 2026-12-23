@@ -1,5 +1,5 @@
 import * as T from '../vendor/three.module.min.js';
-import {detail, ball, group, line, mat, batch} from './art.js?v=20261223-3';
+import {detail, ball, group, line, mat, batch} from './art.js?v=20261223-4';
 
 const eye = mat(0x140d15,null,.45);
 

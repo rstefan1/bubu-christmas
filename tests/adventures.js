@@ -387,6 +387,9 @@ window.testMusic=async function(){
   }
 };
 
+// Pretend that each profile takes the given milliseconds per frame.
+if(sessionStorage.costs)frameCost=()=>JSON.parse(sessionStorage.costs)[steps[step].profile];
+
 // Feed the frame monitor through the real game loop's entry points.
 window.testAutomaticQuality=async()=>{
   const run=async(fps,seconds)=>{
@@ -395,17 +398,15 @@ window.testAutomaticQuality=async()=>{
       if(next!==step)await setQuality(next);
     }
   };
-  const world=level,profile=steps[step].profile,out={profile,scales:[]};
-  const saved=()=>JSON.parse(localStorage.getItem('bubu-christmas:v2:auto'))?.profile;
+  const world=level,out=[];
+  const note=()=>out.push([steps[step].profile,steps[step].scale,level!==world,
+    JSON.parse(localStorage.getItem('bubu-christmas:v2:auto'))?.profile]);
   paused=true;
-  await run(60,10);
-  out.fast=saved();
-  await run(24,12);
-  out.scales.push(steps[step].scale);
-  out.slow=saved();
-  await run(60,120);
-  out.scales.push(steps[step].scale);
-  out.recovered=saved();
-  out.rebuilt=level!==world||steps[step].profile!==profile;
+  await run(60,10);note();
+  await run(24,8);note();
+  await run(60,120);note();
+  await run(10,3);note();
+  await run(10,3);note();
   return out;
 };
+window.currentStep=()=>({...steps[step],preparing});
