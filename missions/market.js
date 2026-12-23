@@ -8,7 +8,7 @@ export function create(c){
   const throws=[[11,8],[17,9],[23,8]];
   let throwing=-1;
   throws.forEach(([x,z],i)=>{
-    const g=c.block(prop(c.p,[x,0]),.86);
+    const g=c.block(prop(c.p,[x,0]),.86,undefined,()=>c.step<=i);
     targets.push(g);
     cylinder(g,wood,0,1.4,0,.12,.17,2.8);
     for(let k=0;k<4;k++)cylinder(g,k%2?cream:[red,green,blue][i],0,3.3,k*.11,1.48-k*.36,1.48-k*.36,.16).rotation.x=Math.PI/2;

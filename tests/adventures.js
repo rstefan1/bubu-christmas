@@ -104,6 +104,10 @@ window.testLevel=async function(){
   let steps=0;
   while(quest.task&&steps++<45){
     const before=save.step,t=quest.task;
+    if(selected.id==='market'&&before<=3){
+      // Only the targets which are still standing block the way.
+      [11,17,23].forEach((x,i)=>check(quest.blocked(x,0,null)===(i>=before),'target collision '+i));
+    }
     if(selected.id==='market'&&before<=7){
       const {tray,items}=level.serving;
       const correctItems=()=>items.every((item,i)=>item.visible===(before>3+i));
