@@ -1,10 +1,10 @@
-import {preference,profile as firstProfile,gl} from './shared/graphics.js?v=20261223-5';
+import {preference,profile as firstProfile,gl} from './shared/graphics.js?v=20261224-1';
 import {session} from './finales/session.js?v=20261223-5';
 import {soundscape} from './shared/soundscape.js?v=20261223-6';
 import {equip,magicWings} from './shared/accessories.js?v=20261223-5';
 import {read,write,record,prizes,canEnter,outfit,wingsEnabled} from './shared/journal.js?v=20261220-15';
 import {adventure} from './missions/core.js?v=20261223-5';
-import {profiles,steps,baseStep,suggestion,FrameMonitor} from './shared/quality.js?v=20261223-5';
+import {profiles,steps,baseStep,lowestStep,suggestion,FrameMonitor} from './shared/quality.js?v=20261224-1';
 import * as T from './vendor/three.module.min.js';
 import {createBubu} from './shared/bubu.js?v=20261223-5';
 import {beginScene,loadMaps,releaseModel,shadow,group} from './shared/art.js?v=20261223-5';
@@ -84,9 +84,11 @@ const quality=$('#graphics').elements.quality;
 let pendingQuality=false;
 quality.value=preference;
 const saveData=navigator.connection?.saveData;
-const monitor=new FrameMonitor((profile,slow)=>{
-  if(!saveData)write('auto',suggestion(read('auto',{}),profile,slow));
-});
+// A laptop with a touch screen is still a laptop.
+const phone=matchMedia('(pointer:coarse)').matches;
+const monitor=new FrameMonitor((profile,seen)=>{
+  if(!saveData)write('auto',suggestion(read('auto',{}),profile,seen));
+},phone);
 let step=baseStep(firstProfile);
 let loading=false,request=0,preparing=true;
 function showProfile(){
@@ -159,7 +161,7 @@ function frameCost(limit){
 // device never has to start a mission with a heavy level.
 async function prepare(){
   await setQuality(step);
-  while(level&&quality.value==='auto'&&step>0){
+  while(level&&quality.value==='auto'&&step>lowestStep(0,phone)){
     // Browsers slow down hidden tabs, so the device is only timed in view.
     if(document.hidden)await new Promise(done=>document.addEventListener('visibilitychange',done,{once:true}));
     const cost=frameCost(30),{profile}=steps[step],previous=step;
@@ -167,7 +169,7 @@ async function prepare(){
     await new Promise(done=>setTimeout(done));
     await setQuality(profile ? baseStep(cost>60?0:profile-1) : step-1);
     if(step===previous)break;
-    if(profile)monitor.suggest(steps[step].profile,true);
+    if(profile)monitor.suggest(steps[step].profile,{slow:true});
   }
   monitor.reset();
   preparing=false;

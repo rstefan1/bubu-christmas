@@ -61,7 +61,7 @@ def verify_graphics_help(page):
     page.close()
 
 
-def verify_automatic_quality(page):
+def verify_automatic_quality(page, phone):
     """Automatic mode picks the profile while loading and keeps it during play."""
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
@@ -87,14 +87,18 @@ def verify_automatic_quality(page):
 
     assert load([5, 45, 90], 2) == (0, 1, 0)
     assert load([5, 12, 45], 2) == (1, 1, 1)
-    assert load([50, 90, 90]) == (0, .57, 0)
+    assert load([50, 90, 90]) == (0, .57 if phone else 1, 0)
     assert load([5, 10, 20], 0) == (0, 1, 0)
     assert load([5, 10, 20]) == (1, 1, None)
-    result = page.evaluate('testAutomaticQuality()')
-    assert result == [[1, 1, False, 2], [1, .57, False, 0], [1, 1, False, 0],
-                      [1, .57, False, 0], [0, 1, True, 0]], result
+    # Fast, one hiccup, slow, fast enough again, then so slow that only Economic helps.
+    result = page.evaluate('phases => testAutomaticQuality(phases)',
+                           [[60, 10], [10, 1], [60, 3], [24, 5], [40, 40], [10, 4], [10, 4], [10, 8]])
+    assert result == [[1, 1, False, 2], [1, 1, False, 2], [1, 1, False, 2],
+                      [1, .82, False, 1], [1, 1, False, 1],
+                      [1, .57 if phone else .82, False, 0 if phone else 1],
+                      [0, 1, True, 0], [0, .57 if phone else 1, True, 0]], result
     assert not errors, errors
-    print('Automatic quality OK')
+    print('Automatic quality OK on a', 'phone' if phone else 'laptop')
     page.close()
 
 
@@ -236,6 +240,7 @@ if __name__ == '__main__':
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(args=['--enable-unsafe-swiftshader'])
         verify_graphics_help(browser.new_page(has_touch=True))
-        verify_automatic_quality(browser.new_page(has_touch=True))
+        verify_automatic_quality(browser.new_page(has_touch=True), True)
+        verify_automatic_quality(browser.new_page(), False)
         verify(browser.new_page(has_touch=True))
         browser.close()

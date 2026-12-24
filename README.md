@@ -126,15 +126,19 @@ While the loading message is visible, it times a few frames and switches to a
 lighter profile, or to a lower resolution on Economic, if they take over 30 ms.
 
 During play it changes the resolution, in three steps, because changing the
-profile rebuilds the level and freezes the screen. The resolution drops one step
-after two slow samples (under 27 FPS) and to the minimum after one very slow
-sample (under 16 FPS). It rises after six fast samples (over 49 FPS), but not
-within 45 seconds of a drop. Only a game that stays slow at the lowest
+profile rebuilds the level and freezes the screen. One slow second changes nothing.
+The resolution drops one step after three slow samples in a row (under 27 FPS)
+and to the minimum after two very slow ones (under 16 FPS). It rises after six
+fast samples (over 49 FPS) or twelve over 37 FPS, but not within 20 seconds of a
+drop. If the higher resolution is too slow again, each new attempt waits twice
+as long. Only phones and tablets use the lowest of the three steps: a laptop
+keeps at least 640,000 pixels, or 380,000 on Economic. Only a game that stays slow at the lowest
 resolution moves to Economic on the spot, once, with a message.
 
 The profile that suits the device is saved and used from the next level on:
-a higher one after six fast samples at full resolution, a lower one if loading
-or the lowest resolution showed that it is too heavy. After a slowdown, automatic mode
+a higher one after such fast samples at full resolution, a lower one if loading
+or a phone's lowest resolution showed that it is too heavy. If the game climbs back to
+full resolution, the next level keeps the profile. After a slowdown, automatic mode
 does not try a higher profile for a day. With data saving enabled it stays
 within Economic. UI and controls retain CSS resolution.
 

@@ -411,7 +411,7 @@ window.testMusic=async function(){
 if(sessionStorage.costs)frameCost=()=>JSON.parse(sessionStorage.costs)[steps[step].profile];
 
 // Feed the frame monitor through the real game loop's entry points.
-window.testAutomaticQuality=async()=>{
+window.testAutomaticQuality=async phases=>{
   const run=async(fps,seconds)=>{
     for(let i=0;i<fps*seconds;i++){
       const next=monitor.sample(1/fps,step);
@@ -422,11 +422,7 @@ window.testAutomaticQuality=async()=>{
   const note=()=>out.push([steps[step].profile,steps[step].scale,level!==world,
     JSON.parse(localStorage.getItem('bubu-christmas:v2:auto'))?.profile]);
   paused=true;
-  await run(60,10);note();
-  await run(24,8);note();
-  await run(60,120);note();
-  await run(10,3);note();
-  await run(10,3);note();
+  for(const [fps,seconds] of phases){await run(fps,seconds);note();}
   return out;
 };
 window.currentStep=()=>({...steps[step],preparing});
